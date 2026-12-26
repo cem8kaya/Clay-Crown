@@ -84,6 +84,13 @@ function soldierGroup(u: Unit) {
 export function armies(scene: T.Group) {
   const moving = new Map<string, { model: T.Group; goal: T.Vector3 }>()
   return {
+    reset() {
+      for (const { model } of moving.values()) {
+        scene.remove(model)
+        clear(model)
+      }
+      moving.clear()
+    },
     sync(s: State) {
       for (const [id, item] of moving)
         if (!s.units.some((u) => u.id === id)) {

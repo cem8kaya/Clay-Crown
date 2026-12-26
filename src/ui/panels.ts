@@ -25,7 +25,7 @@ export const showPanel: ShowPanel = (root, p, s, sel, actions, target) => {
     nation = profiles[me],
     cash = s.stocks[me]
   const city = s.cities.find((c) => c.id === sel.city && c.owner === me)
-  const stamp = `${nation.name} · ${s.turn}. tur`
+  const stamp = p === 'help' ? 'Mesopotamia' : `${nation.name} · ${s.turn}. tur`
   const draw = (title: string, sub: string, motif: Icon, body: string) => {
     root.setAttribute('aria-label', title)
     root.innerHTML = `<section class="mp-panel mp-${p}">
@@ -51,43 +51,7 @@ export const showPanel: ShowPanel = (root, p, s, sel, actions, target) => {
       })
       .join('')}</div>`
   }
-  if (p === 'nations') {
-    const choose = (n: Nation) => {
-      if (
-        s.turn === 1 &&
-        s.log.length <= 1 &&
-        !s.units.some((u) => u.owner === me && u.moves !== troops[u.kind].moves)
-      ) {
-        actions.restart(n)
-        return
-      }
-      draw(
-        'Yeni oyun',
-        profiles[n].name,
-        'Crown',
-        `<div class="mp-confirm">
-        ${crest(n)}<h3>${profiles[n].name} ile başla</h3>
-        <p>Mevcut oyundaki ilerlemeniz silinecek. İlk tura dönmek istiyor musunuz?</p>
-        <div class="mp-actions">${button('Vazgeç', 'ArrowLeft', () => showPanel(root, p, s, sel, actions), 'mp-flat')}
-        ${button('Yeni oyun', 'RotateCcw', () => actions.restart(n))}</div></div>`,
-      )
-    }
-    draw(
-      'Medeniyet seç',
-      'Yeni oyun · MÖ 1792',
-      'Crown',
-      nations
-        .map(
-          (n) => `
-      <button class="mp-row mp-nation" ${click(() => choose(n))}>
-        ${crest(n)}<span class="mp-copy"><b>${profiles[n].name} <em>${profiles[n].ruler}</em></b>
-        ${profiles[n].bonus}</span>
-        ${me === n ? pill('Flag', 'Siz') : ''}${icon('ChevronRight', 18)}
-      </button>`,
-        )
-        .join(''),
-    )
-  } else if (p === 'build' || p === 'train') {
+  if (p === 'build' || p === 'train') {
     if (!city) {
       actions.close()
       return
@@ -144,7 +108,7 @@ export const showPanel: ShowPanel = (root, p, s, sel, actions, target) => {
         .map(
           (e, i) => `
       ${s.log[i - 1]?.turn !== e.turn ? `<h3 class="mp-date">${e.turn}. tur</h3>` : ''}
-      <p class="mp-entry">${e.text}</p>`,
+      <p class="mp-entry">${e.text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</p>`,
         )
         .join(''),
     )
@@ -233,7 +197,12 @@ export const showPanel: ShowPanel = (root, p, s, sel, actions, target) => {
       [
         'Crown',
         'Hanedanınızı kurun',
-        'Sol üstteki devlet adından medeniyet seçebilirsiniz. On bir şehrin tümünü yöneterek kazanın. Son şehrinizi kaybederseniz oyun sona erer.',
+        'Yeni Oyun ekranından medeniyetinizi, zorluğu ve akın sıklığını seçin. On bir şehrin tümünü yöneterek kazanın. Son şehrinizi kaybederseniz oyun sona erer.',
+      ],
+      [
+        'Save',
+        'İlerlemenizi koruyun',
+        'Her emir ve tur sonunda oyun otomatik kaydedilir. Esc ile oyun menüsünü açıp Oyunu Kaydet ile ayrı bir kayıt oluşturun. Kayıtlı Oyunlar üzerinden JSON dosyası indirebilir veya yükleyebilirsiniz.',
       ],
       [
         'Map',
@@ -253,7 +222,7 @@ export const showPanel: ShowPanel = (root, p, s, sel, actions, target) => {
       [
         'Swords',
         'Ordunuzu yönetin',
-        'Şehrinizde birlik eğitin. Birliği seçip hedef hücreye tıklayın. Başka bir devlete saldırmak için önce diplomasi üzerinden savaş ilan edin. Koçbaşıyla surları yıkın. Fetih için bitişik hücreden saldırın. Esc ile seçimi kaldırın.',
+        'Şehrinizde birlik eğitin. Birliği seçip hedef hücreye tıklayın. Başka bir devlete saldırmak için önce diplomasi üzerinden savaş ilan edin. Koçbaşıyla surları yıkın. Fetih için bitişik hücreden saldırın.',
       ],
       [
         'Landmark',
@@ -263,7 +232,7 @@ export const showPanel: ShowPanel = (root, p, s, sel, actions, target) => {
       [
         'Hourglass',
         'Turu bitirin',
-        'Tur sonunda üretim, ticaret ve diğer devletlerin hamleleri gerçekleşir. Altı turda bir gelen Amurru ve Guti akınlarına karşı sınırlarınızı koruyun. Gelişmeleri olay günlüğünden takip edin.',
+        'Tur sonunda üretim, ticaret ve diğer devletlerin hamleleri gerçekleşir. Akınları açtıysanız Amurrulara ve Gutilere karşı sınırlarınızı koruyun. Gelişmeleri olay günlüğünden takip edin.',
       ],
     ]
     draw(

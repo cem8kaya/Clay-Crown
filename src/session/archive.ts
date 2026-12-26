@@ -1,0 +1,260 @@
+import type { State, MapData, Pose, Selection, Layer, Nation } from '../types'
+import { buildings, profiles, resources } from '../engine'
+import { troops } from '../simulation'
+import { starts, tileId, key } from '../types/hex'
+
+export const levels = { easy: 'Kolay', normal: 'Normal', hard: 'Zor' }
+export const periods = { 0: 'Kapalı', 4: '4 turda bir', 6: '6 turda bir' }
+export type View = {
+  camera: Pose
+  selection: Selection
+  layer: Layer
+  grid: boolean
+  nodes: boolean
+  unread: boolean
+}
+export type GameSave = {
+  format: 'clay-crown'
+  version: 1
+  mapId: 'near-east-1'
+  id: string
+  kind: 'auto' | 'manual'
+  title: string
+  savedAt: number
+  game: Omit<State, 'map'>
+  view: View
+}
+export const SLOT = 'clay-crown.save.'
+export const VOLUME = 'clay-crown.volume'
+const nations = Object.keys(profiles) as Nation[]
+const goods = Object.keys(resources)
+export const maxBytes = 512 * 1024
+export function uid() {
+  return Array.from(crypto.getRandomValues(new Uint32Array(4)), (x) =>
+    x.toString(16).padStart(8, '0'),
+  ).join('')
+}
+export function completed(game: GameSave['game']) {
+  const count = game.cities.filter((c) => c.owner === game.player).length
+  return count === 0 ? 'Yenilgi' : count === game.cities.length ? 'Zafer' : ''
+}
+export function snapshot(
+  state: State,
+  view: View,
+  id: string,
+  title: string,
+  kind: GameSave['kind'],
+  now = Date.now(),
+): GameSave {
+  const { map, ...game } = state
+  return {
+    format: 'clay-crown',
+    version: 1,
+    mapId: 'near-east-1',
+    id,
+    title,
+    kind,
+    savedAt: now,
+    game,
+    view,
+  }
+}
+function check(v: unknown): asserts v {
+  if (!v) throw new Error('Kayıt eksik veya geçersiz. Mevcut oyun değişmedi.')
+}
+const int = (n: number, lo = 0, hi = 1e9) => Number.isSafeInteger(n) && n >= lo && n <= hi
+const real = (n: number, min: number, max: number) => Number.isFinite(n) && n >= min && n <= max
+const object = (o: unknown) => o !== null && typeof o === 'object' && !Array.isArray(o)
+const word = (t: string, size = 48) => typeof t === 'string' && t.trim().length > 0 && t.length <= size
+const isId = (v: string) => typeof v === 'string' && /^[a-f0-9]{32}$/.test(v)
+
+// Treat both local and imported records as untrusted. Check each reference
+// before the renderer or the economy is allowed to see a reconstructed state.
+export function parseSave(raw: string, map: MapData): GameSave {
+  check(raw.length <= maxBytes)
+  const d: GameSave = JSON.parse(raw)
+  check(object(d) && d.format === 'clay-crown')
+  if (d.version !== 1 || d.mapId !== 'near-east-1')
+    throw new Error('Kayıt sürümü veya haritası bu oyunla uyumlu değil.')
+  check(
+    isId(d.id) &&
+      word(d.title) &&
+      ['auto', 'manual'].includes(d.kind) &&
+      int(d.savedAt, 1, 8640000000000000),
+  )
+  const s = d.game
+  check(object(s) && nations.includes(s.player) && int(s.turn, 1) && int(s.serial, 1))
+  check(Object.keys(levels).includes(s.difficulty) && [0, 4, 6].includes(s.raidPeriod))
+  check(['clear', 'rain', 'sand'].includes(s.weather))
+  check(object(s.stocks) && Object.keys(s.stocks).length === nations.length)
+  for (const n of nations) {
+    const stock = s.stocks[n]
+    check(object(stock) && Object.keys(stock).length === goods.length)
+    for (const amount of Object.values(stock)) check(int(amount, 0, Number.MAX_SAFE_INTEGER))
+    for (const k of goods) check(Object.hasOwn(stock, k))
+  }
+  check(Array.isArray(s.cities) && s.cities.length === starts.length)
+  s.cities.forEach((c, i) => {
+    const [name, , q, r] = starts[i]
+    check(
+      c.id === 'c' + i &&
+        c.name === name &&
+        c.tile === tileId(q, r) &&
+        c.capital === i < 5 &&
+        nations.includes(c.owner),
+    )
+    check(int(c.hp, 1, 100) && int(c.salt, 0, 100) && int(c.pop, 1, 16) && int(c.loyalty, 0, 100))
+    check(
+      Array.isArray(c.buildings) &&
+        c.buildings.every((b) => Object.keys(buildings).includes(b)) &&
+        new Set(c.buildings).size === c.buildings.length,
+    )
+    check(typeof c.irrigating === 'boolean' && (!c.irrigating || c.buildings.includes('canal')))
+  })
+  const ids = new Set<string>(),
+    occupied = new Set<number>()
+  check(Array.isArray(s.units) && s.units.length <= map.tiles.length)
+  for (const u of s.units) {
+    check(
+      typeof u.id === 'string' &&
+        /^u[1-9][0-9]*$/.test(u.id) &&
+        Number(u.id.slice(1)) < s.serial &&
+        !ids.has(u.id),
+    )
+    check(
+      (nations.includes(u.owner as Nation) || u.owner === 'raider') && Object.keys(troops).includes(u.kind),
+    )
+    check(int(u.hp, 1, 100) && int(u.moves, 0, troops[u.kind].moves))
+    check(
+      int(u.tile, 0, map.tiles.length - 1) && map.tiles[u.tile].biome !== 'sea' && !occupied.has(u.tile),
+    )
+    const town = s.cities.find((c) => c.tile === u.tile)
+    check(!town || town.owner === u.owner)
+    ids.add(u.id)
+    occupied.add(u.tile)
+  }
+  check(object(s.relations) && Array.isArray(s.routes) && s.routes.length <= 10)
+  const pairs = new Set(nations.flatMap((a) => nations.filter((b) => b !== a).map((b) => key(a, b))))
+  const traders = new Set<string>()
+  for (const [pair, status] of Object.entries(s.relations)) {
+    check(pairs.has(pair) && ['war', 'trade', 'peace'].includes(status))
+    if (status === 'trade') traders.add(pair)
+  }
+  for (const r of s.routes) {
+    check(nations.includes(r.a) && nations.includes(r.b) && traders.delete(key(r.a, r.b)))
+    check(
+      s.cities.some((c) => c.id === r.from && c.owner === r.a) &&
+        s.cities.some((c) => c.id === r.to && c.owner === r.b),
+    )
+    check(
+      typeof r.active === 'boolean' && goods.includes(r.get) && goods.includes(r.give) && r.get !== r.give,
+    )
+  }
+  check(!traders.size && Array.isArray(s.log) && s.log.length <= 150)
+  for (const e of s.log) check(int(e.turn, 1, s.turn) && word(e.text, 512))
+  const v = d.view
+  check(
+    object(v) &&
+      ['normal', 'culture', 'salt', 'trade'].includes(v.layer) &&
+      [v.grid, v.nodes, v.unread].every((x) => typeof x === 'boolean'),
+  )
+  const { camera, selection } = v
+  check(
+    object(camera) &&
+      real(camera.x, 0, 56) &&
+      real(camera.z, 0, 32) &&
+      real(camera.span, 4.7, 31) &&
+      real(camera.tilt, 0.19, 1.44),
+  )
+  check(
+    object(selection) &&
+      Object.keys(selection).length <= 1 &&
+      Object.keys(selection).every((k) => ['unit', 'tile', 'city'].includes(k)),
+  )
+  if (selection.unit !== undefined) check(ids.has(selection.unit))
+  if (selection.city !== undefined) check(s.cities.some((c) => c.id === selection.city))
+  if (selection.tile !== undefined) check(int(selection.tile, 0, map.tiles.length - 1))
+  return d
+}
+
+type Backend = Pick<Storage, 'length' | 'key' | 'getItem' | 'setItem' | 'removeItem'>
+export function browserStorage(): Backend | undefined {
+  try {
+    return window.localStorage
+  } catch {
+    return undefined
+  }
+}
+export class Archive {
+  private memory = new Map<string, string>()
+  private last = 0
+  constructor(
+    private map: MapData,
+    private storage?: Backend,
+  ) {}
+  write(save: GameSave) {
+    // The in-memory fallback keeps a playable copy if web storage is disabled/full.
+    const k = SLOT + save.id
+    save.savedAt = this.last = Math.max(Date.now(), this.last + 1)
+    const raw = JSON.stringify(save)
+    try {
+      if (this.storage) {
+        this.storage.setItem(k, raw)
+        this.memory.delete(k)
+        return true
+      }
+    } catch {}
+    this.memory.set(k, raw)
+    return false
+  }
+  get(id: string) {
+    const k = SLOT + id
+    try {
+      const raw = this.memory.get(k) ?? this.storage?.getItem(k)
+      if (raw) {
+        const save = parseSave(raw, this.map)
+        if (save.id === id) return save
+      }
+    } catch {}
+  }
+  list() {
+    const names = new Set(this.memory.keys())
+    let available = !!this.storage
+    try {
+      if (this.storage)
+        for (let i = 0; i < this.storage.length; i++) {
+          const k = this.storage.key(i)
+          if (k?.startsWith(SLOT)) names.add(k)
+        }
+    } catch {
+      available = false
+    }
+    const saves: GameSave[] = []
+    let invalid = 0
+    for (const k of names) {
+      const item = this.get(k.slice(SLOT.length))
+      if (item) saves.push(item)
+      else invalid++
+    }
+    saves.sort((a, b) => b.savedAt - a.savedAt)
+    if (saves.length) this.last = Math.max(this.last, Math.min(Date.now(), saves[0].savedAt))
+    return { saves, invalid, available: available && !this.memory.size }
+  }
+  remove(id: string) {
+    if (!isId(id)) return false
+    try {
+      this.storage?.removeItem(SLOT + id)
+      this.memory.delete(SLOT + id)
+      return true
+    } catch {
+      return false
+    }
+  }
+  import(raw: string) {
+    const d = parseSave(raw, this.map)
+    d.id = uid()
+    d.kind = 'manual'
+    const persisted = this.write(d)
+    return { save: d, persisted }
+  }
+}

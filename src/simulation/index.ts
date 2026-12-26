@@ -423,12 +423,12 @@ function march(s: State, u: Unit) {
 }
 
 function invade(s: State) {
-  if (s.turn % 6 !== 0) return
-  const guti = s.turn % 12 === 0
+  if (!s.raidPeriod || s.turn % s.raidPeriod !== 0) return
+  const guti = s.turn % (2 * s.raidPeriod) === 0
   const edge = s.map.tiles.filter(
     (t) => (guti ? t.q === COLS - 1 : t.r === ROWS - 1) && dry(t) && !occupant(s, t.id),
   )
-  const drift = ((Math.floor(s.turn / 12) % 3) - 1) * 2
+  const drift = ((Math.floor(s.turn / (2 * s.raidPeriod)) % 3) - 1) * 2
   const offset = (t: Tile) => Math.abs((guti ? t.r - 13 : t.q - 17) - drift)
   edge.sort((a, b) => offset(a) - offset(b))
   const count = s.turn >= 24 ? 3 : 2

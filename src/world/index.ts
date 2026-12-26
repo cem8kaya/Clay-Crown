@@ -74,6 +74,7 @@ export function createWorld(
     borderKey = '',
     selectKey = '',
     lastTurn = 0
+  let paused = false
   const keys = new Set<string>()
   const ray = new T.Raycaster(),
     mouse = new T.Vector2()
@@ -161,8 +162,8 @@ export function createWorld(
     py = e.clientY
     if (e.buttons === 2 || e.shiftKey) nextTilt = clamp(nextTilt + dy * 0.006, 0.19, 1.44)
     else {
-      goal.x -= (dx * view) / h
-      goal.z -= (dy * view) / (h * Math.sin(tilt))
+      goal.x = clamp(goal.x - (dx * view) / h, 0, terrainLimit.x)
+      goal.z = clamp(goal.z - (dy * view) / (h * Math.sin(tilt)), 0, terrainLimit.z)
     }
     canvas.style.cursor = 'grabbing'
     setHover(-1)
@@ -187,6 +188,7 @@ export function createWorld(
   )
   window.addEventListener('keydown', (e) => {
     if (
+      paused ||
       document.querySelector('dialog[open]') ||
       e.ctrlKey ||
       e.altKey ||
@@ -252,6 +254,27 @@ export function createWorld(
         renderer.shadowMap.needsUpdate = true
       }
     },
+    pause(value) {
+      paused = value
+      keys.clear()
+      release()
+      if (value) setHover(-1)
+    },
+    pose() {
+      return { x: goal.x, z: goal.z, span: nextSpan, tilt: nextTilt }
+    },
+    restore(p) {
+      goal.set(clamp(p.x, 0, terrainLimit.x), 0.1, clamp(p.z, 0, terrainLimit.z))
+      origin.copy(goal)
+      span = nextSpan = p.span
+      tilt = nextTilt = p.tilt
+      troops.reset()
+      armyKey = selectKey = borderKey = ''
+      lastTurn = 0
+      renderer.shadowMap.needsUpdate = true
+      positionCamera()
+      cache?.invalidate()
+    },
     focus(id, instant = false) {
       const t = map.tiles[id]
       if (!t) return
@@ -293,6 +316,11 @@ export function createWorld(
   const key = (k: string) => Number(keys.has('Key' + k))
   let last = performance.now()
   function animate(time: number) {
+    if (paused) {
+      last = time
+      requestAnimationFrame(animate)
+      return
+    }
     const dt = clamp((time - last) * 0.001, 0, 0.134),
       damp = cache && dt > 0.08 ? 1 : 1 - Math.exp(-13 * dt)
     last = time

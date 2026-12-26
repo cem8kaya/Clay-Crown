@@ -7,6 +7,7 @@ import type {
   Nation,
   Profile,
   Resource,
+  Rules,
   Result,
   Route,
   State,
@@ -103,7 +104,11 @@ const goods = Object.keys(resources) as Resource[]
 function table(make: () => Stock): Record<Nation, Stock> {
   return Object.fromEntries(nations.map((n) => [n, make()])) as Record<Nation, Stock>
 }
-export function newGame(map: MapData, player: Nation): State {
+export function newGame(
+  map: MapData,
+  player: Nation,
+  rules: Rules = { difficulty: 'normal', raidPeriod: 6 },
+): State {
   const cities = starts.map(([name, owner, q, r], i): City => {
     const capital = i < nations.length
     return {
@@ -121,7 +126,11 @@ export function newGame(map: MapData, player: Nation): State {
     }
   })
   const stocks = table(() => ({ barley: 120, clay: 90, copper: 36, tin: 18, wood: 60, silver: 80 }))
+  const multiplier = { easy: 1.5, normal: 1, hard: 0.75 }[rules.difficulty]
+  for (const good of goods) stocks[player][good] = Math.round(stocks[player][good] * multiplier)
   const s: State = {
+    difficulty: rules.difficulty,
+    raidPeriod: rules.raidPeriod,
     map,
     player,
     cities,

@@ -98,7 +98,7 @@ export function draw(s: State, sel: Selection, layer: Layer, volume: number, unr
    </div>`,
     )
     .join('')}</div>
-  <div class="utility">${button('audio', volume ? 'Volume2' : 'VolumeX', 'Çevre sesleri', 22)}${button('settings', 'Settings', 'Ayarlar', 22)}</div>
+  <div class="utility">${button('audio', volume ? 'Volume2' : 'VolumeX', 'Çevre sesleri', 22)}${button('settings', 'Settings', 'Ayarlar', 22)}${button('menu', 'Menu', 'Oyun menüsü · Esc', 23)}</div>
  </header>
  <button class="empire dark" data-do="nations" title="Medeniyet seç veya yeni oyun başlat" style="--flag:${p.color}">
   <div class="banner"><b>${seal(s.player)}</b></div>

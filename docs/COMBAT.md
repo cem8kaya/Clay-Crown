@@ -1,4 +1,4 @@
-# v0.1 · Savaş ve diplomasi
+# v0.1.1 · Savaş ve diplomasi
 
 ## Emirler
 
@@ -29,4 +29,4 @@ Son şehrini kaybeden devlet dağılır. Kalan birlikleri sahadan çekilir, tica
 2. Yapay zekâ, ticaret ortaklarını ve savaşa girebileceği sınır komşularını değerlendirir. 12 turun sonunda ve sonraki her 12 turda ticaret bağı olmayan yakın bir devlet savaşa girebilir.
 3. Devletler açlığa, sadakate ve savaş durumuna göre bina ve birlik seçer. Gerektiğinde sulamayı durdururlar. Ordular ve istilacılar aynı arazi ve saldırı kurallarını izler.
 4. İki hücre yakınında düşman bulunmayan şehirler 6 dayanıklılık kazanır. Dost şehre iki hücre mesafedeki hareketsiz birlikler 12 can kazanır. Hareket hakları yenilenir.
-5. Tur artar. 6. turda güneybatıdan Amurrular, 12. turda doğudan Gutiler gelir. Bu sıra her 6 turda tekrarlanır. İlk akınlarda bir mızraklı ve bir okçu bulunur. 24. turdan itibaren bir savaş arabası katılır. Her 7. turda yağmur, her 9. turda kum fırtınası oluşur. Çakışma durumunda fırtına önceliklidir.
+5. Tur artar. Varsayılan düzende 6. turda güneybatıdan Amurrular, 12. turda doğudan Gutiler gelir. Akınlar seçilen aralıkla sırayla tekrarlanır. Yeni oyunda aralık 4 tura indirilebilir veya akınlar kapatılabilir. İlk akınlarda bir mızraklı ve bir okçu bulunur. 24. turdan itibaren bir savaş arabası katılır. Her 7. turda yağmur, her 9. turda kum fırtınası oluşur. Çakışma durumunda fırtına önceliklidir.

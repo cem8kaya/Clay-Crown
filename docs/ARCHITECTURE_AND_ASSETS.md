@@ -32,3 +32,9 @@ Tek bir hücre `tiles[id]` ile bulunur. `tileId(q, r) = r × 32 + q`. Nehir nokt
 ## Varlıkların paketlenmesi
 
 `public/city.webp`, `public/hatti.webp` ve `public/egypt.webp` şehir kartlarının manzaralarıdır. `public/paper.png` tekrarlanabilen bir doku, `public/sun.svg` uygulama simgesidir. Coğrafya ve tüm 3B modeller çalışma anında üretilir. `public/licenses/` lisans metinlerini barındırır. `scripts/offline.mjs` bu varlıkları, lisansları ve paketlenmiş kodu tek HTML içine alır.
+
+## v0.1.1 · Oyun oturumu
+
+Ana menüde özgün Babil manzarası (`public/empire.webp`), kanatlı güneş, Cinzel başlıklar ve devlet mühürleri kullanılır. Yeni oyun ekranı medeniyeti, başlangıç kaynaklarını etkileyen zorluğu ve akın sıklığını seçtirir. Oturum açılana kadar 3B dünya başlatılmaz. Menü açıldığında harita girdileri ve çizim durur.
+
+`src/session/` sürüm numaralı kayıt biçimini, doğrulamayı ve tarayıcı deposunu yönetir. Kayıtlar harita kimliği, değişebilen tüm oyun durumu, kamera, seçim ve görünüm seçeneklerinden oluşur. Sabit coğrafya açılışta yeniden kurulur. Her seferin kendi otomatik kaydı vardır. Elle kaydedilen bir turu yüklemek ayrı bir sefer başlatır. JSON dosyaları tarayıcı dışında saklanabilir. Ses düzeyi oyuncunun cihazında ayrı tutulur.

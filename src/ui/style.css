@@ -104,8 +104,7 @@ select {
 #world,
 #shade,
 #labels,
-#hud,
-#loading {
+#hud {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -133,32 +132,6 @@ select {
   box-shadow: inset 0 0 120px 10px #411d073f;
   background: linear-gradient(#361d0c77, transparent 18%, transparent 86%, #38190626);
   mix-blend-mode: multiply;
-}
-#loading {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  background: var(--paper), radial-gradient(ellipse, #423324, #1d1814);
-  color: var(--gold);
-  font: 600 clamp(23px, 4.5vw, 48px) Cinzel;
-  letter-spacing: 0.12em;
-  transition: opacity 0.45s;
-  pointer-events: none;
-}
-#loading img {
-  width: 64px;
-  margin-bottom: 14px;
-}
-#loading small {
-  font-size: 0.36em;
-  letter-spacing: 0.35em;
-}
-#loading span {
-  margin-top: 32px;
-  font: 16px var(--sans);
-  letter-spacing: 0;
-  color: #f4e7c6;
 }
 .dark,
 #bar {

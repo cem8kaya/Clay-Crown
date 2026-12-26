@@ -71,7 +71,18 @@ export interface Route {
   to: string
   active: boolean
 }
-export interface State {
+export type Difficulty = 'easy' | 'normal' | 'hard'
+export interface Rules {
+  difficulty: Difficulty
+  raidPeriod: 0 | 4 | 6
+}
+export interface Pose {
+  x: number
+  z: number
+  span: number
+  tilt: number
+}
+export interface State extends Rules {
   map: MapData
   turn: number
   player: Nation
@@ -127,6 +138,9 @@ export interface World {
   projectPoint(x: number, y: number, z: number): { x: number; y: number; visible: boolean }
   project(tile: number, height?: number): { x: number; y: number; visible: boolean } // pixels from screen origin; height above tile
   camera(): CameraInfo
+  pose(): Pose
+  restore(pose: Pose): void
+  pause(value: boolean): void
 }
 export interface Materials {
   terrain: Material
@@ -145,10 +159,9 @@ export interface Sound {
 export interface UIActions {
   dispatch(fn: () => Result): void
   select(sel: Selection, focus?: boolean): void
-  restart(n: Nation): void
   close(): void
 }
-export type Panel = 'build' | 'train' | 'diplomacy' | 'journal' | 'nations' | 'help'
+export type Panel = 'build' | 'train' | 'diplomacy' | 'journal' | 'help'
 export type ShowPanel = (
   root: HTMLElement,
   p: Panel,

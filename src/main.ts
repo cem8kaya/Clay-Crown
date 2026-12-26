@@ -1,4 +1,7 @@
 import './ui/style.css'
+import { GameMenu, type Screen } from './ui/menu'
+import { Archive, browserStorage, snapshot, uid, VOLUME, type GameSave } from './session/archive'
+import type { Rules } from './types'
 import { createWorld, makeMap } from './world'
 import { newGame, profiles, toggleCanal } from './engine'
 import { command, deploy, endTurn, pathfind, reachable, troops } from './simulation'
@@ -47,6 +50,7 @@ function frame() {
   if (lastView !== view) {
     project(world, cam)
     mini.render(cam)
+    if (lastView) deferSave()
     lastView = view
   }
   sound.update(s, cam)
@@ -111,18 +115,7 @@ function select(next: Selection, focus = false) {
   sel = next
   if (focus) world.focus(selectedTile())
   refresh(false)
-}
-function restart(n: Nation) {
-  close()
-  s = newGame(map, n)
-  deploy(s)
-  sel = { city: capital().id }
-  layer = 'normal'
-  unread = false
-  finished = false
-  world.focus(capital().tile, true)
-  refresh()
-  info('')
+  autosave()
 }
 function check() {
   if (finished) return
@@ -131,7 +124,7 @@ function check() {
     finished = true
     close()
     modal.setAttribute('aria-label', won ? 'Zafer' : 'Yenilgi')
-    modal.innerHTML = `<section class="finished">${icon(won ? 'Trophy' : 'Flag', 40)}<h2>${won ? 'İmparatorluk kuruldu' : 'Hanedanın sonu'}</h2><p>${s.turn}. tur · ${profiles[s.player].name} ${won ? 'tüm şehirleri birleştirdi.' : 'son şehrini kaybetti.'}</p><div class="commands"><button data-do="nations">Yeni Oyun</button></div></section>`
+    modal.innerHTML = `<section class="finished">${icon(won ? 'Trophy' : 'Flag', 40)}<h2>${won ? 'İmparatorluk kuruldu' : 'Hanedanın sonu'}</h2><p>${s.turn}. tur · ${profiles[s.player].name} ${won ? 'tüm şehirleri birleştirdi.' : 'son şehrini kaybetti.'}</p><div class="commands"><button data-do="menu">Oyun Menüsü</button><button data-do="nations">Yeni Oyun</button></div></section>`
     modal.showModal()
   }
 }
@@ -153,13 +146,15 @@ function dispatch(fn: () => Result) {
   if (s.units.length > before && s.units.at(-1)?.owner === s.player) sel = { unit: s.units.at(-1)!.id }
   refresh()
   info(result.msg)
+  autosave()
   check()
 }
-const actions: UIActions = { dispatch, select, restart, close }
+const actions: UIActions = { dispatch, select, close }
 function panel(p: Panel, target?: Nation) {
   closePopup()
   if (p === 'journal') {
     unread = false
+    autosave()
     document.querySelector('.unread')?.classList.remove('unread')
   }
   showPanel(modal, p, s, sel, actions, target)
@@ -167,7 +162,7 @@ function panel(p: Panel, target?: Nation) {
 }
 function nextTurn() {
   if (finished) {
-    panel('nations')
+    enterMenu('setup')
     return
   }
   close()
@@ -181,6 +176,7 @@ function nextTurn() {
       ? s.log[0].text
       : `${s.turn}. tur · ${['İlkbahar', 'Yaz', 'Sonbahar', 'Kış'][(s.turn - 1) % 4]} · ${weathers[s.weather]}`,
   )
+  autosave()
   check()
 }
 function pick(id: number) {
@@ -236,8 +232,10 @@ function pop(key: string) {
           `<div class="pair">Kamera eğimi<button title="Daha yatay" data-do="down">${icon('ChevronDown')}</button><button title="Daha dik" data-do="up">${icon('ChevronUp')}</button></div>` +
           item('grid', 'Grid2x2', 'Altıgen ızgara', grid) +
           item('help', 'BookOpen', 'Nasıl oynanır?') +
-          item('nations', 'RotateCcw', 'Yeni oyun') +
-          '<p>Mesopotamia · v0.1.0</p>'
+          item('save', 'Save', 'Oyunu kaydet') +
+          item('records', 'ScrollText', 'Kayıtlı oyunlar') +
+          item('menu', 'Menu', 'Oyun menüsü') +
+          '<p>Mesopotamia · v0.1.1</p>'
       break
     case 'layers':
       title = 'Harita katmanları'
@@ -285,8 +283,9 @@ function setVolume(v: number) {
   volume = v
   if (v) lastVolume = v
   sound.volume(v)
+  remember(VOLUME, String(v))
   const top = hud.querySelector('[data-do="audio"]')!
-  top.innerHTML = icon(v ? 'Volume2' : 'VolumeX', 22)
+  if (top) top.innerHTML = icon(v ? 'Volume2' : 'VolumeX', 22)
 }
 function act(a: string) {
   const [key, id] = a.split('-')
@@ -296,9 +295,12 @@ function act(a: string) {
     return
   }
   if (key === 'grid' || key === 'nodes') {
-    if (key === 'grid') grid = !grid
-    else nodes = !nodes
+    if (key === 'grid') {
+      grid = !grid
+      remember('clay-crown.grid', grid ? 'on' : 'off')
+    } else nodes = !nodes
     refresh(false)
+    autosave()
     pop(popup)
     return
   }
@@ -313,7 +315,7 @@ function act(a: string) {
   }
   closePopup()
   if (finished && ['build', 'train', 'end', 'diplomacy', 'talk', 'canal'].includes(key)) {
-    panel('nations')
+    enterMenu('setup')
     return
   }
   switch (key) {
@@ -345,8 +347,17 @@ function act(a: string) {
     case 'diplomacy':
     case 'journal':
     case 'help':
-    case 'nations':
       panel(key)
+      break
+    case 'nations':
+      enterMenu('setup')
+      break
+    case 'menu':
+      enterMenu('pause')
+      break
+    case 'save':
+    case 'records':
+      enterMenu(key)
       break
     case 'talk':
       panel('diplomacy', id as Nation)
@@ -354,6 +365,7 @@ function act(a: string) {
     case 'layer':
       layer = id as Layer
       refresh()
+      autosave()
       break
     case 'canal':
       if (city()?.owner === s.player) dispatch(() => toggleCanal(s, city()!))
@@ -405,15 +417,24 @@ document.addEventListener('input', (e) => {
 window.addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey || modal.open) return
   sound.start()
+  if (menu.visible) {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      menu.back()
+    }
+    return
+  }
   if (e.target instanceof HTMLInputElement && e.code !== 'Escape') return
   if (e.key === 'Escape') {
     if (popup) closePopup()
-    else select({})
+    else enterMenu('pause')
     return
   }
   if (e.code === 'Enter' && e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible'))
     return
   const k: Record<string, string> = {
+    KeyK: 'save',
+    KeyY: 'records',
     KeyT: 'diplomacy',
     KeyC: 'cities',
     KeyB: 'units',
@@ -432,18 +453,158 @@ window.addEventListener('keydown', (e) => {
     act(k[e.code])
   }
 })
-function init() {
-  const loading = el('loading')
+const storage = browserStorage(),
+  archive = new Archive(map, storage)
+let autoId = '',
+  title = '',
+  lastWrite = 0,
+  saveTimer = 0,
+  starting = false,
+  warned = false
+const screen = el('shell')
+const background = [hud, pins, canvas, el('float'), el('notice')]
+function stored(key: string) {
+  try {
+    return storage?.getItem(key)
+  } catch {
+    return null
+  }
+}
+function remember(key: string, v: string) {
+  try {
+    storage?.setItem(key, v)
+  } catch {
+    /* Storage can be blocked in private browsing. */
+  }
+}
+function active() {
+  return snapshot(
+    s,
+    { camera: world.pose(), layer, selection: sel, nodes, grid, unread },
+    autoId,
+    title,
+    'auto',
+  )
+}
+function autosave() {
+  clearTimeout(saveTimer)
+  if (!autoId || !world || starting) return
+  // Another tab may have advanced or removed this campaign in the meantime.
+  const other = archive.get(autoId)
+  if (lastWrite && other?.savedAt !== lastWrite) {
+    autoId = uid()
+    info('Kayıt başka bir sekmede değişti. Bu sefer ayrı kaydedildi.')
+  }
+  const data = active()
+  const ok = archive.write(data)
+  lastWrite = data.savedAt
+  if (!ok && !warned) {
+    warned = true
+    info('Kalıcı kayıt yapılamadı. Menüden kaydınızı JSON olarak indirin.')
+  }
+}
+function deferSave() {
+  if (!autoId || menu.visible || starting) return
+  clearTimeout(saveTimer)
+  saveTimer = window.setTimeout(autosave, 400)
+}
+function blockGame(block: boolean) {
+  background.forEach((e) => (e.inert = block))
+  world?.pause(block)
+}
+function enterMenu(page: Screen) {
+  close()
+  info('')
+  if (!menu.visible && autoId) autosave()
+  blockGame(true)
+  menu.enter(page, !!autoId)
+}
+function resume() {
+  menu.hide()
+  blockGame(false)
+  refresh()
+}
+function home() {
+  autoId = ''
+  clearTimeout(saveTimer)
+  blockGame(true)
+  menu.enter('home', false)
+}
+function launch(config?: { nation: Nation; rules: Rules; title: string }, save?: GameSave) {
+  if (starting) return
   if (!canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' })) {
-    loading.querySelector('span')!.textContent =
-      'WebGL 2 kullanılamıyor. Tarayıcıda donanım hızlandırmayı etkinleştirin.'
+    menu.failed('WebGL 2 kullanılamıyor. Tarayıcıda donanım hızlandırmayı etkinleştirin.')
     return
   }
-  world = createWorld(canvas, map, pick, hover, frame)
-  restart('babylon')
-  requestAnimationFrame(() => {
-    loading.style.opacity = '0'
-    setTimeout(() => loading.remove(), 550)
-  })
+  starting = true
+  menu.loading()
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      world ??= createWorld(canvas, map, pick, hover, frame)
+      finished = warned = false
+      lastWrite = 0
+      if (save) {
+        s = { ...save.game, map }
+        title = save.title
+        if (save.kind === 'auto') {
+          autoId = save.id
+          lastWrite = save.savedAt
+        } else autoId = uid()
+        const view = save.view
+        sel = view.selection
+        unread = view.unread
+        grid = view.grid
+        nodes = view.nodes
+        layer = view.layer
+        world.restore(view.camera)
+      } else if (config) {
+        s = newGame(map, config.nation, config.rules)
+        deploy(s)
+        title = config.title
+        autoId = uid()
+        sel = { city: capital().id }
+        layer = 'normal'
+        nodes = false
+        unread = false
+        grid = stored('clay-crown.grid') !== 'off'
+        const t = map.tiles[capital().tile]
+        world.restore({ x: t.x, z: t.z, span: 12.8, tilt: 0.916 })
+      }
+      starting = false
+      resume()
+      info(save ? 'Kayıt yüklendi.' : s.log[0].text)
+      autosave()
+      check()
+    }),
+  )
 }
-requestAnimationFrame(init)
+const menu: GameMenu = new GameMenu(screen, archive, {
+  begin: (nation, rules, title) => launch({ nation, rules, title }),
+  load: (save) => launch(undefined, save),
+  resume,
+  leave: home,
+  active,
+  help: () => panel('help'),
+  volume: () => volume,
+  setVolume,
+  grid: () => grid,
+  toggleGrid: () => {
+    grid = !grid
+    remember('clay-crown.grid', grid ? 'on' : 'off')
+    autosave()
+  },
+})
+const initial = stored(VOLUME)
+if (initial && Number(initial) >= 0 && Number(initial) <= 1) setVolume(Number(initial))
+grid = stored('clay-crown.grid') !== 'off'
+home()
+window.addEventListener('pagehide', () => {
+  if (!menu.visible) autosave()
+})
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && !menu.visible) autosave()
+})
+setInterval(() => {
+  if (menu.visible && !document.hidden)
+    sound.update(s, autoId ? world.camera() : { x: 33.77, z: 19.5, zoom: 0.56, width: 24, height: 16 })
+}, 270)

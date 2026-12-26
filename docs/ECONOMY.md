@@ -1,10 +1,10 @@
-# v0.1 · Ekonomi, Karum ve kültür
+# v0.1.1 · Ekonomi, Karum ve kültür
 
 Rakamlar oyun dengesi içindir. Nüfus birimi bir hane topluluğunu temsil eder. Hükümdarlar, kentlerin denetimi ve dönemler aynı senaryoda birleştirildiği için tarihsel bir nüfus sayımı veya eşzamanlı siyasi harita olarak değerlendirilmemelidir.
 
 ## Bir turdaki gelir
 
-Her ülke 120 arpa, 90 kil, 36 bakır, 18 kalay, 60 kereste ve 80 gümüş ile başlar. Başkentlerin nüfusu 8, diğer şehirlerin nüfusu 4'tür. Her dört turun sonunda, ambarında en az 20 arpa bulunan ülkelerin şehirlerinde nüfus 1 artar. Sınır 12, tahıl ambarı varsa 16'dır. Ulusal arpa bilançosu stokla da karşılanamıyorsa her şehir en az 1 nüfus kalana dek tur başına 1 nüfus kaybeder. Açlık ayrıca sadakati 8 puan düşürür.
+Normal zorlukta her ülke 120 arpa, 90 kil, 36 bakır, 18 kalay, 60 kereste ve 80 gümüş ile başlar. Kolayda oyuncunun başlangıç stokları 1,5 ile, zorda 0,75 ile çarpılıp en yakın tam sayıya yuvarlanır. Başkentlerin nüfusu 8, diğer şehirlerin nüfusu 4'tür. Her dört turun sonunda, ambarında en az 20 arpa bulunan ülkelerin şehirlerinde nüfus 1 artar. Sınır 12, tahıl ambarı varsa 16'dır. Ulusal arpa bilançosu stokla da karşılanamıyorsa her şehir en az 1 nüfus kalana dek tur başına 1 nüfus kaybeder. Açlık ayrıca sadakati 8 puan düşürür.
 
 | Kaynak | Şehir başına temel üretim | Ek üretim |
 |---|---|---|
