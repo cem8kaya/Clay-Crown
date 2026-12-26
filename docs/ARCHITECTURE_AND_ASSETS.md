@@ -1,0 +1,34 @@
+# Mesopotamia · Cradle of Empires
+
+## v0.1 üretim planı ve envanter
+
+Arayüz sözleşmeleri `src/types/index.ts` dosyasında yer alır. Ana uygulama, altı modülden gelen durum değişikliklerini tek noktada birleştirir. Oyun tüm varlıkları ile statik olarak sunulur. Durum bellekte tutulur ve sunucuya gönderilmez.
+
+1. **Shader ve ışık** · `src/shaders/`. water.glsl deniz ve kıvrımlı nehirler için akış yönü, derinlik, Fresnel, parlama ve kıyı köpüğü kullanır. terrain.glsl kumul sırtları, alüvyon nemi, eğim ve yüksekliğe göre kaya, çimen ve toprak geçişi içerir. Altıgen çizgileri ayrı açılıp kapanır. atmosphere_sky.glsl Rayleigh ve Mie saçılımı ile sabah, öğle ve akşam güneşini işler. fog_haze.glsl vadi sisi ve sıcak mesafe pusunu ACES ile birleştirir. Uygulanan açık kaynakların yazarı ve bağlantısı her dosyanın başında tutulur.
+2. **Dünya** · `src/world/`. Sivri uçlu satır kaydırmalı altıgenler, tek satırlar sağa yarım kayar. Birim yarıçaplı altıgenlerin x ekseni doğu, z ekseni güney, y ekseni yüksekliktir. 32 × 22 oyun alanı coğrafi bir yorumdur. Anadolu, Levant, Nil deltası, iki kıvrımlı nehir (Dicle ve Fırat), Zagros ve Basra Körfezi, Akdeniz ve Nil kolu bulunur. Deniz, bataklık, alüvyon, çöl, step, dağ, dağ etekleri ve kıyılar deterministik oluşturulur. Nehir yatağı karadaki hücreleri keser. Başlangıç başkentleri Babil (19,13), Asur (19,7), Hattuşa (10,4), Memfis (4,17), Susa (24,14). Atanmış ikincil kentler Uruk (20,16), Mari (14,10), Ninova (21,5), Karkamış (13,6), Teb (5,20), Anşan (27,16). Düğümler arpa, kil, bakır, kalay, kereste ve gümüştür. Kerpiç evler, üç kademeli ziggurat, sur, hurmalık, tarla, kanal, maden, taş ocağı, dört ordu tipi, kervan ve kamış tekne geometrileri prosedüreldir. InstancedMesh, mevsim renkleri, hareketli ticaret ve tekne, WASD, fare, eğim ve yumuşak kamera. Dünya ve katmanlar tek veri kümesinden çizilir.
+3. **Ekonomi ve kültür** · `src/engine/`. Beş ülkenin ad, hükümdar, renk ve avantaj profilleri, şehir üretimi, stok ve tüketim, nüfus, kıtlık, sulama, tuzlanma ve ıslah. Ziggurat, tapınak, arşiv, kanal, tahıl ambarı, dökümhane, kerpiç sur ve Karum pazarı maliyet ve etkileri. Karum rotası, tur başına takas, kültür baskısı ve sadakatle el değiştirme.
+4. **Askerî simülasyon** · `src/simulation/`. Mızraklı, tunç savaş arabası, okçu, koçbaşı tablosu. Eğitim ve arazi maliyetli A*, menzil, karşı birlik ve savunma bonusları, kuşatma ve fetih, barış, Karum, savaş ve devlet yapay zekâsı. Harita kenarından Amurru ve Guti dalgaları. Yenilgi ve fetih denetimi.
+5. **Doğal ortam** · `src/audio/`. Web Audio ile rüzgâr, nehir, sazlık, doğal kuş ve böcek, yağmur, gök gürültüsü, kum fırtınası, şehir uğultusu, çekiç ve ateş, toprak adımları, teker, su, kalkan ve ok. Kamera uzaklığı, biyom ve pan, hava, kullanıcı etkileşimi ve ses düzeyi. Müzik yok.
+6. **HUD** · `src/ui/`. Kaynaklar ve gelir, devlet ve şehir seçimi, üretim, bina ve birlik listeleri, komuta ve ticaret pencereleri, harita filtreleri, olaylar, tarih ve tur, yardım ve ses. Antik harita ve kil tonları, bronz kenarlar, lapis sancaklar. Yerel yazı tipleri, özgün simgeler, kent illüstrasyonu ve dinamik küçük harita.
+
+## Veri akışı
+
+`src/main.ts` haritayı bir kez üretir ve oyunu kurar. Durum küçük ve seri hale getirilebilir. Kullanıcı emirleri doğrulandıktan sonra durum yerinde güncellenir. Seçim, katman, önizleme, kamera ve ses kullanıcıya özeldir. Kimlikler tekildir. Şehir ve birlikler birer hücre kimliği taşır. Ekonomi ve yapay zekâ hamlelerinden sonra hareket puanları tazelenir ve tur artırılır. Yeni turun başlangıcında istila ve hava koşulları hesaplanır. Ticaret ve savaş durumları simetriktir. Kaynak adları ve profiller tektir. Oyun kuralları çizim veya sesten bağımsız çalışır.
+
+## Modüller arası sözleşmeler
+
+Tek bir hücre `tiles[id]` ile bulunur. `tileId(q, r) = r × 32 + q`. Nehir noktaları dünya birimlerinde x ve z değerleridir. Şehir dayanıklılığı, birlik sağlığı, sadakat ve tuzlanma 0–100 arasındadır. Stoklar negatif olamaz. İlk tur MÖ 1792 ilkbaharıdır.
+
+| Dizin | Başlıca işlevler | Veri akışı |
+|---|---|---|
+| `types` | `coords`, `tileId`, `distance`, `relation`, `log` | `hex.ts` koordinat, mesafe, devlet çifti ve olay kaydı yardımcılarını sağlar. |
+| `shaders` | `createMaterials` | Araziye doğrusal RGB ve `moisture` özniteliği verilir. Nehir UV eksenleri yatak genişliği ve akış boyunca mesafedir. `riverAlpha` haliçte suyu denize karıştırır. |
+| `world` | `makeMap`, `createWorld`, `World.sync` | Kamera, katman, erişim alanı ve rota geometrisini yeniler. `project` ve `projectPoint` HTML etiketleri için piksel konumunu sağlar. |
+| `engine` | `newGame`, `income`, `production`, `influence`, `build`, `toggleCanal`, `trade`, `cancelTrade`, `economy` | Ekonomi ve nüfuz hesaplanır. `economy` sayacı değiştirmeden tur hesabını uygular. |
+| `simulation` | `deploy`, `recruit`, `pathfind`, `reachable`, `command`, `diplomacy`, `endTurn` | Emirler `Result` ile sonuçlanır. `endTurn` tüm simülasyon turunun tek girişidir. |
+| `audio` | `createSound`, `start`, `volume`, `play`, `update` | Kullanıcı etkileşiminden sonra ses bağlamı açılır. Düzey 0–1 aralığındadır. |
+| `ui` | `draw`, `selection`, `showPanel`, `labels`, `atlas` | Emirler `UIActions` üzerinden ana uygulamaya iletilir. Katmanlar ve seçim oyun durumundan ayrı yönetilir. |
+
+## Varlıkların paketlenmesi
+
+`public/city.webp`, `public/hatti.webp` ve `public/egypt.webp` şehir kartlarının manzaralarıdır. `public/paper.png` tekrarlanabilen bir doku, `public/sun.svg` uygulama simgesidir. Coğrafya ve tüm 3B modeller çalışma anında üretilir. `public/licenses/` lisans metinlerini barındırır. `scripts/offline.mjs` bu varlıkları, lisansları ve paketlenmiş kodu tek HTML içine alır.

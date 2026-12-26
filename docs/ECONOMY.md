@@ -1,0 +1,32 @@
+# v0.1 · Ekonomi, Karum ve kültür
+
+Rakamlar oyun dengesi içindir. Nüfus birimi bir hane topluluğunu temsil eder. Hükümdarlar, kentlerin denetimi ve dönemler aynı senaryoda birleştirildiği için tarihsel bir nüfus sayımı veya eşzamanlı siyasi harita olarak değerlendirilmemelidir.
+
+## Bir turdaki gelir
+
+Her ülke 120 arpa, 90 kil, 36 bakır, 18 kalay, 60 kereste ve 80 gümüş ile başlar. Başkentlerin nüfusu 8, diğer şehirlerin nüfusu 4'tür. Her dört turun sonunda, ambarında en az 20 arpa bulunan ülkelerin şehirlerinde nüfus 1 artar. Sınır 12, tahıl ambarı varsa 16'dır. Ulusal arpa bilançosu stokla da karşılanamıyorsa her şehir en az 1 nüfus kalana dek tur başına 1 nüfus kaybeder. Açlık ayrıca sadakati 8 puan düşürür.
+
+| Kaynak | Şehir başına temel üretim | Ek üretim |
+|---|---|---|
+| Arpa | 10 | Ova veya nehir +3, sulama +9, yağmur +2, kum fırtınası −3 |
+| Kil | 3 | Her 4 nüfusa +1 |
+| Bakır | 1 | Dökümhane +2 |
+| Kalay | Başkentte 1 | Dökümhane +1 |
+| Kereste | 2 | Ülke ve arazi bonusları |
+| Gümüş | 1 | Her 3 nüfusa +1, pazar +3 |
+
+Şehir ve altı komşu hücresindeki her kaynak düğümü aynı kaynaktan 1 birim verir. Arpa ve kil düğümleri 2 birim verir. Ülke ayrıcalıkları ve anlık inşaat maliyetleri için tek kaynak `src/engine/index.ts` içindeki `profiles` ve `buildings` tablolarıdır. Üretimden şehir başına nüfus kadar arpa ve birlik başına 2 arpa düşülür. Şehir paneli yerel tüketimi, ülke çubuğu ordu ve kervanlar dahil net miktarı gösterir.
+
+## Kanal ve tuzlanma
+
+Sulama açıkken tur sonu tuz oranı 6 puan artar. Kapalıyken 8 puan düşer. Yağmur ilave 4 puan yıkar, kum fırtınası 2 puan ekler. Tuz oranı yüzde 0 ile 100 arasındadır. Her yüzde 10 tuz, tarla verimini yüzde 8 düşürür. Tahıl ambarının sağladığı ek 4 arpa bu kayıptan etkilenmez. Verim çarpanı o turun başındaki tuz düzeyine göre hesaplanır.
+
+## Karum
+
+Barıştaki iki ülke farklı birer kaynak seçer. Başkentler veya elde kalan ilk şehirler arasında tek bir çift yönlü yol açılır. Kervan her tur iki taraftan üçer birim taşır. İki ülke de 2 gümüş kazanır. Yola ev sahipliği yapan şehirde pazar varsa o ülke 2 gümüş daha kazanır. Stoklar yetmezse sevkiyat ve ödül birlikte bekler. Yol sırası antlaşma sırasıdır. Bir sonraki turda stok kontrolü tekrarlanır.
+
+## Sadakat
+
+Bir şehir 3 temel puana ek olarak her iki nüfus için bir puan üretir. Ziggurat 9, kil tablet arşivi 7, tapınak 5 puan katar. Babil her şehirde 2 ek kültür puanı alır. Her adımda 2 puan azalan etki 8 hücreye kadar taşınır. Aynı ülkenin şehirlerinden gelen etkiler toplanır.
+
+Yerel güç en yüksekse sadakat 3 artar. Baskın yabancı ülkenin farkı artı 3, turdaki kaybı verir. Kayıp en çok 15 puandır. Şehir hücresindeki dost garnizon kaybı yarıya indirir ve son sadakat puanını korur. Sadakat sıfıra düşerse şehir baskın ülkeye 65 sadakat ile katılır. Etkiler önce tüm şehirlerde hesaplanır, sonra devirler birlikte yapılır.

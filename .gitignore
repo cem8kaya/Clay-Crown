@@ -1,0 +1,9 @@
+node_modules/
+.npm-cache/
+dist/
+generated_images/
+attachments/
+scratch/
+*.zip
+
+/Mesopotamia-v*.html

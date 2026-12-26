@@ -1,0 +1,32 @@
+# v0.1 · Savaş ve diplomasi
+
+## Emirler
+
+Her devlet bir mızraklı piyade ile başlar. Şehirde eğitilen birlik, çevresindeki boş bir kara hücresinde tam hareket hakkıyla doğar. Birlikler aynı hücreyi paylaşamaz. Kendi şehrinize birlik yerleştirmek o şehirde garnizon oluşturur.
+
+Birliği ve ardından hedef hücreyi seçin. A* en düşük toplam maliyetli kara yolunu arar. Ovalar, çöl ve stepte adım 1, sulak bataklıkta veya su yatağından geçerken 2 puandır. Dağlarda savaş arabası 3, diğer birlikler 2 puan harcar. Denize, başka birliğin bulunduğu hücreye veya yabancı şehre girilmez. Uzak hedefe doğru mevcut hareket puanının yettiği kadar ilerlersiniz. Yeni turda yeniden emir verin.
+
+Barıştaki komşuya saldırmak için önce savaş ilan edin. Savaş ilanı iki devlet arasındaki Karum ticaretini keser. İstilacılara karşı savaş ilanı gerekmez. Saldırı için menzile girdikten sonra en az 1 puan kalmalıdır. Saldırı kalan hareket hakkını tüketir.
+
+| Birlik | Saldırı | Savunma | Menzil | Hareket | Üstün olduğu hedef |
+|---|---:|---:|---:|---:|---|
+| Mızraklı Piyade | 36 | 16 | 1 | 3 | Savaş arabası |
+| Tunç Savaş Arabası | 46 | 14 | 1 | 5 | Okçu |
+| Okçu | 31 | 8 | 2 | 3 | Mızraklı |
+| Koçbaşı | 21 | 9 | 1 | 2 | Şehir ve sur |
+
+Üstün eşleşme saldırıya 18 puan ekler. Yaralı birlik daha az hasar verir. Savunmacı dağda 9, bataklıkta 4, garnizonda ek 7 hasar engeller. Yakın dövüşte hayatta kalan savunmacı, normal hasarının %45'iyle karşılık verir. İki hücreden saldıran okçular karşılık almaz.
+
+## Kuşatma ve sonuç
+
+Önce garnizonu yenin. Şehirler 100 dayanıklılıkla başlar. Koçbaşı 66, okçu 19, piyade 28, araba 36 kuşatma hasarı verir. Kerpiç sur koçbaşı hasarını %18, diğer hasarı %43 azaltır. Şehir dayanıklılığı uzaktan en az 1 kalır. Son vuruş için bitişik hücreye yaklaşmak gerekir. Fetihte galip birlik şehre girer. Şehir 50 dayanıklılık ve 65 sadakatle yeni devlete geçer. İstilacılar fetih yerine 15 gümüş, 20 arpa ve 1 nüfus götürüp çekilir.
+
+Son şehrini kaybeden devlet dağılır. Kalan birlikleri sahadan çekilir, ticaret ve diplomatik bağları silinir. Oyuncu bütün şehirleri yönetirse kazanır, şehirsiz kalırsa kaybeder.
+
+## Tur sırası
+
+1. Oyuncunun emirlerinden sonra o turun ekonomik hesabı, kervanlar, nüfus ve kültür uygulanır.
+2. Yapay zekâ, ticaret ortaklarını ve savaşa girebileceği sınır komşularını değerlendirir. 12 turun sonunda ve sonraki her 12 turda ticaret bağı olmayan yakın bir devlet savaşa girebilir.
+3. Devletler açlığa, sadakate ve savaş durumuna göre bina ve birlik seçer. Gerektiğinde sulamayı durdururlar. Ordular ve istilacılar aynı arazi ve saldırı kurallarını izler.
+4. İki hücre yakınında düşman bulunmayan şehirler 6 dayanıklılık kazanır. Dost şehre iki hücre mesafedeki hareketsiz birlikler 12 can kazanır. Hareket hakları yenilenir.
+5. Tur artar. 6. turda güneybatıdan Amurrular, 12. turda doğudan Gutiler gelir. Bu sıra her 6 turda tekrarlanır. İlk akınlarda bir mızraklı ve bir okçu bulunur. 24. turdan itibaren bir savaş arabası katılır. Her 7. turda yağmur, her 9. turda kum fırtınası oluşur. Çakışma durumunda fırtına önceliklidir.

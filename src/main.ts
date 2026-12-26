@@ -1,0 +1,449 @@
+import './ui/style.css'
+import { createWorld, makeMap } from './world'
+import { newGame, profiles, toggleCanal } from './engine'
+import { command, deploy, endTurn, pathfind, reachable, troops } from './simulation'
+import { createSound } from './audio'
+import { icon, type Icon, typeIcon } from './ui/icons'
+import { draw, layers, selection, weathers } from './ui/hud'
+import { atlas, labels } from './ui/cartography'
+import { showPanel } from './ui/panels'
+import { relation } from './types/hex'
+import type { Layer, Nation, Panel, Result, Selection, State, UIActions, World } from './types'
+
+const el = (name: string) => document.getElementById(name)!
+const hud = el('hud'),
+  pins = el('labels'),
+  floating = el('float'),
+  modal = el('modal') as HTMLDialogElement
+const canvas = el('world') as HTMLCanvasElement
+const map = makeMap(),
+  sound = createSound()
+let s: State = newGame(map, 'babylon'),
+  world: World
+let sel: Selection = {},
+  layer: Layer = 'normal',
+  popup = '',
+  grid = true,
+  nodes = false,
+  volume = 0.55,
+  lastVolume = 0.55
+let project: ReturnType<typeof labels>,
+  lastView = '',
+  notice = 0,
+  unread = false,
+  finished = false
+let range: number[] = []
+const mini = atlas(map)
+const myCities = () => s.cities.filter((c) => c.owner === s.player)
+const myUnits = () => s.units.filter((u) => u.owner === s.player)
+const capital = () => myCities().find((c) => c.capital) ?? myCities()[0]
+const city = () => s.cities.find((c) => c.id === sel.city)
+const unit = () => s.units.find((u) => u.id === sel.unit)
+const selectedTile = () => city()?.tile ?? unit()?.tile ?? sel.tile ?? capital()?.tile
+
+function frame() {
+  const cam = world.camera(),
+    view = [cam.x, cam.z, cam.width, cam.height, innerWidth, innerHeight].map((n) => n.toFixed(4)).join(',')
+  if (lastView !== view) {
+    project(world, cam)
+    mini.render(cam)
+    lastView = view
+  }
+  sound.update(s, cam)
+}
+function sync(path: number[] = []) {
+  world.sync(s, sel, layer, grid, range, path)
+}
+function refresh(full = true) {
+  if (sel.unit && !unit()) sel = {}
+  const u = unit()
+  range = u && u.owner === s.player ? reachable(s, u) : []
+  if (full) {
+    document.body.dataset.weather = s.weather
+    hud.innerHTML = draw(s, sel, layer, volume, unread)
+    mini.load(s, el('atlas') as HTMLCanvasElement, (id) => world.focus(id))
+    if (layer !== 'normal') {
+      const tip = document.createElement('aside')
+      tip.className = 'legend'
+      tip.innerHTML =
+        layer === 'culture'
+          ? Object.values(profiles)
+              .map((n) => `<span><i style="background:${n.color}"></i>${n.name}</span>`)
+              .join('') + '<br>Şehir yüzdesi sadakati gösterir.'
+          : layer === 'salt'
+            ? '<span><i style="background:#87ba49"></i>Düşük</span><span><i style="background:#d6471a"></i>Yüksek tuz</span>'
+            : s.routes.length
+              ? s.routes
+                  .map(
+                    (r) =>
+                      s.cities.find((c) => c.id === r.from)?.name +
+                      ' ⇄ ' +
+                      s.cities.find((c) => c.id === r.to)?.name +
+                      (r.active ? '' : ' (bekliyor)'),
+                  )
+                  .join(' • ')
+              : 'Ticaret yolu yok. Diplomasi menüsünden Karum kurun.'
+      hud.append(tip)
+    }
+  } else el('selection').innerHTML = selection(s, sel)
+  project = labels(pins, s, sel, layer, nodes)
+  sync()
+  lastView = ''
+  frame()
+}
+function info(msg: string) {
+  clearTimeout(notice)
+  const out = el('notice')
+  out.textContent = msg
+  out.classList.toggle('visible', !!msg)
+  notice = window.setTimeout(() => out.classList.remove('visible'), 3500)
+}
+function closePopup() {
+  popup = ''
+  floating.innerHTML = ''
+}
+function close() {
+  modal.close()
+  closePopup()
+}
+function select(next: Selection, focus = false) {
+  close()
+  sel = next
+  if (focus) world.focus(selectedTile())
+  refresh(false)
+}
+function restart(n: Nation) {
+  close()
+  s = newGame(map, n)
+  deploy(s)
+  sel = { city: capital().id }
+  layer = 'normal'
+  unread = false
+  finished = false
+  world.focus(capital().tile, true)
+  refresh()
+  info('')
+}
+function check() {
+  if (finished) return
+  const won = s.cities.every((c) => c.owner === s.player)
+  if (won || !myCities().length) {
+    finished = true
+    close()
+    modal.setAttribute('aria-label', won ? 'Zafer' : 'Yenilgi')
+    modal.innerHTML = `<section class="finished">${icon(won ? 'Trophy' : 'Flag', 40)}<h2>${won ? 'İmparatorluk kuruldu' : 'Hanedanın sonu'}</h2><p>${s.turn}. tur · ${profiles[s.player].name} ${won ? 'tüm şehirleri birleştirdi.' : 'son şehrini kaybetti.'}</p><div class="commands"><button data-do="nations">Yeni Oyun</button></div></section>`
+    modal.showModal()
+  }
+}
+function dispatch(fn: () => Result) {
+  const before = s.units.length,
+    result = fn()
+  if (!result.ok) {
+    if (!modal.open) return info(result.msg)
+    modal.querySelector('.mp-warning')?.remove()
+    const msg = document.createElement('div')
+    msg.className = 'mp-warning'
+    msg.textContent = result.msg
+    modal.append(msg)
+    setTimeout(() => msg.remove(), 2600)
+    return
+  }
+  close()
+  if (result.sfx) sound.play(result.sfx)
+  if (s.units.length > before && s.units.at(-1)?.owner === s.player) sel = { unit: s.units.at(-1)!.id }
+  refresh()
+  info(result.msg)
+  check()
+}
+const actions: UIActions = { dispatch, select, restart, close }
+function panel(p: Panel, target?: Nation) {
+  closePopup()
+  if (p === 'journal') {
+    unread = false
+    document.querySelector('.unread')?.classList.remove('unread')
+  }
+  showPanel(modal, p, s, sel, actions, target)
+  if (!modal.open) modal.showModal()
+}
+function nextTurn() {
+  if (finished) {
+    panel('nations')
+    return
+  }
+  close()
+  const previous = s.log[0]
+  endTurn(s)
+  const news = s.log[0] !== previous
+  unread = unread || news
+  refresh()
+  info(
+    news
+      ? s.log[0].text
+      : `${s.turn}. tur · ${['İlkbahar', 'Yaz', 'Sonbahar', 'Kış'][(s.turn - 1) % 4]} · ${weathers[s.weather]}`,
+  )
+  check()
+}
+function pick(id: number) {
+  if (popup) {
+    closePopup()
+    return
+  }
+  if (id < 0) {
+    select({})
+    return
+  }
+  const u = unit(),
+    target = s.units.find((x) => x.tile === id),
+    c = s.cities.find((x) => x.tile === id)
+  if (u?.owner === s.player && u.tile !== id && !finished) {
+    if (target?.owner === s.player) {
+      select({ unit: target.id })
+      return
+    }
+    if (!u.moves && c?.owner === s.player) {
+      select({ city: c.id })
+      return
+    }
+    const side = target?.owner ?? c?.owner
+    if (side && side !== s.player && side !== 'raider' && relation(s, s.player, side) !== 'war') {
+      panel('diplomacy', side)
+      return
+    }
+    dispatch(() => command(s, u, id))
+  } else if (c && (!target || target === u)) select({ city: c.id })
+  else if (target) select({ unit: target.id })
+  else select({ tile: id })
+}
+function hover(id: number) {
+  const u = unit()
+  if (u && u.owner === s.player && u.moves > 0) sync(id >= 0 ? pathfind(s, u, id) : [])
+}
+const item = (a: string, i: Icon, t: string, on?: boolean, extra = '') =>
+  `<button data-do="${a}" class="item ${on ? 'active' : ''}">${icon(i, 19)}${t}${on ? icon('Check', 17) : extra}</button>`
+function pop(key: string) {
+  let title = '',
+    content = ''
+  popup = key
+  switch (key) {
+    case 'settings':
+    case 'audio':
+      title = key === 'audio' ? 'Çevre sesleri' : 'Ayarlar'
+      content =
+        `<label for="volume">Ses düzeyi <span id="level">%${Math.round(volume * 100)}</span><input type="range" min="0" max="100" value="${volume * 100}" id="volume"></label>` +
+        item('mute', volume ? 'VolumeX' : 'Volume2', volume ? 'Sessize al' : 'Sesi aç')
+      if (key === 'settings')
+        content +=
+          `<div class="pair">Kamera eğimi<button title="Daha yatay" data-do="down">${icon('ChevronDown')}</button><button title="Daha dik" data-do="up">${icon('ChevronUp')}</button></div>` +
+          item('grid', 'Grid2x2', 'Altıgen ızgara', grid) +
+          item('help', 'BookOpen', 'Nasıl oynanır?') +
+          item('nations', 'RotateCcw', 'Yeni oyun') +
+          '<p>Mesopotamia · v0.1.0</p>'
+      break
+    case 'layers':
+      title = 'Harita katmanları'
+      content =
+        (Object.entries(layers) as [Layer, [string, Icon]][])
+          .map(([id, [name, glyph]]) => item('layer-' + id, glyph, name, layer === id))
+          .join('') +
+        item('grid', 'Grid2x2', 'Altıgen ızgara', grid) +
+        item('nodes', 'Pickaxe', 'Kaynaklar', nodes)
+      break
+    case 'cities':
+      title = 'Şehirler'
+      content =
+        myCities()
+          .map((c) =>
+            item(
+              'city-' + c.id,
+              c.capital ? 'Crown' : 'Castle',
+              c.name,
+              false,
+              `<small>Nüfus ${c.pop}</small>`,
+            ),
+          )
+          .join('') || '<p>Şehriniz kalmadı.</p>'
+      break
+    case 'units':
+      title = 'Birlikler'
+      content =
+        myUnits()
+          .map((u) =>
+            item(
+              'unit-' + u.id,
+              typeIcon[u.kind],
+              troops[u.kind].name,
+              false,
+              `<small>${u.moves} / ${troops[u.kind].moves}</small>`,
+            ),
+          )
+          .join('') || '<p>Birlik eğitmek için şehir seçin.</p>'
+      break
+  }
+  floating.innerHTML = `<aside class="popup ${key}"><h2>${title}</h2><button class="closer" aria-label="Menüyü kapat" data-do="dismiss">${icon('X', 16)}</button>${content}</aside>`
+}
+function setVolume(v: number) {
+  volume = v
+  if (v) lastVolume = v
+  sound.volume(v)
+  const top = hud.querySelector('[data-do="audio"]')!
+  top.innerHTML = icon(v ? 'Volume2' : 'VolumeX', 22)
+}
+function act(a: string) {
+  const [key, id] = a.split('-')
+  if (['settings', 'audio', 'layers', 'units', 'cities'].includes(key)) {
+    if (popup === key) closePopup()
+    else pop(key)
+    return
+  }
+  if (key === 'grid' || key === 'nodes') {
+    if (key === 'grid') grid = !grid
+    else nodes = !nodes
+    refresh(false)
+    pop(popup)
+    return
+  }
+  if (key === 'up' || key === 'down') {
+    world.tilt(key === 'up' ? 1 : -1)
+    return
+  }
+  if (key === 'mute') {
+    setVolume(volume ? 0 : lastVolume)
+    pop(popup)
+    return
+  }
+  closePopup()
+  if (finished && ['build', 'train', 'end', 'diplomacy', 'talk', 'canal'].includes(key)) {
+    panel('nations')
+    return
+  }
+  switch (key) {
+    case 'pin': {
+      const c = s.cities.find((x) => x.id === id)!
+      if (unit()?.owner === s.player && c.owner !== s.player) pick(c.tile)
+      else select({ city: id }, true)
+      break
+    }
+    case 'army': {
+      const u = s.units.find((x) => x.id === id)!
+      if (unit()?.owner === s.player && u.owner !== s.player) pick(u.tile)
+      else select({ unit: id })
+      break
+    }
+    case 'dismiss':
+      break
+    case 'close':
+      select({})
+      break
+    case 'city':
+      select({ city: id }, true)
+      break
+    case 'unit':
+      select({ unit: id }, true)
+      break
+    case 'build':
+    case 'train':
+    case 'diplomacy':
+    case 'journal':
+    case 'help':
+    case 'nations':
+      panel(key)
+      break
+    case 'talk':
+      panel('diplomacy', id as Nation)
+      break
+    case 'layer':
+      layer = id as Layer
+      refresh()
+      break
+    case 'canal':
+      if (city()?.owner === s.player) dispatch(() => toggleCanal(s, city()!))
+      break
+    case 'end':
+      nextTurn()
+      break
+    case 'next': {
+      const troops = myUnits()
+      const active = troops.filter((u) => u.moves)
+      const list = active.length ? active : troops
+      if (!list.length) {
+        info('Birlik eğitmek için önce bir şehir seçin.')
+        break
+      }
+      const next = list[(list.findIndex((u) => u.id === sel.unit) + 1) % list.length]
+      select({ unit: next.id }, true)
+      break
+    }
+    case 'plus':
+    case 'minus':
+      world.zoom(key === 'plus' ? 1 : -1)
+      break
+    case 'home':
+      if (capital()) select({ city: capital().id }, true)
+      break
+    case 'locate':
+      world.focus(selectedTile())
+      break
+  }
+}
+document.addEventListener('pointerdown', () => sound.start())
+document.addEventListener('click', (e) => {
+  const target = e.target as Element,
+    button = target.closest<HTMLElement>('[data-do]')
+  if (button) act(button.dataset.do!)
+  else if (target === modal) close()
+  else if (!target.closest('.popup')) closePopup()
+})
+document.addEventListener('input', (e) => {
+  const target = e.target as HTMLInputElement
+  if (target.id === 'volume') {
+    setVolume(Number(target.value) / 100)
+    el('level').textContent = '%' + target.value
+    const mute = floating.querySelector('[data-do="mute"]')!
+    mute.innerHTML = icon(volume ? 'VolumeX' : 'Volume2', 19) + (volume ? 'Sessize al' : 'Sesi aç')
+  }
+})
+window.addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey || modal.open) return
+  sound.start()
+  if (e.target instanceof HTMLInputElement && e.code !== 'Escape') return
+  if (e.key === 'Escape') {
+    if (popup) closePopup()
+    else select({})
+    return
+  }
+  if (e.code === 'Enter' && e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible'))
+    return
+  const k: Record<string, string> = {
+    KeyT: 'diplomacy',
+    KeyC: 'cities',
+    KeyB: 'units',
+    KeyH: 'help',
+    KeyG: 'journal',
+    KeyL: 'layers',
+    Enter: 'end',
+    Home: 'home',
+    Equal: 'plus',
+    Minus: 'minus',
+    NumpadAdd: 'plus',
+    NumpadSubtract: 'minus',
+  }
+  if (k[e.code] && !e.repeat) {
+    e.preventDefault()
+    act(k[e.code])
+  }
+})
+function init() {
+  const loading = el('loading')
+  if (!canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' })) {
+    loading.querySelector('span')!.textContent =
+      'WebGL 2 kullanılamıyor. Tarayıcıda donanım hızlandırmayı etkinleştirin.'
+    return
+  }
+  world = createWorld(canvas, map, pick, hover, frame)
+  restart('babylon')
+  requestAnimationFrame(() => {
+    loading.style.opacity = '0'
+    setTimeout(() => loading.remove(), 550)
+  })
+}
+requestAnimationFrame(init)

@@ -1,0 +1,159 @@
+import type { Material, Object3D, Vector3, Scene } from 'three'
+export type Resource = 'barley' | 'clay' | 'copper' | 'tin' | 'wood' | 'silver'
+export type Stock = Record<Resource, number>
+export type Cost = Partial<Stock>
+export type Nation = 'babylon' | 'assyria' | 'hatti' | 'egypt' | 'elam'
+export type Side = Nation | 'raider'
+export type Biome = 'plain' | 'desert' | 'steppe' | 'mountain' | 'marsh' | 'sea'
+export type Building =
+  | 'canal'
+  | 'granary'
+  | 'archive'
+  | 'foundry'
+  | 'wall'
+  | 'market'
+  | 'ziggurat'
+  | 'temple'
+export type Troop = 'spear' | 'chariot' | 'archer' | 'ram'
+export type Relation = 'peace' | 'war' | 'trade'
+export type Layer = 'normal' | 'culture' | 'trade' | 'salt'
+export type Weather = 'clear' | 'rain' | 'sand'
+export type Sfx = 'step' | 'wheel' | 'splash' | 'battle' | 'arrow' | 'build'
+export interface Tile {
+  id: number
+  q: number
+  r: number
+  x: number
+  z: number
+  y: number
+  biome: Biome
+  river: boolean
+  resource?: Resource
+  neighbors: number[]
+}
+export interface MapData {
+  tiles: Tile[]
+  rivers: { name: string; points: [number, number][]; width: number }[]
+}
+export interface Profile {
+  name: string
+  ruler: string
+  color: string
+  bonus: string
+}
+export interface City {
+  id: string
+  name: string
+  owner: Nation
+  capital: boolean
+  tile: number
+  pop: number
+  loyalty: number
+  salt: number
+  hp: number
+  buildings: Building[]
+  irrigating: boolean
+}
+export interface Unit {
+  id: string
+  owner: Side
+  kind: Troop
+  tile: number
+  hp: number
+  moves: number
+}
+export interface Route {
+  a: Nation
+  b: Nation
+  give: Resource
+  get: Resource
+  from: string
+  to: string
+  active: boolean
+}
+export interface State {
+  map: MapData
+  turn: number
+  player: Nation
+  cities: City[]
+  units: Unit[]
+  stocks: Record<Nation, Stock>
+  routes: Route[]
+  relations: Record<string, Relation>
+  log: { turn: number; text: string }[]
+  weather: Weather
+  serial: number
+}
+export interface Info {
+  name: string
+  desc: string
+  cost: Cost
+}
+export interface Stats extends Info {
+  attack: number
+  defense: number
+  range: number
+  moves: number
+}
+export interface Result {
+  ok: boolean
+  msg: string
+  sfx?: Sfx
+}
+export interface Selection {
+  city?: string
+  unit?: string
+  tile?: number
+}
+export interface CameraInfo {
+  x: number
+  z: number
+  zoom: number
+  width: number
+  height: number
+} // zoom 0 far to 1 close, width/height world units
+export interface World {
+  sync(
+    s: State,
+    selection: Selection,
+    layer: Layer,
+    grid: boolean,
+    reachable: number[],
+    path: number[],
+  ): void
+  focus(tile: number, instant?: boolean): void
+  zoom(direction: number): void
+  tilt(direction: number): void
+  projectPoint(x: number, y: number, z: number): { x: number; y: number; visible: boolean }
+  project(tile: number, height?: number): { x: number; y: number; visible: boolean } // pixels from screen origin; height above tile
+  camera(): CameraInfo
+}
+export interface Materials {
+  terrain: Material
+  sea: Material
+  river: Material
+  sky: Object3D
+  update(time: number, sun: Vector3, target: Vector3): void
+}
+export type MakeMaterials = (scene: Scene) => Materials
+export interface Sound {
+  start(): void
+  volume(v: number): void
+  play(s: Sfx): void
+  update(s: State, cam: CameraInfo): void
+}
+export interface UIActions {
+  dispatch(fn: () => Result): void
+  select(sel: Selection, focus?: boolean): void
+  restart(n: Nation): void
+  close(): void
+}
+export type Panel = 'build' | 'train' | 'diplomacy' | 'journal' | 'nations' | 'help'
+export type ShowPanel = (
+  root: HTMLElement,
+  p: Panel,
+  s: State,
+  sel: Selection,
+  actions: UIActions,
+  target?: Nation,
+) => void

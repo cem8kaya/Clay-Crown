@@ -1,0 +1,479 @@
+import type { Building, City, Nation, Result, Side, State, Stats, Tile, Troop, Unit } from '../types'
+import { COLS, ROWS, distance, key, log, relation } from '../types/hex'
+import {
+  build,
+  canAfford,
+  cancelTrade,
+  economy,
+  income,
+  pay,
+  profiles,
+  toggleCanal,
+  trade,
+} from '../engine'
+
+export const troops: Record<Troop, Stats> = {
+  spear: {
+    name: 'Mızraklı Piyade',
+    desc: 'Savaş arabalarına karşı güçlü. Dağlarda mevzi alabilir.',
+    moves: 3,
+    attack: 36,
+    defense: 16,
+    range: 1,
+    cost: { barley: 12, copper: 4, wood: 4, silver: 5 },
+  },
+  chariot: {
+    name: 'Tunç Savaş Arabası',
+    desc: 'Okçulara karşı güçlü. Açık arazide hızlı, dağlarda yavaş.',
+    moves: 5,
+    attack: 46,
+    defense: 14,
+    range: 1,
+    cost: { barley: 20, copper: 12, tin: 5, wood: 14, silver: 14 },
+  },
+  archer: {
+    name: 'Okçu',
+    desc: 'Mızraklılara karşı güçlü. İki hücreden ok yağdırır. Fetih için yaklaşmalı.',
+    moves: 3,
+    attack: 31,
+    defense: 8,
+    range: 2,
+    cost: { barley: 12, copper: 3, wood: 9, silver: 6 },
+  },
+  ram: {
+    name: 'Koçbaşı',
+    desc: 'Şehirleri ve surları yıkar. Açık alanda piyade desteğine ihtiyaç duyar.',
+    moves: 2,
+    attack: 21,
+    defense: 9,
+    range: 1,
+    cost: { barley: 16, copper: 7, tin: 2, wood: 18, silver: 10 },
+  },
+}
+const nations = Object.keys(profiles) as Nation[]
+const fail = (msg: string): Result => ({ ok: false, msg })
+const name = (n: Side) => (n === 'raider' ? 'İstilacı' : profiles[n].name)
+const atWar = (s: State, a: Side, b: Side) =>
+  a !== b && (a === 'raider' || b === 'raider' || relation(s, a, b) === 'war')
+const cities = (s: State, n: Nation) => s.cities.filter((c) => c.owner === n)
+const dist = (s: State, i: number, j: number) => distance(s.map.tiles[i], s.map.tiles[j])
+const occupant = (s: State, id: number) =>
+  s.units.find((v) => v.tile === id) ?? s.cities.find((c) => c.tile === id)
+const dry = (t: Tile) => t.biome !== 'sea' && t.y > 0.04
+function spawn(s: State, owner: Side, kind: Troop, tile: number) {
+  const unit: Unit = { id: 'u' + s.serial++, owner, kind, tile, hp: 100, moves: troops[kind].moves }
+  s.units.push(unit)
+  return unit
+}
+export function deploy(s: State) {
+  for (const n of nations) {
+    const city = cities(s, n)[0]
+    if (!city || s.units.some((u) => u.owner === n)) continue
+    const home = s.map.tiles[city.tile]
+    const target = s.map.tiles
+      .filter((t) => dist(s, t.id, city.tile) === 2 && dry(t) && !occupant(s, t.id))
+      .sort(
+        (a, b) =>
+          Number(a.biome === 'mountain') - Number(b.biome === 'mountain') ||
+          Math.abs(a.r - home.r) - Math.abs(b.r - home.r) ||
+          a.q - b.q,
+      )[0]
+    if (target) spawn(s, n, 'spear', target.id)
+  }
+}
+export function recruit(s: State, c: City, kind: Troop): Result {
+  if (!s.cities.includes(c)) return fail('Şehir bulunamadı.')
+  const stock = s.stocks[c.owner],
+    spec = troops[kind]
+  if (!canAfford(stock, spec.cost)) return fail('Eğitim için kaynaklar yetersiz.')
+  const tile = s.map.tiles[c.tile].neighbors
+    .map((i) => s.map.tiles[i])
+    .filter((t) => dry(t) && !occupant(s, t.id))
+    .sort((a, b) => Number(a.biome === 'mountain') - Number(b.biome === 'mountain'))[0]
+  if (!tile) return fail('Şehrin çevresinde boş kara hücresi yok.')
+  pay(stock, spec.cost)
+  spawn(s, c.owner, kind, tile.id)
+  const msg = c.name + ' • ' + spec.name + ' sefere hazır.'
+  if (c.owner === s.player) log(s, msg)
+  return { ok: true, msg, sfx: kind === 'chariot' || kind === 'ram' ? 'wheel' : 'step' }
+}
+export function diplomacy(s: State, a: Nation, b: Nation, r: 'war' | 'peace'): Result {
+  if (a === b || !cities(s, a).length || !cities(s, b).length) return fail('İki bağımsız devlet gerekli.')
+  const prev = relation(s, a, b)
+  if (prev === r) return fail(r === 'war' ? 'Zaten savaştasınız.' : 'Zaten barıştasınız.')
+  if (prev === 'trade') {
+    if (r === 'peace') return cancelTrade(s, a, b)
+    cancelTrade(s, a, b)
+  }
+  s.relations[key(a, b)] = r
+  const msg =
+    profiles[a].name +
+    ' ile ' +
+    profiles[b].name +
+    (r === 'war' ? ' arasında savaş başladı.' : ' barış antlaşması imzaladı.')
+  log(s, msg)
+  return { ok: true, msg }
+}
+
+function terrain(u: Unit, t: Tile) {
+  if (t.biome === 'sea') return Infinity
+  if (t.biome === 'mountain') return u.kind === 'chariot' ? 3 : 2
+  return t.biome === 'marsh' || (t.river && t.y < 0.04) ? 2 : 1
+}
+function obstacles(s: State, u: Unit) {
+  const blocked = new Set(s.units.filter((other) => other !== u).map((other) => other.tile))
+  for (const c of s.cities) if (c.owner !== u.owner) blocked.add(c.tile)
+  return blocked
+}
+
+// A* stops at a legal firing position. The final tile is then the target of
+// the attack, never an instruction to stand underneath the defending unit.
+export function pathfind(s: State, u: Unit, tile: number): number[] {
+  const tiles = s.map.tiles,
+    goal = tiles[tile]
+  if (!goal || tile === u.tile || goal.biome === 'sea') return []
+  const target = occupant(s, tile),
+    attack = target && atWar(s, u.owner, target.owner)
+  const blocked = obstacles(s, u)
+  if (!attack && blocked.has(tile)) return []
+  const range = attack ? ('pop' in target && target.hp === 1 ? 1 : troops[u.kind].range) : 0
+  const cost = new Map([[u.tile, 0]]),
+    prev = new Map<number, number>()
+  const h = (i: number) => Math.max(0, distance(tiles[i], goal) - range)
+  const open = new Map([[u.tile, h(u.tile)]])
+  while (open.size) {
+    let current = -1,
+      best = Infinity
+    for (const [id, f] of open)
+      if (f < best) {
+        best = f
+        current = id
+      }
+    if (h(current) === 0) {
+      const path = attack ? [tile] : []
+      let p: number | undefined = current
+      while (p !== undefined) {
+        path.push(p)
+        p = prev.get(p)
+      }
+      return path.reverse()
+    }
+    open.delete(current)
+    for (const id of tiles[current].neighbors) {
+      if (blocked.has(id)) continue
+      const g = cost.get(current)! + terrain(u, tiles[id])
+      if (g >= (cost.get(id) ?? Infinity)) continue
+      prev.set(id, current)
+      cost.set(id, g)
+      open.set(id, g + h(id))
+    }
+  }
+  return []
+}
+
+// A bounded flood fill uses the same costs as A*. An attack always consumes
+// the unit's remaining actions, so the firing position needs one point left.
+export function reachable(s: State, u: Unit): number[] {
+  if (u.moves <= 0) return []
+  const blocked = obstacles(s, u),
+    moves = new Map([[u.tile, u.moves]])
+  const queue = [u.tile]
+  for (let i = 0; i < queue.length; i++) {
+    const id = queue[i]
+    for (const j of s.map.tiles[id].neighbors) {
+      if (blocked.has(j)) continue
+      const left = moves.get(id)! - terrain(u, s.map.tiles[j])
+      if (left <= (moves.get(j) ?? -1)) continue
+      moves.set(j, left)
+      queue.push(j)
+    }
+  }
+  const targets = [...moves.keys()].filter((id) => id !== u.tile)
+  for (const id of blocked) {
+    const target = occupant(s, id)
+    if (!target || !atWar(s, u.owner, target.owner)) continue
+    const range = 'pop' in target && target.hp === 1 ? 1 : troops[u.kind].range
+    for (const [p, m] of moves)
+      if (m > 0 && dist(s, p, id) <= range) {
+        targets.push(id)
+        break
+      }
+  }
+  return targets
+}
+
+const counters: Partial<Record<Troop, Troop>> = { spear: 'chariot', chariot: 'archer', archer: 'spear' }
+function damage(s: State, u: Unit, v: Unit) {
+  const t = s.map.tiles[v.tile]
+  const bonus = (counters[u.kind] === v.kind ? 18 : 0) + (v.kind === 'ram' ? 10 : 0)
+  const cover =
+    (t.biome === 'mountain' ? 9 : t.biome === 'marsh' ? 4 : 0) +
+    (s.cities.some((c) => c.tile === v.tile) ? 7 : 0)
+  return Math.max(
+    8,
+    Math.round(
+      (troops[u.kind].attack + bonus) * (0.75 + u.hp / 400) - troops[v.kind].defense * 0.5 - cover,
+    ),
+  )
+}
+function remove(s: State, u: Unit) {
+  const i = s.units.indexOf(u)
+  if (i >= 0) s.units.splice(i, 1)
+}
+function settleBorders(s: State) {
+  for (const n of nations) {
+    if (cities(s, n).length) continue
+    s.units = s.units.filter((u) => u.owner !== n)
+    for (const other of nations) delete s.relations[key(n, other)]
+  }
+  s.routes = s.routes.filter((r) => {
+    const from = cities(s, r.a)[0],
+      to = cities(s, r.b)[0]
+    if (!from || !to) return false
+    r.from = from.id
+    r.to = to.id
+    return true
+  })
+}
+function attack(s: State, u: Unit, v: City | Unit): Result {
+  const melee = dist(s, u.tile, v.tile) === 1
+  let msg =
+    name(u.owner) +
+    ' • ' +
+    troops[u.kind].name +
+    ' → ' +
+    ('kind' in v || name(v.owner) !== v.name ? name(v.owner) + ' ' : '')
+  let major = false
+  u.moves = 0
+  if ('kind' in v) {
+    const hit = Math.min(v.hp, damage(s, u, v))
+    const reply = melee ? Math.round(damage(s, v, u) * 0.45) : 0
+    msg += troops[v.kind].name + ' −' + hit
+    v.hp -= hit
+    if (v.hp <= 0) {
+      remove(s, v)
+      msg += ' • Birlik dağıldı.'
+    } else if (reply) {
+      u.hp -= reply
+      msg += ' • Karşılık −' + reply
+    }
+  } else {
+    const ram = u.kind === 'ram',
+      wall = v.buildings.includes('wall')
+    const siege = ram ? 66 : u.kind === 'archer' ? 19 : Math.round(troops[u.kind].attack * 0.78)
+    const hit = Math.min(v.hp - (melee ? 0 : 1), Math.round(siege * (wall ? (ram ? 0.82 : 0.57) : 1)))
+    v.hp -= hit
+    msg += v.name + ' −' + hit
+    if (v.hp <= 0) {
+      major = true
+      if (u.owner === 'raider') {
+        const stock = s.stocks[v.owner]
+        stock.silver = Math.max(0, stock.silver - 15)
+        stock.barley = Math.max(0, stock.barley - 20)
+        v.pop = Math.max(1, v.pop - 1)
+        v.hp = 55
+        msg = 'İstilacılar ' + v.name + ' kentini yağmalayıp çekildi.'
+        remove(s, u)
+      } else {
+        v.owner = u.owner
+        v.hp = 50
+        v.loyalty = 65
+        u.tile = v.tile
+        msg = name(u.owner) + ' ordusu ' + v.name + ' kentini fethetti.'
+        settleBorders(s)
+      }
+    } else if (melee) {
+      const loss = ram ? 7 : wall ? 16 : 11
+      u.hp -= loss
+      msg += ' • Karşılık −' + loss
+    }
+  }
+  if (u.hp <= 0) {
+    remove(s, u)
+    msg += ' • Saldıran birlik dağıldı.'
+  }
+  if (major || u.owner === s.player || v.owner === s.player) log(s, msg)
+  return { ok: true, msg, sfx: u.kind === 'archer' && !melee ? 'arrow' : 'battle' }
+}
+
+function execute(s: State, u: Unit, tile: number): Result {
+  if (!s.units.includes(u)) return fail('Bu birlik artık sahada değil.')
+  if (!u.moves) return fail('Hareket hakkı bitti. Sonraki turu bekleyin.')
+  if (!s.map.tiles[tile] || s.map.tiles[tile].biome === 'sea') return fail('Birlikler açık denize giremez.')
+  if (u.tile === tile) return fail('Bir hedef hücre seçin.')
+  const v = occupant(s, tile)
+  if (v && u.owner !== v.owner && !atWar(s, u.owner, v.owner))
+    return fail('Diplomasi menüsünden önce savaş ilan edin.')
+  if (v && u.owner === v.owner && 'kind' in v) return fail('Hücrede zaten bir birlik var.')
+  const path = pathfind(s, u, tile)
+  if (!path.length) return fail('Hedefe açık kara yolu yok.')
+  const start = u.tile
+  let crossed = false
+  for (const id of path.slice(1)) {
+    if (!u.moves) break
+    if (v && v.owner !== u.owner && id === tile) return attack(s, u, v)
+    const t = s.map.tiles[id],
+      cost = terrain(u, t)
+    if (cost > u.moves) break
+    u.moves -= cost
+    u.tile = id
+    if (t.river && t.y < 0.04) crossed = true
+  }
+  if (start === u.tile) return fail('Araziyi geçmek için hareket puanı yetersiz.')
+  return {
+    ok: true,
+    msg: u.tile === tile ? 'Birlik hedefe ulaştı.' : 'Birlik ilerledi. Sonraki tur yeniden emir verin.',
+    sfx: crossed ? 'splash' : u.kind === 'chariot' || u.kind === 'ram' ? 'wheel' : 'step',
+  }
+}
+export function command(s: State, u: Unit, tile: number): Result {
+  if (u.owner !== s.player) return fail('Yalnız kendi birliklerinizi yönetebilirsiniz.')
+  return execute(s, u, tile)
+}
+
+function council(s: State, n: Nation, index: number) {
+  const towns = cities(s, n)
+  if (!towns.length) return
+  const enemies = nations.filter((b) => relation(s, n, b) === 'war')
+  const nearRaid = s.units.some(
+    (u) => u.owner === 'raider' && towns.some((c) => dist(s, u.tile, c.tile) <= 5),
+  )
+  const besieged = nearRaid || enemies.length > 0
+  const army = s.units.filter((u) => u.owner === n)
+  const closestThreat = (c: City) =>
+    Math.min(
+      ...s.cities.filter((v) => enemies.includes(v.owner)).map((v) => dist(s, v.tile, c.tile)),
+      ...s.units.filter((u) => atWar(s, n, u.owner)).map((u) => dist(s, u.tile, c.tile)),
+    )
+  towns.sort((a, b) => closestThreat(a) - closestThreat(b))
+  if (
+    army.length < (besieged ? Math.min(5, towns.length + 2) : 2) &&
+    (besieged ? s.turn % 2 === 0 : s.turn % 4 === 0)
+  ) {
+    const kinds: Troop[] = ['spear', 'archer', 'chariot', 'ram']
+    const k =
+      besieged && army.length >= 2 && !army.some((u) => u.kind === 'ram')
+        ? 'ram'
+        : kinds[(army.length + index) % 4]
+    for (const c of towns) if (recruit(s, c, k).ok || (k !== 'spear' && recruit(s, c, 'spear').ok)) break
+  }
+  for (const c of towns) {
+    if (c.buildings.includes('canal') && (c.irrigating ? c.salt > 35 : c.salt <= 8)) toggleCanal(s, c)
+  }
+  if ((s.turn + index) % 3 !== 0) return
+  const starving = income(s, n).barley < 0
+  for (const c of towns) {
+    const plan: Building[] = []
+    if (c.loyalty < 85) plan.push('temple', 'archive', 'ziggurat')
+    if (besieged) plan.push('wall')
+    if (starving) plan.push('granary', 'canal')
+    plan.push('granary', 'market', 'temple', 'foundry', 'archive', 'canal', 'wall', 'ziggurat')
+    for (const b of plan) if (!c.buildings.includes(b) && build(s, c, b).ok) return
+  }
+}
+
+function foreignPolicy(s: State) {
+  const active = nations.filter((n) => cities(s, n).length > 0)
+  const rivals = active.filter((n) => n !== s.player)
+  const isolated = (a: Nation) => active.every((b) => relation(s, a, b) !== 'war')
+  const separation = (a: Nation, b: Nation) =>
+    Math.min(...cities(s, a).flatMap((c) => cities(s, b).map((d) => dist(s, c.tile, d.tile))))
+  if (s.turn % 8 === 3) {
+    const pairs = rivals
+      .flatMap((n, i) => rivals.slice(i + 1).map((m) => ({ n, m, d: separation(n, m) })))
+      .filter(({ n, m }) => relation(s, n, m) === 'peace')
+    // Traders seek a distant partner who is less likely to contest their frontier.
+    const partner = pairs.sort((a, b) => b.d - a.d)[0]
+    if (partner) trade(s, partner.n, partner.m, 'wood', 'copper')
+  }
+  if (s.turn % 8 === 4) {
+    const fronts = rivals
+      .filter(isolated)
+      .flatMap((n) =>
+        rivals
+          .filter((m) => n !== m && isolated(m) && relation(s, n, m) === 'peace')
+          .map((m) => ({ n, m, d: separation(n, m) })),
+      )
+    const boundary = fronts.sort((a, b) => a.d - b.d)[0]
+    if (boundary && boundary.d <= 9) diplomacy(s, boundary.n, boundary.m, 'war')
+  }
+  if (s.turn % 12 === 0 && active.includes(s.player) && isolated(s.player)) {
+    const attacker = rivals
+      .filter((n) => isolated(n) && relation(s, n, s.player) === 'peace')
+      .sort((a, b) => separation(a, s.player) - separation(b, s.player))[0]
+    if (attacker && separation(attacker, s.player) <= 9) diplomacy(s, attacker, s.player, 'war')
+  }
+}
+
+// Prefer local threats to marching through another army. Siege engines seek
+// cities. The same order resolution and movement budget applies to every side.
+function march(s: State, u: Unit) {
+  const raid = u.owner === 'raider'
+  const targets: (City | Unit)[] = [...s.cities, ...s.units].filter(
+    (v) => atWar(s, u.owner, v.owner) && (raid || v.owner !== 'raider' || dist(s, u.tile, v.tile) <= 6),
+  )
+  const priority = (v: City | Unit) => {
+    const d = dist(s, u.tile, v.tile)
+    return (
+      d + v.hp / 200 - ('kind' in v ? (u.kind === 'ram' ? 0 : d <= 3 ? 2 : -2) : u.kind === 'ram' ? 2 : 0)
+    )
+  }
+  targets.sort((a, b) => priority(a) - priority(b))
+  for (const t of targets) if (execute(s, u, t.tile).ok) return
+}
+
+function invade(s: State) {
+  if (s.turn % 6 !== 0) return
+  const guti = s.turn % 12 === 0
+  const edge = s.map.tiles.filter(
+    (t) => (guti ? t.q === COLS - 1 : t.r === ROWS - 1) && dry(t) && !occupant(s, t.id),
+  )
+  const drift = ((Math.floor(s.turn / 12) % 3) - 1) * 2
+  const offset = (t: Tile) => Math.abs((guti ? t.r - 13 : t.q - 17) - drift)
+  edge.sort((a, b) => offset(a) - offset(b))
+  const count = s.turn >= 24 ? 3 : 2
+  for (const [i, t] of edge.slice(0, count).entries()) {
+    spawn(s, 'raider', i === 0 ? 'spear' : i === 1 ? 'archer' : 'chariot', t.id)
+  }
+  if (edge.length)
+    log(
+      s,
+      guti
+        ? 'Gutiler doğudan, Zagros eteklerinden saldırıyor.'
+        : 'Amurrular güneybatı çölünden akına başladı.',
+    )
+}
+
+export function endTurn(s: State): void {
+  economy(s)
+  settleBorders(s)
+  foreignPolicy(s)
+  nations.forEach((n, i) => {
+    if (n !== s.player) council(s, n, i)
+  })
+  for (const u of [...s.units]) {
+    if (u.owner !== s.player && s.units.includes(u)) march(s, u)
+  }
+  for (const c of s.cities) {
+    if (!s.units.some((u) => atWar(s, c.owner, u.owner) && dist(s, c.tile, u.tile) <= 2))
+      c.hp = Math.min(100, c.hp + 6)
+  }
+  for (const u of s.units) {
+    if (
+      u.moves === troops[u.kind].moves &&
+      s.cities.some((c) => c.owner === u.owner && dist(s, c.tile, u.tile) <= 2)
+    )
+      u.hp = Math.min(100, u.hp + 12)
+    u.moves = troops[u.kind].moves
+  }
+  s.turn++
+  invade(s)
+  s.weather = s.turn % 9 === 0 ? 'sand' : s.turn % 7 === 0 ? 'rain' : 'clear'
+  if (s.weather !== 'clear')
+    log(
+      s,
+      s.weather === 'rain'
+        ? 'Yağmur tarlaları tuzdan arındırıyor.'
+        : 'Kum fırtınası bu tur hasadı düşürecek.',
+    )
+}
