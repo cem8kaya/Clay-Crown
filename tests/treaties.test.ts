@@ -140,6 +140,7 @@ test('Susa örneği tek bir kayıt üzerinden hem haraç hem vasallık seçeneğ
   const source = parseSave(raw, map)
   const archive = { ...source.game, map }
   const canonical = game()
+  canonical.cultureVictory = false
   canonical.raidPeriod = 6
   siege(canonical)
   assert.deepEqual(archive, canonical)

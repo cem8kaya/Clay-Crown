@@ -1,8 +1,11 @@
 import type { Building, Cost, Resource, ShowPanel, Troop } from '../types'
+import { showAcademy } from './academy'
+import { showLaws, showSky } from './laws'
+import { laws } from '../types/knowledge'
 import { showCouncil } from './council'
 import { showEmbassy } from './embassy'
-import { build, buildings, canAfford, profiles, resources } from '../engine'
-import { recruit, troops } from '../simulation'
+import { build, buildings, buildingDescription, canAfford, profiles, resources } from '../engine'
+import { recruit, troops, attackPower, defensePower } from '../simulation'
 import { gem, icon, typeIcon, type Icon } from './icons'
 import './panels.css'
 
@@ -20,6 +23,10 @@ const goods = Object.keys(resources) as Resource[]
 const pill = (i: Icon, text: string) => `<span class="mp-pill">${icon(i, 15)} ${text}</span>`
 
 export const showPanel: ShowPanel = (root, p, s, sel, actions, target) => {
+  if (p === 'academy' || p === 'standings')
+    return showAcademy(root, s, actions, p === 'standings' ? 'culture' : 'tree')
+  if (p === 'laws') return showLaws(root, s, actions)
+  if (p === 'sky') return showSky(root, s, actions)
   const me = s.player,
     nation = profiles[me],
     cash = s.stocks[me]
@@ -65,7 +72,7 @@ export const showPanel: ShowPanel = (root, p, s, sel, actions, target) => {
             const b = buildings[k],
               has = city.buildings.includes(k)
             return `<div class="mp-row"><div class="mp-medal">${icon(buildingArt[k], 22)}</div>
-        <div class="mp-copy"><h3>${b.name}</h3>${b.desc}</div>
+        <div class="mp-copy"><h3>${b.name}</h3>${buildingDescription(s, me, k)}</div>
         <div class="mp-side">${
           has
             ? pill('Check', 'İnşa edildi')
@@ -91,7 +98,7 @@ export const showPanel: ShowPanel = (root, p, s, sel, actions, target) => {
             const t = troops[k]
             return `<div class="mp-row"><div class="mp-medal">${icon(typeIcon[k], 23)}</div>
         <div class="mp-copy"><h3>${t.name}</h3>${t.desc}
-        <div class="mp-stats">${pill('Sword', 'Saldırı ' + t.attack)}${pill('Shield', 'Savunma ' + t.defense)}
+        <div class="mp-stats">${pill('Sword', 'Saldırı ' + attackPower(s, me, k))}${pill('Shield', 'Savunma ' + defensePower(s, me, k))}
           ${pill('Crosshair', 'Menzil ' + t.range)}${pill('Footprints', 'Hareket ' + t.moves)}</div></div>
         <div class="mp-side">${cost(t.cost)}${button('Eğit', 'Swords', () => actions.dispatch(() => recruit(s, city, k)), '', !canAfford(cash, t.cost))}</div></div>`
           })
@@ -99,7 +106,9 @@ export const showPanel: ShowPanel = (root, p, s, sel, actions, target) => {
       )
     }
   } else if (p === 'journal') {
+    const localLaw = s.schools[me].law
     const policy = [
+      ...(localLaw ? [pill('Scale', laws[localLaw].name)] : []),
       ...(s.stele ? [pill('Scale', 'Hukuk steli · +2 sadakat / tur')] : []),
       ...s.treaties
         .filter((t) => t.a === me || t.b === me)
@@ -142,7 +151,7 @@ export const showPanel: ShowPanel = (root, p, s, sel, actions, target) => {
       [
         'Crown',
         'Hanedanınızı kurun',
-        'Yeni Oyun ekranından medeniyetinizi, zorluğu ve akın sıklığını seçin. On bir şehrin tümünü yöneterek kazanın. Son şehrinizi kaybederseniz oyun sona erer.',
+        'Yeni Oyun ekranından medeniyetinizi, zorluğu ve akın sıklığını seçin. Tüm şehirleri fethedin veya kültürel zafer açıksa itibar yarışını kazanın. Son şehrinizi kaybederseniz oyun sona erer.',
       ],
       [
         'Save',
@@ -153,6 +162,21 @@ export const showPanel: ShowPanel = (root, p, s, sel, actions, target) => {
         'Map',
         'Haritada gezinin',
         'Haritayı sürükleyin veya WASD tuşlarını kullanın. Tekerlekle yakınlaşın. Q ve E ile bakış açısını değiştirin. Home başkenti ortalar. L katmanları, T diplomasiyi, B birlikleri, C şehirleri, G günlüğü açar.',
+      ],
+      [
+        'Library',
+        'Bilgelik Evi',
+        'R ile bir araştırma hedefi seçin. Önkoşullar sırayla tamamlanır. Hedef değiştirirseniz puanlarınız saklanır. Bilgi kazanmak için arşivler kurun. Yazılı hukuk tamamlanınca Yasalar sekmesine bakın.',
+      ],
+      [
+        'Trophy',
+        'Kültürel zafer',
+        'İki farklı şehirde arşiv kurun, Destan geleneğini bitirin ve 360 itibara ulaşın. Ziggurat, tapınak ve arşivler itibar sağlar. Rakiplerinizin ilerleyişini R ile takip edebilirsiniz.',
+      ],
+      [
+        'Calendar',
+        'Gök takvimi',
+        'F ile mevsimlere bakın. Altmışlık astronomi tamamlandığında sıradaki üç turun havası görünür. Fırtına öncesi tahıl stoklayın veya Hasat takvimi araştırın.',
       ],
       [
         'Wheat',

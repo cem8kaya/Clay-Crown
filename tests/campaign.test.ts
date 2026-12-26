@@ -118,6 +118,7 @@ test('Birleşik ordu Susa’yı fetheder', () => {
 for (const n of Object.keys(profiles) as Nation[]) {
   test(profiles[n].name + ' · 48 tur, istila ve durum denetimi', () => {
     const s = play(n)
+    s.cultureVictory = false
     for (let i = 1; i <= 48; i++) {
       endTurn(s)
       assert.equal(s.turn, i + 1)

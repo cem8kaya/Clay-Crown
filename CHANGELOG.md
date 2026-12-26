@@ -1,5 +1,13 @@
 # Sürüm geçmişi
 
+## v0.3.0 · Bilgelik Evi
+
+- Üç dalda dokuz araştırma, otomatik önkoşul sırası, hedef değiştirirken ilerlemeyi koruma ve her devlet için ayrı araştırma öncelikleri.
+- Drenaj, tunç, kuşatma ve demir geliştirmeleri doğrudan üretim ve çatışma hesaplarına yansır. Gök takviminde mevsim açılarını ve astronomiden sonra üç turluk hava tahminini inceleyebilirsiniz.
+- Tahıl güvencesi, yerel mahkemeler ve pazar vergisi. Her yasanın şehir başına etkisi, ülke bütçesi ve bir sonraki değişiklik tarihi gösterilir.
+- Yeni oyunlarda isteğe bağlı kültürel zafer, beş devletin sıralaması ve sefer sonu ekranı. [Babil örnek kaydı](docs/Babil.json) ile zaferi bir turda görebilirsiniz.
+- Üçüncü kayıt biçimi, v0.1.1 ve v0.2 kayıtlarının yalnız fetih koşulunu korur. 55 otomatik test.
+
 ## v0.2.0 · Diplomasi ve günlük yaşam
 
 - Dört komşunun durumunu, hazineyi ve teklif koşullarını aynı ekranda gösteren mühürlü kil tabletler.

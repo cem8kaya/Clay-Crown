@@ -1,0 +1,676 @@
+{
+  "format": "clay-crown",
+  "version": 3,
+  "mapId": "near-east-1",
+  "id": "0e8152e0e4f44c59495eef6440b297da",
+  "title": "Babil · Destanın son tableti",
+  "kind": "manual",
+  "savedAt": 1798308106202,
+  "game": {
+    "cultureVictory": true,
+    "difficulty": "easy",
+    "raidPeriod": 6,
+    "player": "babylon",
+    "cities": [
+      {
+        "id": "c0",
+        "name": "Babil",
+        "owner": "babylon",
+        "capital": true,
+        "tile": 435,
+        "pop": 12,
+        "hp": 100,
+        "loyalty": 93,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": [
+          "ziggurat",
+          "archive",
+          "temple"
+        ]
+      },
+      {
+        "id": "c1",
+        "name": "Asur",
+        "owner": "assyria",
+        "capital": true,
+        "tile": 243,
+        "pop": 13,
+        "hp": 100,
+        "loyalty": 48,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": [
+          "ziggurat",
+          "granary",
+          "temple"
+        ]
+      },
+      {
+        "id": "c2",
+        "name": "Hattuşa",
+        "owner": "assyria",
+        "capital": true,
+        "tile": 138,
+        "pop": 13,
+        "hp": 80,
+        "loyalty": 69,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": [
+          "ziggurat",
+          "granary"
+        ]
+      },
+      {
+        "id": "c3",
+        "name": "Memfis",
+        "owner": "egypt",
+        "capital": true,
+        "tile": 548,
+        "pop": 13,
+        "hp": 100,
+        "loyalty": 100,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": [
+          "ziggurat",
+          "granary",
+          "market",
+          "temple"
+        ]
+      },
+      {
+        "id": "c4",
+        "name": "Susa",
+        "owner": "elam",
+        "capital": true,
+        "tile": 472,
+        "pop": 12,
+        "hp": 100,
+        "loyalty": 87,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": [
+          "ziggurat",
+          "archive",
+          "temple"
+        ]
+      },
+      {
+        "id": "c5",
+        "name": "Uruk",
+        "owner": "babylon",
+        "capital": false,
+        "tile": 532,
+        "pop": 8,
+        "hp": 36,
+        "loyalty": 100,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": [
+          "archive",
+          "temple"
+        ]
+      },
+      {
+        "id": "c6",
+        "name": "Mari",
+        "owner": "assyria",
+        "capital": false,
+        "tile": 334,
+        "pop": 9,
+        "hp": 100,
+        "loyalty": 28,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": [
+          "temple",
+          "archive"
+        ]
+      },
+      {
+        "id": "c7",
+        "name": "Ninova",
+        "owner": "assyria",
+        "capital": false,
+        "tile": 181,
+        "pop": 9,
+        "hp": 100,
+        "loyalty": 78,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": [
+          "temple"
+        ]
+      },
+      {
+        "id": "c8",
+        "name": "Karkamış",
+        "owner": "assyria",
+        "capital": false,
+        "tile": 205,
+        "pop": 9,
+        "hp": 86,
+        "loyalty": 82,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": [
+          "wall",
+          "granary",
+          "market",
+          "archive",
+          "temple"
+        ]
+      },
+      {
+        "id": "c9",
+        "name": "Teb",
+        "owner": "egypt",
+        "capital": false,
+        "tile": 645,
+        "pop": 9,
+        "hp": 100,
+        "loyalty": 100,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": [
+          "granary"
+        ]
+      },
+      {
+        "id": "c10",
+        "name": "Anşan",
+        "owner": "elam",
+        "capital": false,
+        "tile": 539,
+        "pop": 9,
+        "hp": 54,
+        "loyalty": 100,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": [
+          "archive",
+          "temple",
+          "wall",
+          "granary"
+        ]
+      }
+    ],
+    "stocks": {
+      "babylon": {
+        "barley": 439,
+        "clay": 74,
+        "copper": 96,
+        "tin": 48,
+        "wood": 437,
+        "silver": 370
+      },
+      "assyria": {
+        "barley": 570,
+        "clay": 476,
+        "copper": 144,
+        "tin": 30,
+        "wood": 59,
+        "silver": 318
+      },
+      "hatti": {
+        "barley": 241,
+        "clay": 181,
+        "copper": 37,
+        "tin": 51,
+        "wood": 1,
+        "silver": 135
+      },
+      "egypt": {
+        "barley": 706,
+        "clay": 276,
+        "copper": 110,
+        "tin": 39,
+        "wood": 1,
+        "silver": 362
+      },
+      "elam": {
+        "barley": 26,
+        "clay": 284,
+        "copper": 55,
+        "tin": 20,
+        "wood": 7,
+        "silver": 202
+      }
+    },
+    "turn": 22,
+    "weather": "clear",
+    "serial": 33,
+    "units": [
+      {
+        "id": "u1",
+        "owner": "babylon",
+        "kind": "spear",
+        "tile": 433,
+        "hp": 100,
+        "moves": 3
+      },
+      {
+        "id": "u4",
+        "owner": "egypt",
+        "kind": "spear",
+        "tile": 454,
+        "hp": 100,
+        "moves": 3
+      },
+      {
+        "id": "u8",
+        "owner": "egypt",
+        "kind": "spear",
+        "tile": 521,
+        "hp": 100,
+        "moves": 3
+      },
+      {
+        "id": "u16",
+        "owner": "assyria",
+        "kind": "ram",
+        "tile": 298,
+        "hp": 86,
+        "moves": 2
+      },
+      {
+        "id": "u21",
+        "owner": "assyria",
+        "kind": "spear",
+        "tile": 331,
+        "hp": 28,
+        "moves": 3
+      },
+      {
+        "id": "u23",
+        "owner": "assyria",
+        "kind": "ram",
+        "tile": 269,
+        "hp": 100,
+        "moves": 2
+      },
+      {
+        "id": "u26",
+        "owner": "assyria",
+        "kind": "spear",
+        "tile": 363,
+        "hp": 100,
+        "moves": 3
+      },
+      {
+        "id": "u29",
+        "owner": "raider",
+        "kind": "archer",
+        "tile": 596,
+        "hp": 36,
+        "moves": 3
+      },
+      {
+        "id": "u30",
+        "owner": "elam",
+        "kind": "ram",
+        "tile": 473,
+        "hp": 17,
+        "moves": 2
+      },
+      {
+        "id": "u31",
+        "owner": "assyria",
+        "kind": "archer",
+        "tile": 407,
+        "hp": 34,
+        "moves": 3
+      },
+      {
+        "id": "u32",
+        "owner": "elam",
+        "kind": "chariot",
+        "tile": 439,
+        "hp": 69,
+        "moves": 5
+      }
+    ],
+    "schools": {
+      "babylon": {
+        "goal": null,
+        "progress": {},
+        "known": [
+          "writing",
+          "code",
+          "epic"
+        ],
+        "prestige": 342,
+        "law": null,
+        "lawTurn": 0
+      },
+      "assyria": {
+        "goal": null,
+        "progress": {},
+        "known": [
+          "bronze",
+          "siege",
+          "writing",
+          "code",
+          "epic",
+          "iron"
+        ],
+        "prestige": 287,
+        "law": "tariffs",
+        "lawTurn": 14
+      },
+      "hatti": {
+        "goal": "iron",
+        "progress": {
+          "iron": 11
+        },
+        "known": [
+          "bronze",
+          "siege"
+        ],
+        "prestige": 57,
+        "law": null,
+        "lawTurn": 0
+      },
+      "egypt": {
+        "goal": "epic",
+        "progress": {
+          "writing": 6
+        },
+        "known": [
+          "drainage",
+          "astronomy",
+          "calendar"
+        ],
+        "prestige": 104,
+        "law": null,
+        "lawTurn": 0
+      },
+      "elam": {
+        "goal": "calendar",
+        "progress": {
+          "drainage": 12
+        },
+        "known": [
+          "writing",
+          "bronze",
+          "code",
+          "epic",
+          "siege",
+          "iron"
+        ],
+        "prestige": 274,
+        "law": "courts",
+        "lawTurn": 10
+      }
+    },
+    "culturalWinner": null,
+    "treaties": [
+      {
+        "kind": "alliance",
+        "a": "egypt",
+        "b": "elam",
+        "turn": 8
+      }
+    ],
+    "truces": [],
+    "pending": null,
+    "stele": false,
+    "routes": [
+      {
+        "a": "babylon",
+        "b": "assyria",
+        "give": "clay",
+        "get": "wood",
+        "from": "c0",
+        "to": "c1",
+        "active": true
+      },
+      {
+        "a": "babylon",
+        "b": "egypt",
+        "give": "clay",
+        "get": "wood",
+        "from": "c0",
+        "to": "c3",
+        "active": true
+      },
+      {
+        "a": "babylon",
+        "b": "elam",
+        "give": "clay",
+        "get": "wood",
+        "from": "c0",
+        "to": "c4",
+        "active": true
+      },
+      {
+        "a": "egypt",
+        "b": "elam",
+        "give": "wood",
+        "get": "copper",
+        "from": "c3",
+        "to": "c4",
+        "active": true
+      }
+    ],
+    "log": [
+      {
+        "text": "İstilacı • Okçu → Babil Uruk −19",
+        "turn": 21
+      },
+      {
+        "text": "İstilacılar Uruk kentini yağmalayıp çekildi.",
+        "turn": 21
+      },
+      {
+        "text": "Tüccar loncasının talebi · Babil · Geçiş vergisi koy · +12 gümüş · -10 sadakat",
+        "turn": 21
+      },
+      {
+        "text": "Yağmur tarlaları tuzdan arındırıyor.",
+        "turn": 21
+      },
+      {
+        "text": "İstilacı • Okçu → Babil Uruk −19",
+        "turn": 20
+      },
+      {
+        "text": "Asur ile Elam arasında savaş başladı. Mısır ordusu Elam saflarında savaşa girdi.",
+        "turn": 20
+      },
+      {
+        "text": "Uruk nüfusu 9 oldu.",
+        "turn": 20
+      },
+      {
+        "text": "Kuraklık · Babil · Suyu tayına bağla · +14 tuz · -8 sadakat",
+        "turn": 18
+      },
+      {
+        "text": "Kum fırtınası bu tur hasadı düşürecek.",
+        "turn": 18
+      },
+      {
+        "text": "Amurrular güneybatı çölünden akına başladı.",
+        "turn": 18
+      },
+      {
+        "text": "Asur ordusu Hattuşa kentini fethetti.",
+        "turn": 17
+      },
+      {
+        "text": "Uruk nüfusu 8 oldu.",
+        "turn": 16
+      },
+      {
+        "text": "Babil nüfusu 12 oldu.",
+        "turn": 16
+      },
+      {
+        "text": "Taşkın kapıda · Uruk · Kıyıyı terk et · -18 dayanıklılık · -8 sadakat",
+        "turn": 15
+      },
+      {
+        "text": "Yağmur tarlaları tuzdan arındırıyor.",
+        "turn": 14
+      },
+      {
+        "text": "Uruk nüfusu 7 oldu.",
+        "turn": 12
+      },
+      {
+        "text": "Babil nüfusu 11 oldu.",
+        "turn": 12
+      },
+      {
+        "text": "Hukuk steli · Babil · Kararı ertele · 12 tur sonra yeniden görüşülür",
+        "turn": 12
+      },
+      {
+        "text": "Gutiler doğudan, Zagros eteklerinden saldırıyor.",
+        "turn": 12
+      },
+      {
+        "text": "İstilacı • Okçu → Babil Uruk −19 • Karşılık −11",
+        "turn": 11
+      },
+      {
+        "text": "Asur ordusu Karkamış kentini fethetti.",
+        "turn": 10
+      },
+      {
+        "text": "Destan geleneği tamamlandı.",
+        "turn": 10
+      },
+      {
+        "text": "Tüccar loncasının talebi · Babil · Geçiş vergisi koy · +12 gümüş · -10 sadakat",
+        "turn": 9
+      },
+      {
+        "text": "Kum fırtınası bu tur hasadı düşürecek.",
+        "turn": 9
+      },
+      {
+        "text": "İstilacı • Okçu → Babil Uruk −19",
+        "turn": 8
+      },
+      {
+        "text": "İstilacı • Mızraklı Piyade → Babil Uruk −28 • Karşılık −11",
+        "turn": 8
+      },
+      {
+        "text": "Mısır ve Elam arasında savunma ittifakı kuruldu.",
+        "turn": 8
+      },
+      {
+        "text": "Uruk nüfusu 6 oldu.",
+        "turn": 8
+      },
+      {
+        "text": "Babil nüfusu 10 oldu.",
+        "turn": 8
+      },
+      {
+        "text": "Yağmur tarlaları tuzdan arındırıyor.",
+        "turn": 7
+      },
+      {
+        "text": "Kuraklık · Babil · Suyu tayına bağla · +14 tuz · -8 sadakat",
+        "turn": 6
+      },
+      {
+        "text": "Amurrular güneybatı çölünden akına başladı.",
+        "turn": 6
+      },
+      {
+        "text": "Yazılı hukuk tamamlandı. Sırada Destan geleneği var.",
+        "turn": 6
+      },
+      {
+        "text": "Asur ile Hitit arasında savaş başladı.",
+        "turn": 4
+      },
+      {
+        "text": "Uruk nüfusu 5 oldu.",
+        "turn": 4
+      },
+      {
+        "text": "Babil nüfusu 9 oldu.",
+        "turn": 4
+      },
+      {
+        "text": "Taşkın kapıda · Uruk · Kıyıyı terk et · -18 dayanıklılık · -8 sadakat",
+        "turn": 3
+      },
+      {
+        "text": "Yazıcı okulları tamamlandı. Sırada Yazılı hukuk var.",
+        "turn": 3
+      },
+      {
+        "text": "Babil ile Susa arasında Karum yolu açıldı.",
+        "turn": 1
+      },
+      {
+        "text": "Babil ile Memfis arasında Karum yolu açıldı.",
+        "turn": 1
+      },
+      {
+        "text": "Babil ile Hattuşa arasında Karum yolu açıldı.",
+        "turn": 1
+      },
+      {
+        "text": "Babil ile Asur arasında Karum yolu açıldı.",
+        "turn": 1
+      },
+      {
+        "text": "Araştırma hedefi · Destan geleneği · Önce Yazıcı okulları",
+        "turn": 1
+      },
+      {
+        "text": "Uruk • Tapınak tamamlandı.",
+        "turn": 1
+      },
+      {
+        "text": "Uruk • Kil Tablet Arşivi tamamlandı.",
+        "turn": 1
+      },
+      {
+        "text": "Babil • Tapınak tamamlandı.",
+        "turn": 1
+      },
+      {
+        "text": "Babil • Kil Tablet Arşivi tamamlandı.",
+        "turn": 1
+      },
+      {
+        "text": "Babil tahtına geçtiniz. Halkınız ilk buyruğunuzu bekliyor.",
+        "turn": 1
+      }
+    ],
+    "relations": {
+      "assyria:babylon": "trade",
+      "babylon:egypt": "trade",
+      "babylon:elam": "trade",
+      "egypt:elam": "trade",
+      "assyria:egypt": "war",
+      "assyria:elam": "war"
+    }
+  },
+  "view": {
+    "camera": {
+      "x": 33.77,
+      "z": 19.5,
+      "span": 12.8,
+      "tilt": 0.916
+    },
+    "selection": {
+      "city": "c0"
+    },
+    "layer": "culture",
+    "grid": true,
+    "nodes": false,
+    "unread": false
+  }
+}

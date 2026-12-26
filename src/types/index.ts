@@ -73,6 +73,7 @@ export interface Route {
 }
 export type Difficulty = 'easy' | 'normal' | 'hard'
 export interface Rules {
+  cultureVictory?: boolean
   difficulty: Difficulty
   raidPeriod: 0 | 4 | 6
 }
@@ -110,7 +111,35 @@ export interface Offer {
   terms: string
   disabled?: string
 }
+export type Tech =
+  | 'bronze'
+  | 'siege'
+  | 'iron'
+  | 'drainage'
+  | 'astronomy'
+  | 'calendar'
+  | 'writing'
+  | 'code'
+  | 'epic'
+export type Law = 'granaries' | 'courts' | 'tariffs'
+export interface School {
+  goal: Tech | null
+  progress: Partial<Record<Tech, number>>
+  known: Tech[]
+  prestige: number
+  law: Law | null
+  lawTurn: number
+}
+export interface Topic {
+  name: string
+  effect: string
+  cost: number
+  requires: Tech | null
+}
 export interface State extends Rules {
+  cultureVictory: boolean
+  schools: Record<Nation, School>
+  culturalWinner: Nation | null
   treaties: Treaty[]
   truces: { a: Nation; b: Nation; until: number }[]
   pending: Petition | null
@@ -193,7 +222,17 @@ export interface UIActions {
   select(sel: Selection, focus?: boolean): void
   close(): void
 }
-export type Panel = 'build' | 'train' | 'diplomacy' | 'journal' | 'help' | 'council'
+export type Panel =
+  | 'build'
+  | 'train'
+  | 'diplomacy'
+  | 'journal'
+  | 'help'
+  | 'council'
+  | 'academy'
+  | 'laws'
+  | 'standings'
+  | 'sky'
 export type ShowPanel = (
   root: HTMLElement,
   p: Panel,

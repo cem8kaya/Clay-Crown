@@ -883,3 +883,40 @@
     }
   }
 }
+
+.em-victory {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  font: 600 17px var(--sans);
+  color: #f6d290;
+}
+.em-victory small {
+  display: block;
+  margin-top: 1px;
+}
+.em-victory i {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--brass);
+  background: #0b121b;
+  width: 23px;
+  height: 23px;
+  border-radius: 3px;
+}
+.em-victory[aria-pressed='true'] i {
+  background: #244b73;
+}
+@media (max-width: 700px) {
+  .em-victory {
+    align-self: flex-start;
+    font-size: 16px;
+  }
+  .em-victory span {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+}

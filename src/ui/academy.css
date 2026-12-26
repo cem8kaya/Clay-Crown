@@ -1,0 +1,764 @@
+.ak-panel {
+  width: min(924px, 96vw);
+  max-height: 94dvh;
+  display: flex;
+  flex-direction: column;
+  color: #432914;
+  background: var(--paper), linear-gradient(107deg, #f9ecca, #efd7ac 71%, #efd0a0);
+  border: 2px solid #36271a;
+  border-radius: 5px;
+  box-shadow:
+    0 0 0 1px #deba6f,
+    inset 0 0 0 2px #c19054,
+    inset 0 0 0 4px #774a25,
+    inset 0 0 34px #89551c5c,
+    0 15px 38px #22180b7a;
+}
+.ak-head {
+  position: relative;
+  flex: none;
+  padding: 18px 30px;
+  min-height: clamp(110px, 17.5dvh, 154px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  background:
+    linear-gradient(90deg, #070e21f5 0%, #09132bec 17%, #0e192fc2 31%, #10162741 51%, transparent 67%),
+    url('/academy.webp') 70% 26% / cover no-repeat;
+  color: #ffebca;
+  box-shadow:
+    inset 0 0 0 1px #c5985d,
+    inset 0 0 0 4px #12192691,
+    inset 0 0 0 5px #d7aa6966;
+  text-shadow: 0 1px 3px #05070c;
+}
+.ak-head small {
+  color: #f6ca81;
+  font: 700 12px var(--sans);
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+}
+.ak-head h2 {
+  font: 700 clamp(32px, 3vw, 44px) / 1.08 var(--serif);
+  margin: 3px 0 9px;
+  color: #ffe8b8;
+}
+.ak-head > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.ak-head > div svg {
+  color: #f7c979;
+}
+.ak-head > div i {
+  height: 5px;
+  width: 5px;
+  transform: rotate(45deg);
+  background: #ddae60;
+  margin: 0 8px;
+}
+.ak-head .mp-close {
+  position: absolute;
+  top: 15px;
+  right: 16px;
+  background: #0a1729de;
+  box-shadow:
+    0 2px 6px #0d0e11a1,
+    inset 0 0 0 2px #0a182a;
+  color: #ffdfa7;
+}
+.ak-tabs {
+  flex: none;
+  margin: 0 4px;
+  display: flex;
+  background: var(--paper), linear-gradient(#edcb96, #d9ad73);
+  border-bottom: 1px solid #86532a;
+  box-shadow: 0 3px 5px #75401c25;
+}
+.ak-tabs button {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  color: #4a2a15;
+  font: 700 19px/1.1 var(--serif);
+  letter-spacing: 0.005em;
+}
+.ak-tabs button + button {
+  border-left: 1px solid #84512791;
+}
+.ak-tabs button[aria-pressed='true'] {
+  color: #ffe4af;
+  background: var(--paper), linear-gradient(120deg, #142c45, #234569);
+  box-shadow:
+    inset 0 -3px #d59949,
+    inset 0 2px 5px #0c1b2dcc;
+}
+.ak-tabs button[aria-pressed='true'] svg {
+  color: #f1c36f;
+}
+.ak-tabs button:hover {
+  background-color: #f5d591;
+  filter: none;
+}
+.ak-body {
+  padding: 0 clamp(21px, 2.1vw, 32px) 18px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #976836 transparent;
+  overscroll-behavior: contain;
+  font-size: 16px;
+}
+.ak-lead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 600;
+  margin: 17px 0 14px;
+}
+.ak-lead span + span {
+  font-size: 14px;
+  color: #76461f;
+}
+.ak-tree {
+  --gap: clamp(21px, 2.85vw, 40px);
+  display: grid;
+  row-gap: 13px;
+}
+.ak-branch {
+  --tint: #933f22;
+  --shadow: #4f2017;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.ak-branch:nth-child(2) {
+  --tint: #2b6b71;
+  --shadow: #153545;
+}
+.ak-branch:nth-child(3) {
+  --tint: #775275;
+  --shadow: #41233d;
+}
+.ak-node {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  min-height: 77px;
+  border: 1px solid #98612d;
+  border-radius: 4px;
+  padding: 10px 12px;
+  box-shadow:
+    inset 0 0 0 2px #ffedc3b3,
+    0 2px 3px #77492329;
+  background: var(--paper), linear-gradient(110deg, #edc78e, #ffedc4);
+}
+.ak-node:not(:first-child):before,
+.ak-node:not(:first-child):after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  top: 50%;
+}
+.ak-node:not(:first-child):before {
+  width: var(--gap);
+  height: 2px;
+  right: calc(100% + 1px);
+  background: #93602cbb;
+  box-shadow: 0 1px #ffedbd;
+}
+.ak-node:not(:first-child):after {
+  height: 7px;
+  width: 7px;
+  transform: rotate(45deg);
+  right: calc(100% + var(--gap) / 2 - 3px);
+  margin-top: -3px;
+  border: solid #87501e;
+  border-width: 2px 2px 0 0;
+  background: #efd8aa;
+}
+.ak-medal {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid #71441c;
+  border-radius: 50%;
+  color: #ffe092;
+  background: var(--paper), radial-gradient(ellipse at 40% 25%, var(--tint) 25%, var(--shadow) 95%);
+  box-shadow:
+    inset 0 0 0 2px #e8b962,
+    inset 0 0 0 4px #2c170b80,
+    0 2px 4px #57220c5c;
+}
+.ak-text {
+  min-width: 0;
+}
+.ak-node strong {
+  display: block;
+  font: 700 19px/1.08 var(--serif);
+  text-wrap: balance;
+}
+.ak-node small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #774717;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 5px;
+}
+.ak-node[data-state='locked'] {
+  color: #715134;
+  border-color: #b48f62;
+  background: #bc986042;
+  box-shadow: inset 0 0 0 2px #ffe6b642;
+}
+.ak-node[data-state='locked'] .ak-medal {
+  --tint: #896542;
+  --shadow: #523421;
+  color: #fae2ae;
+}
+.ak-node[data-state='done'] {
+  background: var(--paper), linear-gradient(110deg, #ced09a, #efedbb);
+  border-color: #6c793c;
+}
+.ak-node[data-state='done'] small,
+.ak-met {
+  color: #375425;
+}
+.ak-node[data-state='done'] .ak-medal {
+  --tint: #54743d;
+  --shadow: #253d26;
+}
+.ak-node[data-state='queued'] {
+  border-color: #416385;
+  background: #f6dfb0;
+}
+.ak-node[data-state='queued'] small {
+  color: #25415a;
+}
+.ak-node[data-state='current'],
+.ak-node[aria-pressed='true'] {
+  color: #ffedc5;
+  border-color: #2d251d;
+  background: var(--paper), linear-gradient(130deg, #193550, #2c5276);
+  box-shadow:
+    inset 0 0 0 2px #14283b,
+    inset 0 0 0 3px #d09d57,
+    0 3px 4px #3b200b3b;
+}
+.ak-node[data-state='current'] small,
+.ak-node[aria-pressed='true'] small {
+  color: #f4ce8b;
+}
+.ak-node[aria-pressed='true'] {
+  outline: 2px solid #b5782d;
+  outline-offset: 1px;
+}
+.ak-node:enabled:hover {
+  filter: none;
+  box-shadow:
+    inset 0 0 0 2px #d3903b,
+    0 2px 5px #5b35155e;
+}
+.ak-panel button:focus-visible {
+  outline: 2px solid #5c3915;
+  outline-offset: 2px;
+}
+.ak-panel .ak-head button:focus-visible {
+  outline-color: var(--gold);
+}
+.ak-meter {
+  height: 6px;
+  display: block;
+  border-radius: 2px;
+  background: #67432131;
+  box-shadow: inset 0 1px 1px #43261452;
+}
+.ak-meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--nation, #d49d45);
+}
+.ak-node .ak-meter {
+  position: absolute;
+  bottom: 5px;
+  left: 68px;
+  right: 14px;
+  height: 3px;
+}
+.ak-detail {
+  border-block: 1px solid #ad7a40;
+  box-shadow:
+    0 1px #fffae2b3,
+    inset 0 1px #fffae2b3;
+  padding: 14px 17px;
+  margin-top: 19px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  background: linear-gradient(110deg, #d9964247, #ffeec45f);
+}
+.ak-detail h3,
+.ak-aim h3 {
+  font: 700 24px/1.1 var(--serif);
+  margin: 0;
+  color: #4c2a12;
+}
+.ak-detail p,
+.ak-aim p {
+  margin: 4px 0 0;
+  text-wrap: pretty;
+}
+.ak-detail small {
+  display: block;
+  margin-top: 4px;
+  font-weight: 600;
+  color: #744318;
+  font-size: 14px;
+}
+.ak-act,
+.ak-time,
+.ak-achieved,
+.ak-act button,
+.ak-aim button,
+.ak-source,
+.ak-aim {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.ak-act {
+  gap: 18px;
+  flex: none;
+  min-height: 44px;
+}
+.ak-time,
+.ak-achieved {
+  font-weight: 600;
+  color: #603a16;
+}
+.ak-achieved {
+  color: #394f29;
+}
+.ak-act button,
+.ak-aim button {
+  flex: none;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 20px;
+  border-radius: 3px;
+  border: 1px solid #382213;
+  font-weight: 600;
+  background: var(--paper), linear-gradient(#2d5274, #172f46);
+  box-shadow:
+    inset 0 0 0 2px #173247,
+    inset 0 0 0 3px #bc955a,
+    0 2px 3px #58321242;
+  color: #ffeabf;
+}
+.ak-act [data-stop] {
+  background: var(--paper), linear-gradient(#874426, #632d1b);
+  box-shadow:
+    inset 0 0 0 2px #552c16,
+    inset 0 0 0 3px #bc955a;
+}
+.ak-source {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.28;
+  color: #6d4320;
+  gap: 9px;
+}
+.ak-aim {
+  margin: 18px 0 12px;
+  gap: 13px;
+}
+.ak-aim > svg {
+  color: #97571a;
+}
+.ak-aim button {
+  margin-left: auto;
+  font-size: 15px;
+  padding: 8px 14px;
+  min-height: 38px;
+}
+.ak-rank table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: center;
+  font-weight: 600;
+}
+.ak-rank thead {
+  font-size: 14px;
+  color: #6c4119;
+  background: #a5652320;
+}
+.ak-rank tr {
+  border-block: 1px solid #87572655;
+}
+.ak-rank tr.ak-own {
+  background: #ffedb991;
+}
+.ak-rank tr.ak-gone {
+  color: #846946;
+}
+.ak-rank th,
+.ak-rank td {
+  padding: 9px 12px;
+}
+.ak-rank th:first-child,
+.ak-rank :is(td, th):nth-child(2) {
+  text-align: left;
+}
+.ak-rank tbody th {
+  font: 700 20px/1.1 var(--serif);
+}
+.ak-rank th > span,
+.ak-points {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ak-rank th small {
+  color: #774618;
+  font: 600 14px var(--sans);
+}
+.ak-rank td:nth-child(2) {
+  width: 37%;
+}
+.ak-points {
+  justify-content: space-between;
+  font-weight: 700;
+}
+.ak-points small {
+  font-size: 14px;
+  font-weight: 600;
+  color: #624021;
+}
+.ak-rank .ak-meter {
+  height: 7px;
+  margin-top: 5px;
+}
+.ak-seal {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #ffda88;
+  background: var(--realm);
+  border: 2px solid #d3a459;
+  box-shadow:
+    0 0 0 1px #875426,
+    inset 0 2px 5px #21130d66;
+}
+.ak-seal .seal {
+  width: 26px;
+  height: 26px;
+}
+@media (max-width: 915px) {
+  .ak-node {
+    gap: 9px;
+    padding: 8px;
+  }
+  .ak-node strong {
+    font-size: 17px;
+  }
+  .ak-medal {
+    width: 38px;
+    height: 38px;
+  }
+  .ak-medal svg {
+    width: 21px;
+  }
+  .ak-node .ak-meter {
+    left: 54px;
+  }
+  .ak-act {
+    gap: 12px;
+  }
+}
+@media (max-width: 730px) {
+  .ak-head {
+    padding: 14px 20px;
+    min-height: 107px;
+    background-position:
+      64% center,
+      80% 27%;
+  }
+  .ak-head > div {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .ak-head > div i {
+    margin-inline: 4px;
+  }
+  .ak-head .mp-close {
+    top: 11px;
+    right: 11px;
+  }
+  .ak-tabs button {
+    font-size: 16px;
+    min-height: 43px;
+    gap: 6px;
+  }
+  .ak-tabs button:nth-child(2) {
+    flex: 0.75;
+  }
+  .ak-body {
+    padding: 0 16px 14px;
+    font-size: 15px;
+  }
+  .ak-lead {
+    font-size: 14px;
+    margin-block: 12px;
+  }
+  .ak-tree {
+    --gap: 15px;
+    row-gap: 10px;
+  }
+  .ak-node {
+    flex-direction: column;
+    text-align: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 3px;
+  }
+  .ak-node .ak-text {
+    width: 100%;
+  }
+  .ak-node small {
+    justify-content: center;
+    font-size: 13px;
+    gap: 4px;
+    margin: 3px auto 0;
+  }
+  .ak-node .ak-meter {
+    left: 12px;
+    right: 12px;
+    bottom: 3px;
+  }
+  .ak-node:not(:first-child):after {
+    width: 5px;
+    height: 5px;
+    right: calc(100% + var(--gap) / 2 - 2px);
+    margin-top: -2px;
+  }
+  .ak-detail {
+    padding: 12px;
+    margin-top: 13px;
+    gap: 10px;
+  }
+  .ak-detail h3,
+  .ak-aim h3 {
+    font-size: 22px;
+  }
+  .ak-rank th,
+  .ak-rank td {
+    padding: 10px 7px;
+  }
+  .ak-rank tbody th {
+    font-size: 17px;
+  }
+  .ak-aim {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .ak-aim button {
+    margin: 0;
+  }
+  .ak-aim > svg {
+    display: none;
+  }
+  .ak-act button {
+    padding-inline: 14px;
+  }
+  .ak-source {
+    margin-top: 10px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 545px) {
+  .ak-head {
+    min-height: 101px;
+    padding: 12px 15px;
+  }
+  .ak-head h2 {
+    font-size: 31px;
+    margin: 3px 0 6px;
+  }
+  .ak-head small {
+    font-size: 11px;
+  }
+  .ak-head > div {
+    font-size: 13px;
+    text-shadow:
+      0 1px 3px #000,
+      0 0 8px #000;
+  }
+  .ak-head > div svg {
+    width: 15px;
+  }
+  .ak-tabs button {
+    gap: 4px;
+    font-size: 15px;
+  }
+  .ak-tabs button svg {
+    display: none;
+  }
+  .ak-body {
+    padding-inline: 14px;
+  }
+  .ak-lead span:nth-child(2) {
+    display: none;
+  }
+  .ak-tree {
+    --gap: 12px;
+  }
+  .ak-node {
+    padding-inline: 1px;
+  }
+  .ak-node strong {
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.16em;
+  }
+  .ak-medal {
+    width: 31px;
+    height: 31px;
+  }
+  .ak-medal svg {
+    width: 18px;
+  }
+  .ak-node small {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .ak-detail {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ak-act {
+    justify-content: space-between;
+    min-height: 29px;
+  }
+  .ak-act button {
+    min-height: 39px;
+    padding: 7px 16px;
+  }
+  .ak-rank th,
+  .ak-rank td {
+    padding: 11px 3px;
+    font-size: 14px;
+  }
+  .ak-rank thead th,
+  .ak-points small {
+    font-size: 13px;
+  }
+  .ak-rank th > span,
+  .ak-points {
+    gap: 4px;
+  }
+  .ak-rank tbody th {
+    font-size: 15px;
+  }
+  .ak-rank th small {
+    display: none;
+  }
+  .ak-seal {
+    width: 27px;
+    height: 27px;
+  }
+  .ak-seal .seal {
+    width: 20px;
+    height: 20px;
+  }
+  .ak-source {
+    align-items: flex-start;
+  }
+}
+@media (max-width: 355px) {
+  .ak-tree {
+    --gap: 9px;
+  }
+  .ak-node strong {
+    font-size: 13px;
+  }
+  .ak-node small {
+    font-size: 11px;
+  }
+  .ak-node small svg {
+    width: 11px;
+  }
+  .ak-rank th,
+  .ak-rank td {
+    padding-inline: 2px;
+  }
+  .ak-rank .ak-seal {
+    display: none;
+  }
+  .ak-points {
+    flex-wrap: wrap;
+  }
+  .ak-tabs button {
+    font-size: 14px;
+  }
+}
+@media (max-height: 665px) and (min-width: 731px) {
+  .ak-head {
+    min-height: 84px;
+    padding: 9px 24px;
+    background-position: 70% 32%;
+  }
+  .ak-head h2 {
+    font-size: 29px;
+    margin-block: 1px 5px;
+  }
+  .ak-head > div {
+    font-size: 14px;
+  }
+  .ak-tabs button {
+    min-height: 38px;
+    font-size: 17px;
+  }
+  .ak-lead {
+    font-size: 15px;
+    margin: 11px 0;
+  }
+  .ak-tree {
+    row-gap: 10px;
+  }
+  .ak-node {
+    min-height: 63px;
+  }
+  .ak-detail {
+    margin-top: 13px;
+    padding: 11px 13px;
+  }
+  .ak-source {
+    margin-top: 9px;
+  }
+  .ak-aim {
+    margin: 12px 0 10px;
+  }
+  .ak-rank th,
+  .ak-rank td {
+    padding-block: 6px;
+  }
+}

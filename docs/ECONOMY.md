@@ -1,4 +1,4 @@
-# v0.2.0 · Ekonomi, Karum ve kültür
+# v0.3.0 · Ekonomi, Karum ve kültür
 
 Rakamlar oyun dengesi içindir. Nüfus birimi bir hane topluluğunu temsil eder. Hükümdarlar, kentlerin denetimi ve dönemler aynı senaryoda birleştirildiği için tarihsel bir nüfus sayımı veya eşzamanlı siyasi harita olarak değerlendirilmemelidir.
 
@@ -11,7 +11,7 @@ Normal zorlukta her ülke 120 arpa, 90 kil, 36 bakır, 18 kalay, 60 kereste ve 8
 | Arpa | 10 | Ova veya nehir +3, sulama +9, yağmur +2, kum fırtınası −3 |
 | Kil | 3 | Her 4 nüfusa +1 |
 | Bakır | 1 | Dökümhane +2 |
-| Kalay | Başkentte 1 | Dökümhane +1 |
+| Kalay | Başkentte 1 | Dökümhane +1, tunç metalürjisiyle +2 |
 | Kereste | 2 | Ülke ve arazi bonusları |
 | Gümüş | 1 | Her 3 nüfusa +1, pazar +3 |
 
@@ -19,7 +19,7 @@ Normal zorlukta her ülke 120 arpa, 90 kil, 36 bakır, 18 kalay, 60 kereste ve 8
 
 ## Kanal ve tuzlanma
 
-Sulama açıkken tur sonu tuz oranı 6 puan artar. Kapalıyken 8 puan düşer. Yağmur ilave 4 puan yıkar, kum fırtınası 2 puan ekler. Tuz oranı yüzde 0 ile 100 arasındadır. Her yüzde 10 tuz, tarla verimini yüzde 8 düşürür. Tahıl ambarının sağladığı ek 4 arpa bu kayıptan etkilenmez. Verim çarpanı o turun başındaki tuz düzeyine göre hesaplanır.
+Sulama açıkken tur sonu tuz oranı 6 puan, gelişmiş drenajla 2 puan artar. Kapalıyken 8 puan düşer. Yağmur ilave 4 puan yıkar, kum fırtınası 2 puan ekler. Tuz oranı yüzde 0 ile 100 arasındadır. Her yüzde 10 tuz, tarla verimini yüzde 8 düşürür. Tahıl ambarının sağladığı ek 4 arpa bu kayıptan etkilenmez. Verim çarpanı o turun başındaki tuz düzeyine göre hesaplanır.
 
 ## Karum
 
@@ -27,7 +27,7 @@ Barıştaki iki ülke farklı birer kaynak seçer. Başkentler veya elde kalan i
 
 ## Sadakat
 
-Bir şehir 3 temel puana ek olarak her iki nüfus için bir puan üretir. Ziggurat 9, kil tablet arşivi 7, tapınak 5 puan katar. Babil her şehirde 2 ek kültür puanı alır. Her adımda 2 puan azalan etki 8 hücreye kadar taşınır. Aynı ülkenin şehirlerinden gelen etkiler toplanır.
+Bir şehir 3 temel puana ek olarak her iki nüfus için bir puan üretir. Ziggurat 9, kil tablet arşivi 7, tapınak 5 puan katar. Destan geleneği tamamlanınca tapınak 8 puan katar. Babil her şehirde 2 ek kültür puanı alır. Her adımda 2 puan azalan etki 8 hücreye kadar taşınır. Aynı ülkenin şehirlerinden gelen etkiler toplanır.
 
 Yerel güç en yüksekse sadakat 3 artar. Baskın yabancı ülkenin farkı artı 3, turdaki kaybı verir. Kayıp en çok 15 puandır. Şehir hücresindeki dost garnizon kaybı yarıya indirir ve son sadakat puanını korur. Sadakat sıfıra düşerse şehir baskın ülkeye 65 sadakat ile katılır. Etkiler önce tüm şehirlerde hesaplanır, sonra devirler birlikte yapılır.
 
@@ -39,3 +39,23 @@ Karum sevkiyatları hesaplandıktan sonra evlilik bağı olan iki hanedanın her
 Taşkın nehir yakınındaki bir şehirde, kuraklık tuzlanmanın en yüksek olduğu şehirde, lonca talebi bir kervan yolu veya pazarı bulunan şehirde öncelik kazanır. Hukuk steli için başkent tercih edilir. Seçilen şehir tur boyunca sabittir. Her tercih, uygulanmadan önce güncel stoklara ve şehir değerlerine göre yeniden hesaplanır. Yetersiz kaynakla bile en az bir tercih mümkündür.
 
 32 gümüş karşılığında hukuk steli ilan edilirse oyuncunun her şehrinde kültürel sadakat hesabına o turdan başlayarak 2 puan eklenir. Bu etki baskı altındaki şehrin kaybını azaltabilir. Sadakat üst sınırı 100 olarak kalır.
+
+## Bilgi ve itibar
+
+Şehri olan her devletin bilgi üretimi tur başına 2 ile başlar. Her şehir 1, her kil tablet arşivi 2 bilgi katar. Yazıcı okulları arşiv başına katkıyı 4’e çıkarır. Altmışlık astronomi devlete 2 ek bilgi verir. Bir konu tamamlanırsa kalan bilgi aynı hedefin sıradaki önkoşuluna veya doğrudan hedefe aktarılır. Yeni bilgi bonusları sonraki turda işler.
+
+Her turda her şehir 1, her ziggurat ve tapınak 2, her arşiv 3 itibar kazandırır. Destan geleneği ülke genelinde 4 itibar daha sağlar. İtibar birikir. Şehir kaybettiğinizde o şehrin bundan sonraki katkısı ve varsa arşivi yeni sahibine geçer. Nüfuz ise komşu şehirlerin sadakatini etkileyen ayrı bir değerdir.
+
+Hasat takvimi kum fırtınasının 3 arpalık verim kaybını önler ve tuz hesabından sonra her şehre 3 arpa ekler. Fırtınada tarlalarda yine 2 puan tuz birikir.
+
+## Yazılı hukuk
+
+Her devlet aynı anda bir yasa uygulayabilir. Bir yasa değişikliğinin ardından dört tur geçmelidir. Yürürlükten kaldırmak da bu süreyi başlatır.
+
+| Yasa | Şehir başına tur etkisi |
+|---|---|
+| Tahıl güvencesi | +4 arpa, −1 gümüş |
+| Yerel mahkemeler | +3 sadakat, −1 gümüş |
+| Pazar vergisi | +2 gümüş, −2 sadakat |
+
+Sadakat etkileri hukuk stelinin katkısına eklenir. Yasa yürürlükte kaldığı sürece sonradan alınan şehirler de kapsama girer.

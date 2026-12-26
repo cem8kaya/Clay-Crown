@@ -1,7 +1,10 @@
 import type { City, Layer, Nation, Selection, State, Tile, Unit } from '../types'
 import { profiles, resources, income, production, influence } from '../engine'
 import { key, relation } from '../types/hex'
-import { troops } from '../simulation'
+import { current, science, turns } from '../engine/knowledge'
+import { topics, hasTech } from '../types/knowledge'
+import { completed } from '../session/archive'
+import { troops, attackPower, defensePower } from '../simulation'
 import { icon, type Icon, gem, seal, logo, typeIcon } from './icons'
 
 export const layers: Record<Layer, [string, Icon]> = {
@@ -66,7 +69,8 @@ function army(u: Unit, s: State) {
   <div class="army-title" style="--flag:${u.owner === 'raider' ? '#5f4134' : profiles[u.owner].color}">
    <div>${icon(typeIcon[u.kind], 30)}</div><h1>${t.name}<small>${u.owner === 'raider' ? 'İstilacılar' : profiles[u.owner].name}</small></h1>${close}</div>
   <div class="cardinside"><div class="census">${icon('Heart', 17)} Sağlık <b>${u.hp}</b><i></i>${icon('Footprints', 17)} Hareket <b>${u.moves} / ${t.moves}</b></div>
-   <div class="metrics"><div>Saldırı<b>${t.attack}</b></div><div>Savunma<b>${t.defense}</b></div><div>Menzil<b>${t.range}</b></div></div>
+   <div class="metrics"><div>Saldırı<b>${attackPower(s, u.owner, u.kind)}</b></div><div>Savunma<b>${defensePower(s, u.owner, u.kind)}</b></div><div>Menzil<b>${t.range}</b></div></div>
+  ${hasTech(s, u.owner, 'siege') ? `<div class="mastery">${icon('Castle', 15)} Şehir saldırısı +12</div>` : ''}
    <p>${own ? (u.moves > 0 ? 'İlerlemek için bir hücre, saldırmak için bir düşman seçin.' : 'Hareket hakkı tükendi. Sonraki turu bekleyin.') : t.desc}</p>
    <div class="commands">
    ${garrison ? `<button data-do="city-${garrison.id}">${icon('Castle', 17)}${garrison.name}</button>` : ''}
@@ -90,6 +94,26 @@ export function selection(s: State, sel: Selection) {
 }
 const compass = `<svg viewBox="0 0 64 68" class="compass" aria-hidden="true"><g fill="#ecd695" stroke="#533820" stroke-width="1.4"><circle cx="32" cy="37" r="19"/><circle cx="32" cy="37" r="16" fill="#604a29"/><g transform="rotate(45 32 37)"><path d="M32 16L36 33L53 37L36 41L32 58L28 41L11 37L28 33Z"/></g><path d="M32 10L37 32L59 37L37 42L32 64L27 42L5 37L27 32Z"/><path fill="#8e5228" stroke="none" d="M32 11L37 32L32 37ZM32 37L58 37L37 42ZM32 37L32 63L27 42ZM32 37L6 37L27 32Z"/><circle cx="32" cy="37" r="3"/></g><text x="32" y="10" fill="#372512" font-size="13" font-weight="bold" text-anchor="middle">K</text></svg>`
 export function draw(s: State, sel: Selection, layer: Layer, volume: number, unread: boolean) {
+  const school = s.schools[s.player],
+    topic = current(s, s.player),
+    topicName = completed(s)
+      ? 'Bilgelik Evi'
+      : topic
+        ? topics[topic].name
+        : school.known.length === Object.keys(topics).length
+          ? 'Bilgelik Evi'
+          : 'Araştırma seç'
+  const past = completed(s)
+  const details =
+    past ||
+    (topic
+      ? (school.progress[topic] ?? 0) +
+        ' / ' +
+        topics[topic].cost +
+        ' · ' +
+        turns(s, s.player, topic) +
+        ' tur'
+      : '+' + science(s, s.player) + ' bilgi / tur')
   const p = profiles[s.player],
     stock = s.stocks[s.player],
     net = income(s, s.player)
@@ -110,10 +134,14 @@ export function draw(s: State, sel: Selection, layer: Layer, volume: number, unr
     .join('')}</div>
   <div class="utility">${button('audio', volume ? 'Volume2' : 'VolumeX', 'Çevre sesleri', 22)}${button('settings', 'Settings', 'Ayarlar', 22)}${button('menu', 'Menu', 'Oyun menüsü · Esc', 23)}</div>
  </header>
- <button class="empire dark" data-do="nations" title="Medeniyet seç veya yeni oyun başlat" style="--flag:${p.color}">
+ <div class="realm-controls"><button class="empire dark" data-do="nations" title="Medeniyet seç veya yeni oyun başlat" style="--flag:${p.color}">
   <div class="banner"><b>${seal(s.player)}</b></div>
   <div>${p.name}<small>${p.ruler}</small></div>${icon('ChevronDown', 18)}
  </button>
+ <button class="scholars" data-do="academy" title="Bilgelik Evi · R" aria-label="Bilgelik Evi · ${topicName} · ${details}">
+  ${icon('Library', 24)}<span><b>${topicName}</b><small>${details}</small></span>
+  ${topic && !past ? `<i style="width:${(100 * (school.progress[topic] ?? 0)) / topics[topic].cost}%"></i>` : ''}
+ </button></div>
  <nav class="shortcuts" aria-label="Devlet yönetimi">
   ${button('diplomacy', 'Scale', 'Diplomasi ve Ticaret · T', 24, 'dark')}
   ${button('cities', 'Castle', 'Şehirler · C', 23, 'dark')}
@@ -133,8 +161,8 @@ export function draw(s: State, sel: Selection, layer: Layer, volume: number, unr
    ${button('locate', 'LocateFixed', 'Seçimi ortala', 19, 'dark')}
    </div>
    <div class="turnpanel dark">
-    <div class="date" title="${season} · ${weathers[s.weather]}">${icon(weatherIcon[s.weather], 19)}<strong>${year > 0 ? 'MÖ ' + year : 'MS ' + (1 - year)}</strong><i></i><span>Tur ${s.turn}</span></div>
-    ${s.pending ? `<button class="petition" data-do="end" title="Bekleyen karar · Enter"><span>Karar Ver</span>${icon('Scroll', 23)}</button>` : `<button data-do="end" title="Turu bitir · Enter"><span>Turu Bitir</span>${icon('ChevronsRight', 27)}</button>`}
+    <button data-do="sky" class="date" title="Gök takvimi · F · ${season} · ${weathers[s.weather]}">${icon(weatherIcon[s.weather], 19)}<strong>${year > 0 ? 'MÖ ' + year : 'MS ' + (1 - year)}</strong><i></i><span>Tur ${s.turn}</span></button>
+    ${past ? `<button data-do="results"><span>Sonuç</span>${icon('Trophy', 20)}</button>` : s.pending ? `<button class="petition" data-do="end" title="Bekleyen karar · Enter"><span>Karar Ver</span>${icon('Scroll', 23)}</button>` : `<button data-do="end" title="Turu bitir · Enter"><span>Turu Bitir</span>${icon('ChevronsRight', 27)}</button>`}
    </div>
  </div>`
 }

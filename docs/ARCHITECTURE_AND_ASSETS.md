@@ -45,3 +45,10 @@ Ana menüde özgün Babil manzarası (`public/empire.webp`), kanatlı güneş, C
 - `src/engine/index.ts` bütçeye vasal ödemelerini ve evlilik gelirini yansıtır. `src/engine/decisions.ts` olay takvimini, tercihleri ve karar sonuçlarını yönetir. `State.pending` açık dilekçeyi ve şehrini, `State.stele` ilan edilmiş yasayı saklar.
 - `src/ui/embassy.ts` devlet mühürleri ve çivi yazılı kil tabletlerle antlaşma sunumunu, `src/ui/council.ts` tarihsel olayları ve kararların bedellerini gösterir. Dört özgün sahne tek bir yerel görselde (`public/council.webp`) paketlenir. Tablet başlığının DUB ve LUGAL işaretleri ortadaki konu işaretini çevreler. Noto Sans Cuneiform, SIL OFL 1.1 lisansıyla yerel olarak paketlenir. Harita, malzemeler ve müziksiz çevre sesleri aynı kalır.
 - `src/session/archive.ts` yeni alanları doğrular ve ilk biçimdeki kayıtları açarken eksik diplomasi ve karar alanlarını başlangıç değerleriyle tamamlar.
+
+## v0.3 · Bilgelik, hukuk ve kültürel zafer
+
+1. Ortak şema `src/types/index.ts` ve `src/types/knowledge.ts` içinde tanımlıdır. Beş devletin ayrı araştırma hedefi, birikmiş emeği, tamamlanmış konuları, yürürlükteki kanunu ve kültür birikimi vardır.
+2. `src/engine/knowledge.ts` araştırma sırasını, kültürel zafer yarışını ve yapay zekânın seçimlerini yönetir. `src/engine/index.ts` ile `src/simulation/index.ts` tamamlanmış araştırmaları ve yasaları tur hesaplarına uygular.
+3. `src/ui/academy.ts` araştırma ağacını ve sıralamayı sunar. `src/ui/schoolFrame.ts` tüm sekmelerde aynı başlığı ve özgün gözlemevi görselini (`public/academy.webp`) kullanır. `src/ui/laws.ts` yasaları, gök takvimini ve sefer sonucunu gösterir. Takvim ve tur hesabı aynı `weatherAt` işlevini kullanır.
+4. `src/session/archive.ts` kayıt biçiminin 3. sürümünü yönetir. Eski seferlerde yeni bilgi alanları boş olarak başlar ve yalnız fetih kuralı korunur. Dünya, ses, dokular ve shader paketleri korunur.

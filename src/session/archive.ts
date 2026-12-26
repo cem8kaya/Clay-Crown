@@ -1,4 +1,5 @@
-import type { State, MapData, Pose, Selection, Layer, Nation } from '../types'
+import { emptySchools, laws, topics, threshold } from '../types/knowledge'
+import type { State, MapData, Pose, Selection, Layer, Nation, Tech } from '../types'
 import { buildings, profiles, resources } from '../engine'
 import { scheduledKind } from '../engine/decisions'
 import { troops } from '../simulation'
@@ -16,7 +17,7 @@ export type View = {
 }
 export type GameSave = {
   format: 'clay-crown'
-  version: 2
+  version: 3
   mapId: 'near-east-1'
   id: string
   kind: 'auto' | 'manual'
@@ -37,6 +38,8 @@ export function uid() {
 }
 export function completed(game: GameSave['game']) {
   const count = game.cities.filter((c) => c.owner === game.player).length
+  if (game.culturalWinner)
+    return game.culturalWinner === game.player ? 'Kültürel zafer' : 'Kültürel yenilgi'
   return count === 0 ? 'Yenilgi' : count === game.cities.length ? 'Zafer' : ''
 }
 export function snapshot(
@@ -50,7 +53,7 @@ export function snapshot(
   const { map, ...game } = state
   return {
     format: 'clay-crown',
-    version: 2,
+    version: 3,
     mapId: 'near-east-1',
     id,
     title,
@@ -75,7 +78,7 @@ export function parseSave(raw: string, map: MapData): GameSave {
   check(raw.length <= maxBytes)
   const d: Omit<GameSave, 'version'> & { version: number } = JSON.parse(raw)
   check(object(d) && d.format === 'clay-crown')
-  if (![1, 2].includes(d.version) || d.mapId !== 'near-east-1')
+  if (![1, 2, 3].includes(d.version) || d.mapId !== 'near-east-1')
     throw new Error('Kayıt sürümü veya haritası bu oyunla uyumlu değil.')
   check(
     isId(d.id) &&
@@ -89,6 +92,9 @@ export function parseSave(raw: string, map: MapData): GameSave {
   if (d.version === 1 && object(s)) {
     Object.assign(s, { treaties: [], truces: [], stele: false, pending: null })
   }
+  // Preserve the original conquest-only rule in campaigns begun before 0.3.
+  if (d.version < 3 && object(s))
+    Object.assign(s, { schools: emptySchools(), culturalWinner: null, cultureVictory: false })
   check(object(s) && nations.includes(s.player) && int(s.turn, 1) && int(s.serial, 1))
   check(Object.keys(levels).includes(s.difficulty) && [0, 4, 6].includes(s.raidPeriod))
   check(['clear', 'rain', 'sand'].includes(s.weather))
@@ -158,6 +164,7 @@ export function parseSave(raw: string, map: MapData): GameSave {
   }
   check(!traders.size && Array.isArray(s.log) && s.log.length <= 150)
   for (const e of s.log) check(int(e.turn, 1, s.turn) && word(e.text, 512))
+  validateKnowledge(s)
   validateCourt(s)
   const v = d.view
   check(
@@ -181,7 +188,45 @@ export function parseSave(raw: string, map: MapData): GameSave {
   if (selection.unit !== undefined) check(ids.has(selection.unit))
   if (selection.city !== undefined) check(s.cities.some((c) => c.id === selection.city))
   if (selection.tile !== undefined) check(int(selection.tile, 0, map.tiles.length - 1))
-  return { ...d, version: 2 }
+  return { ...d, version: 3 }
+}
+
+function validateKnowledge(s: GameSave['game']) {
+  check(
+    typeof s.cultureVictory === 'boolean' &&
+      object(s.schools) &&
+      Object.keys(s.schools).length === nations.length,
+  )
+  const tech = (id: Tech) => typeof id === 'string' && Object.hasOwn(topics, id)
+  for (const n of nations) {
+    const r = s.schools[n]
+    check(
+      object(r) &&
+        int(r.prestige, 0, Number.MAX_SAFE_INTEGER) &&
+        Array.isArray(r.known) &&
+        r.known.length <= Object.keys(topics).length,
+    )
+    const learned = new Set<Tech>()
+    const ready = (id: Tech) =>
+      tech(id) && !learned.has(id) && (!topics[id].requires || learned.has(topics[id].requires!))
+    for (const id of r.known) {
+      check(ready(id))
+      learned.add(id)
+    }
+    check(r.goal === null || (tech(r.goal) && !learned.has(r.goal)))
+    check(object(r.progress))
+    for (const id of Object.keys(r.progress) as Tech[])
+      check(ready(id) && int(r.progress[id]!, 1, topics[id].cost - 1))
+    check(int(r.lawTurn, 0, s.turn) && (!r.lawTurn || learned.has('code')))
+    check(r.law === null || (typeof r.law === 'string' && Object.hasOwn(laws, r.law) && r.lawTurn > 0))
+  }
+  if (s.culturalWinner !== null) {
+    const w = s.culturalWinner
+    check(s.cultureVictory && nations.includes(w) && s.pending === null)
+    check(s.cities.some((c) => c.owner === s.player) && s.cities.some((c) => c.owner !== s.player))
+    check(s.schools[w].known.includes('epic') && s.schools[w].prestige >= threshold)
+    check(s.cities.filter((c) => c.owner === w && c.buildings.includes('archive')).length >= 2)
+  }
 }
 
 function validateCourt(s: GameSave['game']) {

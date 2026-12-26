@@ -7,6 +7,7 @@ import { newGame, profiles, toggleCanal } from './engine'
 import { command, deploy, endTurn, pathfind, reachable, troops } from './simulation'
 import { createSound } from './audio'
 import { icon, type Icon, typeIcon } from './ui/icons'
+import { showOutcome } from './ui/laws'
 import { draw, layers, selection, weathers } from './ui/hud'
 import { atlas, labels } from './ui/cartography'
 import { showPanel } from './ui/panels'
@@ -119,14 +120,11 @@ function select(next: Selection, focus = false) {
 }
 function check() {
   if (finished) return
-  const won = s.cities.every((c) => c.owner === s.player)
-  if (won || !myCities().length) {
-    finished = true
-    close()
-    modal.setAttribute('aria-label', won ? 'Zafer' : 'Yenilgi')
-    modal.innerHTML = `<section class="finished">${icon(won ? 'Trophy' : 'Flag', 40)}<h2>${won ? 'İmparatorluk kuruldu' : 'Hanedanın sonu'}</h2><p>${s.turn}. tur · ${profiles[s.player].name} ${won ? 'tüm şehirleri birleştirdi.' : 'son şehrini kaybetti.'}</p><div class="commands"><button data-do="menu">Oyun Menüsü</button><button data-do="nations">Yeni Oyun</button></div></section>`
-    modal.showModal()
-  }
+  if (!completed(s)) return
+  finished = true
+  close()
+  showOutcome(modal, s, actions)
+  modal.showModal()
 }
 function dispatch(fn: () => Result) {
   const before = s.units.length,
@@ -163,7 +161,7 @@ function panel(p: Panel, target?: Nation) {
 }
 function nextTurn() {
   if (finished) {
-    enterMenu('setup')
+    act('results')
     return
   }
   if (s.pending) {
@@ -241,7 +239,7 @@ function pop(key: string) {
           item('save', 'Save', 'Oyunu kaydet') +
           item('records', 'ScrollText', 'Kayıtlı oyunlar') +
           item('menu', 'Menu', 'Oyun menüsü') +
-          '<p>Mesopotamia · v0.2.0</p>'
+          '<p>Mesopotamia · v0.3.0</p>'
       break
     case 'layers':
       title = 'Harita katmanları'
@@ -321,7 +319,7 @@ function act(a: string) {
   }
   closePopup()
   if (finished && ['build', 'train', 'end', 'diplomacy', 'talk', 'canal'].includes(key)) {
-    enterMenu('setup')
+    act('results')
     return
   }
   switch (key) {
@@ -348,6 +346,16 @@ function act(a: string) {
     case 'unit':
       select({ unit: id }, true)
       break
+    case 'results':
+      if (finished) {
+        showOutcome(modal, s, actions)
+        if (!modal.open) modal.showModal()
+      }
+      break
+    case 'academy':
+    case 'standings':
+    case 'laws':
+    case 'sky':
     case 'build':
     case 'train':
     case 'diplomacy':
@@ -439,6 +447,8 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Enter' && e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible'))
     return
   const k: Record<string, string> = {
+    KeyR: 'academy',
+    KeyF: 'sky',
     KeyK: 'save',
     KeyY: 'records',
     KeyT: 'diplomacy',

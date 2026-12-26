@@ -197,7 +197,9 @@ export function labels(root: HTMLElement, s: State, sel: Selection, layer: Layer
       Math.max(0.6, Math.min(1.05, 0.52 + 0.63 * cam.zoom)) *
       Math.min(1, innerWidth / 760 + 0.29, innerHeight / 1100 + 0.26)
     const obstacles = Array.from(
-      document.querySelectorAll('#bar,.empire,.shortcuts,.layer,.lower,.camera,#selection,.legend'),
+      document.querySelectorAll(
+        '#bar,.empire,.scholars,.shortcuts,.layer,.lower,.camera,#selection,.legend',
+      ),
     ).map((item) => item.getBoundingClientRect())
     const collision = (x: number, y: number, w: number, h: number) =>
       obstacles.some(

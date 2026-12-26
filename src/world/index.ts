@@ -219,7 +219,13 @@ export function createWorld(
         armyKey = ak
         renderer.shadowMap.needsUpdate = true
       }
-      const bk = ck + layer + JSON.stringify([s.routes, s.cities.map((c) => [c.salt, c.loyalty])])
+      const bk =
+        ck +
+        layer +
+        JSON.stringify([
+          s.routes,
+          s.cities.map((c) => [c.salt, c.loyalty, s.schools[c.owner].known.includes('epic')]),
+        ])
       if (bk !== borderKey) {
         clear(borders)
         territory(borders, s, g, layer)

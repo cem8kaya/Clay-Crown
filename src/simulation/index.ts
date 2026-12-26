@@ -1,6 +1,20 @@
-import type { Building, City, Nation, Result, Side, State, Stats, Tile, Troop, Unit } from '../types'
+import type {
+  Building,
+  City,
+  Nation,
+  Result,
+  Side,
+  State,
+  Stats,
+  Tile,
+  Troop,
+  Unit,
+  Weather,
+} from '../types'
 import { COLS, ROWS, distance, key, log, relation } from '../types/hex'
+import { hasTech, branches } from '../types/knowledge'
 import { schedule } from '../engine/decisions'
+import { advance } from '../engine/knowledge'
 import { defenders, offer, sign, warBlock } from './treaties'
 import {
   build,
@@ -215,6 +229,13 @@ export function reachable(s: State, u: Unit): number[] {
   return targets
 }
 
+export function attackPower(s: State, n: Side, k: Troop): number {
+  return troops[k].attack + (hasTech(s, n, 'bronze') ? 4 : 0) + (hasTech(s, n, 'iron') ? 6 : 0)
+}
+export function defensePower(s: State, n: Side, k: Troop): number {
+  return troops[k].defense + (hasTech(s, n, 'iron') ? 4 : 0)
+}
+
 const counters: Partial<Record<Troop, Troop>> = { spear: 'chariot', chariot: 'archer', archer: 'spear' }
 function damage(s: State, u: Unit, v: Unit) {
   const t = s.map.tiles[v.tile]
@@ -225,7 +246,9 @@ function damage(s: State, u: Unit, v: Unit) {
   return Math.max(
     8,
     Math.round(
-      (troops[u.kind].attack + bonus) * (0.75 + u.hp / 400) - troops[v.kind].defense * 0.5 - cover,
+      (attackPower(s, u.owner, u.kind) + bonus) * (0.75 + u.hp / 400) -
+        defensePower(s, v.owner, v.kind) * 0.5 -
+        cover,
     ),
   )
 }
@@ -275,7 +298,8 @@ function attack(s: State, u: Unit, v: City | Unit): Result {
   } else {
     const ram = u.kind === 'ram',
       wall = v.buildings.includes('wall')
-    const siege = ram ? 66 : u.kind === 'archer' ? 19 : Math.round(troops[u.kind].attack * 0.78)
+    const base = ram ? 66 : u.kind === 'archer' ? 19 : Math.round(troops[u.kind].attack * 0.78)
+    const siege = base + (hasTech(s, u.owner, 'siege') ? 12 : 0)
     const hit = Math.min(v.hp - (melee ? 0 : 1), Math.round(siege * (wall ? (ram ? 0.82 : 0.57) : 1)))
     v.hp -= hit
     msg += v.name + ' −' + hit
@@ -377,6 +401,15 @@ function council(s: State, n: Nation, index: number) {
   }
   if ((s.turn + index) % 3 !== 0) return
   const starving = income(s, n).barley < 0
+  const goal = s.schools[n].goal
+  if (!starving && (hasTech(s, n, 'epic') || (goal && branches[2].includes(goal)))) {
+    // Spread archives before spending the entire budget in the capital.
+    const archives = towns.filter((c) => c.buildings.includes('archive')).length
+    const site = archives < 2 ? towns.find((c) => !c.buildings.includes('archive')) : undefined
+    if (site && build(s, site, 'archive').ok) return
+    const temple = towns.find((c) => !c.buildings.includes('temple'))
+    if (temple && build(s, temple, 'temple').ok) return
+  }
   for (const c of towns) {
     const plan: Building[] = []
     if (c.loyalty < 85) plan.push('temple', 'archive', 'ziggurat')
@@ -467,7 +500,12 @@ function invade(s: State) {
     )
 }
 
+export function weatherAt(turn: number): Weather {
+  return turn % 9 === 0 ? 'sand' : turn % 7 === 0 ? 'rain' : 'clear'
+}
+
 export function endTurn(s: State): void {
+  if (s.culturalWinner) return
   economy(s)
   settleBorders(s)
   foreignPolicy(s)
@@ -490,15 +528,19 @@ export function endTurn(s: State): void {
     u.moves = troops[u.kind].moves
   }
   s.turn++
+  advance(s)
   s.truces = s.truces.filter((t) => t.until > s.turn)
   invade(s)
-  s.weather = s.turn % 9 === 0 ? 'sand' : s.turn % 7 === 0 ? 'rain' : 'clear'
+  s.weather = weatherAt(s.turn)
   if (s.weather !== 'clear')
     log(
       s,
       s.weather === 'rain'
         ? 'Yağmur tarlaları tuzdan arındırıyor.'
-        : 'Kum fırtınası bu tur hasadı düşürecek.',
+        : hasTech(s, s.player, 'calendar')
+          ? 'Kum fırtınası başladı. Hasat takvimi sayesinde arpa kaybı önlendi.'
+          : 'Kum fırtınası bu tur hasadı düşürecek.',
     )
-  schedule(s)
+  if (s.culturalWinner) s.pending = null
+  else schedule(s)
 }

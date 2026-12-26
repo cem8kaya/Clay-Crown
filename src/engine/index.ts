@@ -1,3 +1,4 @@
+import { emptySchools, hasTech } from '../types/knowledge'
 import type {
   Building,
   City,
@@ -84,19 +85,29 @@ export const buildings: Record<Building, Info> = {
   },
   temple: {
     name: 'Tapınak',
-    desc: '+5 kültür. Yakın şehirlerde sadakati etkiler.',
+    desc: '+5 kültür, her tur +2 itibar.',
     cost: { clay: 22, wood: 10, silver: 16 },
   },
   archive: {
     name: 'Kil Tablet Arşivi',
-    desc: '+7 kültür. Sınır kentlerinde nüfuzu artırır.',
+    desc: '+7 kültür, her tur +2 bilgi ve +3 itibar.',
     cost: { clay: 30, wood: 10, silver: 14 },
   },
   ziggurat: {
     name: 'Ziggurat',
-    desc: '+9 kültür. Komşu şehirleri etkileyen en güçlü yapı.',
+    desc: '+9 kültür, her tur +2 itibar.',
     cost: { clay: 48, wood: 16, silver: 26 },
   },
+}
+
+export function buildingDescription(s: State, n: Nation, b: Building): string {
+  if (b === 'canal' && hasTech(s, n, 'drainage'))
+    return 'Drenajla sulama açıkken +9 arpa ve tur başına +2 tuz.'
+  if (b === 'foundry' && hasTech(s, n, 'bronze')) return 'Tunç metalürjisiyle +2 bakır ve +2 kalay.'
+  if (b === 'archive' && hasTech(s, n, 'writing'))
+    return 'Yazıcı okullarıyla +7 kültür, her tur +4 bilgi ve +3 itibar.'
+  if (b === 'temple' && hasTech(s, n, 'epic')) return 'Destan geleneğiyle +8 kültür, her tur +2 itibar.'
+  return buildings[b].desc
 }
 
 const nations = Object.keys(profiles) as Nation[]
@@ -129,6 +140,7 @@ export function newGame(
   const multiplier = { easy: 1.5, normal: 1, hard: 0.75 }[rules.difficulty]
   for (const good of goods) stocks[player][good] = Math.round(stocks[player][good] * multiplier)
   const s: State = {
+    cultureVictory: rules.cultureVictory ?? true,
     difficulty: rules.difficulty,
     raidPeriod: rules.raidPeriod,
     map,
@@ -139,6 +151,8 @@ export function newGame(
     weather: 'clear',
     serial: 1,
     units: [],
+    schools: emptySchools(),
+    culturalWinner: null,
     treaties: [],
     truces: [],
     pending: null,
@@ -224,12 +238,18 @@ export function production(s: State, c: City): Stock {
   }
   if (has('foundry')) {
     out.copper += 2
-    out.tin++
+    out.tin += hasTech(s, c.owner, 'bronze') ? 2 : 1
   }
   if (has('market')) out.silver += 3
+  const calendar = hasTech(s, c.owner, 'calendar')
   if (s.weather === 'rain') out.barley += 2
-  if (s.weather === 'sand') out.barley -= 3
+  if (s.weather === 'sand' && !calendar) out.barley -= 3
   out.barley = Math.round(out.barley * (1 - c.salt / 125)) + (has('granary') ? 4 : 0) - c.pop
+  if (calendar) out.barley += 3
+  const law = s.schools[c.owner].law
+  if (law === 'granaries') out.barley += 4
+  if (law === 'granaries' || law === 'courts') out.silver--
+  if (law === 'tariffs') out.silver += 2
   return out
 }
 
@@ -305,13 +325,13 @@ export function income(s: State, n: Nation): Stock {
   return ledger(s).net[n]
 }
 
-function culture(c: City) {
+function culture(s: State, c: City) {
   return (
     3 +
     Math.floor(c.pop / 2) +
     (c.owner === 'babylon' ? 2 : 0) +
     (c.buildings.includes('ziggurat') ? 9 : 0) +
-    (c.buildings.includes('temple') ? 5 : 0) +
+    (c.buildings.includes('temple') ? (hasTech(s, c.owner, 'epic') ? 8 : 5) : 0) +
     (c.buildings.includes('archive') ? 7 : 0)
   )
 }
@@ -319,7 +339,7 @@ export function influence(s: State, t: Tile): Partial<Record<Nation, number>> {
   const scores: Partial<Record<Nation, number>> = {}
   for (const c of s.cities) {
     const d = distance(t, s.map.tiles[c.tile]),
-      strength = culture(c) - 2 * d
+      strength = culture(s, c) - 2 * d
     if (d <= 8 && strength > 0) scores[c.owner] = (scores[c.owner] ?? 0) + strength
   }
   return scores
@@ -331,7 +351,9 @@ function shiftLoyalty(s: State) {
     const score = influence(s, s.map.tiles[c.tile])
     const leader = nations.reduce((l, n) => ((score[n] ?? 0) > (score[l] ?? 0) ? n : l), c.owner)
     const pressure = (score[leader] ?? 0) - (score[c.owner] ?? 0)
-    const decree = s.stele && c.owner === s.player ? 2 : 0
+    const law = s.schools[c.owner].law
+    const decree =
+      (s.stele && c.owner === s.player ? 2 : 0) + (law === 'courts' ? 3 : law === 'tariffs' ? -2 : 0)
     const guarded = s.units.some((u) => u.tile === c.tile && u.owner === c.owner)
     if (pressure > 0) {
       const loss = Math.min(15, pressure + 3)
@@ -363,7 +385,9 @@ export function economy(s: State): void {
   }
   for (const c of s.cities) {
     const oldSalt = c.salt
-    const saltChange = (c.irrigating ? 6 : -8) + (s.weather === 'rain' ? -4 : s.weather === 'sand' ? 2 : 0)
+    const irrigationSalt = hasTech(s, c.owner, 'drainage') ? 2 : 6
+    const saltChange =
+      (c.irrigating ? irrigationSalt : -8) + (s.weather === 'rain' ? -4 : s.weather === 'sand' ? 2 : 0)
     c.salt = Math.max(0, Math.min(100, c.salt + saltChange))
     if (c.owner === s.player && oldSalt < 50 && c.salt >= 50)
       log(s, c.name + ' tarlaları tuzlanıyor. Kanalı kapatarak toprağı dinlendirin.')

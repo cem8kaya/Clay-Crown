@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { emptySchools } from '../src/types/knowledge'
 import assert from 'node:assert/strict'
 import { Archive, parseSave, snapshot, uid, SLOT, completed, type View } from '../src/session/archive'
 import { build, newGame, profiles, trade } from '../src/engine'
@@ -42,7 +44,7 @@ test('Başlangıç zorluğu yalnız oyuncunun stoklarını değiştirir', () => 
 
 test('Beş devletin her birinde 48 tur boyunca kayıt ve yükleme kayıpsız', () => {
   for (const nation of Object.keys(profiles) as Nation[]) {
-    const state = play(nation)
+    const state = play(nation, { difficulty: 'normal', raidPeriod: 6, cultureVictory: false })
     for (let i = 0; i < 48; i++) {
       endTurn(state)
       const save = record(state)
@@ -66,7 +68,7 @@ test('Kanal, ticaret ve hareket hakları yüklemeden sonra aynı tur sonucunu ü
 test('Geçersiz sürüm, bozuk durum ve hatalı başvurular reddedilir', () => {
   const save = record()
   for (const corrupt of [
-    { version: 3 },
+    { version: 4 },
     { mapId: 'foreign' },
     { id: 'other' },
     { title: '' },
@@ -159,11 +161,21 @@ test('Eski kayıt dönüştürülürken mevcut tur için geriye dönük karar ya
   endTurn(state)
   endTurn(state)
   const original = record(state)
-  const { treaties, truces, stele, pending, ...previous } = original.game
+  const { treaties, truces, stele, pending, schools, culturalWinner, cultureVictory, ...previous } =
+    original.game
   assert.equal(pending?.kind, 'flood')
   const migrated = parseSave(JSON.stringify({ ...original, version: 1, game: previous }), map)
-  assert.equal(migrated.version, 2)
-  assert.deepEqual(migrated.game, { ...previous, treaties: [], truces: [], stele: false, pending: null })
+  assert.equal(migrated.version, 3)
+  assert.deepEqual(migrated.game, {
+    ...previous,
+    cultureVictory: false,
+    culturalWinner: null,
+    schools: emptySchools(),
+    treaties: [],
+    truces: [],
+    stele: false,
+    pending: null,
+  })
   assert.deepEqual(migrated.view, original.view)
 })
 test('Çelişen antlaşmalar, süresi geçen ateşkes ve yanlış şehre ait karar kabul edilmez', () => {
@@ -207,4 +219,65 @@ test('Hukuk steli yalnız oyuncunun şehirlerine her tur iki ek sadakat sağlar'
     assert.equal(b.cities[i].loyalty - c.loyalty, c.owner === a.player ? 2 : 0)
   }
   assert.equal(parseSave(JSON.stringify(record(b)), map).game.stele, true)
+})
+
+test('İkinci sürümdeki Susa seferi önceki kurallar ve diplomasiyle devam eder', () => {
+  const raw = readFileSync('docs/Susa.json', 'utf8')
+  const s = parseSave(raw, map)
+  assert.equal(s.version, 3)
+  assert.deepEqual(s.game, {
+    ...JSON.parse(raw).game,
+    cultureVictory: false,
+    culturalWinner: null,
+    schools: emptySchools(),
+  })
+  assert.equal(completed(s.game), '')
+})
+test('Babil örnek seferi son turu ve zaferi kayıpsız yükler', () => {
+  const s = { ...parseSave(readFileSync('docs/Babil.json', 'utf8'), map).game, map }
+  assert.equal(s.turn, 22)
+  assert.equal(completed(s), '')
+  endTurn(s)
+  assert.equal(s.turn, 23)
+  assert.equal(completed(s), 'Kültürel zafer')
+  const saved = parseSave(JSON.stringify(record(s)), map)
+  assert.equal(saved.game.culturalWinner, 'babylon')
+  assert.equal(saved.game.schools.babylon.prestige, 360)
+  endTurn(s)
+  assert.deepEqual(s, { ...saved.game, map })
+  for (const changes of [
+    { cultureVictory: false },
+    { culturalWinner: 'egypt' },
+    { cities: s.cities.map((c) => ({ ...c, owner: s.player })) },
+    { pending: { kind: 'stele', city: 'c0' } },
+  ]) {
+    assert.throws(() => parseSave(JSON.stringify({ ...saved, game: { ...saved.game, ...changes } }), map))
+  }
+})
+test('Geçersiz bilgi hedefi, önkoşul, ilerleme veya yasa bilgisi reddedilir', () => {
+  for (const patch of [
+    { goal: 'copper' },
+    { known: ['iron'] },
+    { known: ['bronze', 'bronze'] },
+    { known: ['bronze'], goal: 'bronze' },
+    { progress: { siege: 3 } },
+    { progress: { writing: 16 } },
+    { progress: { writing: 0 } },
+    { known: ['writing'], progress: { writing: 3 } },
+    { law: 'courts', lawTurn: 1 },
+    { known: ['writing', 'code'], law: 'courts', lawTurn: 2 },
+    { law: 'tariffs' },
+  ]) {
+    const saved = record()
+    Object.assign(saved.game.schools.babylon, patch)
+    assert.throws(() => parseSave(JSON.stringify(saved), map))
+  }
+})
+test('Bir rakibin kültürel zaferi yüklenen seferde de yenilgi olarak görünür', () => {
+  const saved = parseSave(readFileSync('docs/Babil.json', 'utf8'), map)
+  const s = { ...saved.game, map }
+  endTurn(s)
+  s.player = 'assyria'
+  const { game } = parseSave(JSON.stringify(record(s)), map)
+  assert.equal(completed(game), 'Kültürel yenilgi')
 })

@@ -60,7 +60,7 @@ export class GameMenu {
   private inGame = false
   private backupVolume = 0.55
   private nation: Nation = 'babylon'
-  private options: Rules = { difficulty: 'normal', raidPeriod: 6 }
+  private options: Rules = { difficulty: 'normal', raidPeriod: 6, cultureVictory: true }
   private name = ''
   private pending?: GameSave
   private message = ''
@@ -207,6 +207,11 @@ export class GameMenu {
         this.options.difficulty = id as Rules['difficulty']
         this.reselect(key, id)
         break
+      case 'victory':
+        this.options.cultureVictory = !this.options.cultureVictory
+        this.render()
+        this.root.querySelector<HTMLElement>('[data-menu=victory]')?.focus({ preventScroll: true })
+        break
       case 'period':
         this.options.raidPeriod = Number(id) as Rules['raidPeriod']
         this.reselect(key, id)
@@ -257,7 +262,7 @@ export class GameMenu {
   private open(page: Screen, message = '') {
     if (page === 'setup') {
       this.nation = this.inGame ? this.a.active().game.player : 'babylon'
-      this.options = { difficulty: 'normal', raidPeriod: 6 }
+      this.options = { difficulty: 'normal', raidPeriod: 6, cultureVictory: true }
       this.name = ''
     }
     this.screen = page
@@ -286,7 +291,7 @@ export class GameMenu {
    ${action('help', 'Nasıl Oynanır?', 'BookOpen')}
    ${rule}
   </nav></section>
-  <footer><span>v0.2.0</span><button class="em-audio" data-menu="sound" title="${this.a.volume() ? 'Sessize al' : 'Sesi aç'}" aria-label="${this.a.volume() ? 'Sessize al' : 'Sesi aç'}">${icon(this.a.volume() ? 'Volume2' : 'VolumeX', 22)}</button></footer>`
+  <footer><span>v0.3.0</span><button class="em-audio" data-menu="sound" title="${this.a.volume() ? 'Sessize al' : 'Sesi aç'}" aria-label="${this.a.volume() ? 'Sessize al' : 'Sesi aç'}">${icon(this.a.volume() ? 'Volume2' : 'VolumeX', 22)}</button></footer>`
   }
   private page(title: string, content: string, cl = '') {
     return `<section class="em-page ${cl}">${corners}<header><button class="em-back" data-menu="back" aria-label="Geri">${icon('ArrowLeft', 21)}</button><h2>${title}</h2></header>${content}</section>`
@@ -296,7 +301,7 @@ export class GameMenu {
     const ended = completed(save.game)
     return `<section class="em-page em-pause">${corners}${emblem}<h2>${ended || 'Oyun Menüsü'}</h2>
   <p><strong>${esc(save.title)}</strong><br>${titleInfo(save)} · ${levels[save.game.difficulty]}</p>
-  <small>İstilacı akınları · ${periods[save.game.raidPeriod]}</small>
+  <small>Akınlar · ${periods[save.game.raidPeriod]} · ${save.game.cultureVictory ? 'Fetih ve kültür' : 'Yalnız fetih'}</small>
   <nav class="em-actions">
    ${action('return', ended ? 'Haritaya Dön' : 'Oyuna Dön', 'Play', true)}
    ${action('save', 'Oyunu Kaydet', 'Save')}
@@ -332,7 +337,7 @@ export class GameMenu {
     <p class="em-detail">${{ easy: 'Başlangıç kaynaklarınız %50 daha fazla.', normal: 'Tüm devletler eşit stokla başlar.', hard: 'Başlangıç kaynaklarınız %25 daha az.' }[r.difficulty]}</p>
     <h3>İstilacı akınları</h3>${group('period', periods, String(r.raidPeriod))}
   </div>
-  <div class="em-foot"><small>MÖ 1792 · Her yeni sefer ayrı kaydedilir.</small><button type="submit" class="em-btn primary">Oyunu Başlat ${icon('ChevronsRight', 22)}</button></div>
+  <div class="em-foot"><button type="button" data-menu="victory" class="em-victory" aria-pressed="${r.cultureVictory}"><i>${r.cultureVictory ? icon('Check', 16) : ''}</i><span>Kültürel zafer<small>${r.cultureVictory ? 'Fetih veya itibarla kazan.' : 'Yalnız fetihle kazan.'}</small></span></button><button type="submit" class="em-btn primary">Oyunu Başlat ${icon('ChevronsRight', 22)}</button></div>
   </form>`,
       'em-wide',
     )
