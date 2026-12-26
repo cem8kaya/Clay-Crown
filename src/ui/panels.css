@@ -402,3 +402,17 @@
     max-height: 94dvh;
   }
 }
+
+.mp-policies {
+  padding: 12px;
+  background: #ffefc465;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  margin-bottom: 14px;
+}
+.mp-policies .mp-stats {
+  gap: 6px 8px;
+}
+.mp-policies .mp-pill {
+  white-space: normal;
+}

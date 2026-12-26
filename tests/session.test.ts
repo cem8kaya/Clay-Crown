@@ -66,7 +66,7 @@ test('Kanal, ticaret ve hareket hakları yüklemeden sonra aynı tur sonucunu ü
 test('Geçersiz sürüm, bozuk durum ve hatalı başvurular reddedilir', () => {
   const save = record()
   for (const corrupt of [
-    { version: 2 },
+    { version: 3 },
     { mapId: 'foreign' },
     { id: 'other' },
     { title: '' },
@@ -152,4 +152,59 @@ test('Sonuçlanmış oyunlar devam edilebilir seferlerden ayırt edilir', () => 
   assert.equal(completed(game), 'Yenilgi')
   game.player = 'egypt'
   assert.equal(completed(game), 'Zafer')
+})
+
+test('Eski kayıt dönüştürülürken mevcut tur için geriye dönük karar yaratılmaz', () => {
+  const state = play('assyria')
+  endTurn(state)
+  endTurn(state)
+  const original = record(state)
+  const { treaties, truces, stele, pending, ...previous } = original.game
+  assert.equal(pending?.kind, 'flood')
+  const migrated = parseSave(JSON.stringify({ ...original, version: 1, game: previous }), map)
+  assert.equal(migrated.version, 2)
+  assert.deepEqual(migrated.game, { ...previous, treaties: [], truces: [], stele: false, pending: null })
+  assert.deepEqual(migrated.view, original.view)
+})
+test('Çelişen antlaşmalar, süresi geçen ateşkes ve yanlış şehre ait karar kabul edilmez', () => {
+  const s = play()
+  endTurn(s)
+  endTurn(s)
+  const original = record(s)
+  const alliance = { kind: 'alliance', a: 'babylon', b: 'assyria', turn: 1 }
+  const vassal = { ...alliance, kind: 'vassal' }
+  const marriage = { ...alliance, kind: 'marriage' }
+  const truce = { a: 'babylon', b: 'assyria', until: 9 }
+  for (const corrupt of [
+    { pending: { kind: 'flood', city: 'c1' } },
+    { pending: { kind: 'drought', city: 'c0' } },
+    { stele: true },
+    { treaties: null },
+    { treaties: [{ ...alliance, turn: 4 }] },
+    { treaties: [alliance, vassal] },
+    { treaties: [alliance], truces: [truce] },
+    { treaties: [alliance], relations: { 'assyria:babylon': 'war' } },
+    { treaties: [marriage, { ...marriage, b: 'elam' }] },
+    { treaties: [vassal, { ...vassal, a: 'assyria', b: 'egypt' }] },
+    { truces: [{ ...truce, until: 3 }] },
+    { truces: [{ ...truce, until: 10 }] },
+  ])
+    assert.throws(() =>
+      parseSave(JSON.stringify({ ...original, game: { ...s, map: undefined, ...corrupt } }), map),
+    )
+})
+test('Hukuk steli yalnız oyuncunun şehirlerine her tur iki ek sadakat sağlar', () => {
+  const a = play()
+  const b = play()
+  for (const s of [a, b]) {
+    s.turn = 12
+    for (const c of s.cities) c.loyalty = 60
+  }
+  b.stele = true
+  endTurn(a)
+  endTurn(b)
+  for (const [i, c] of a.cities.entries()) {
+    assert.equal(b.cities[i].loyalty - c.loyalty, c.owner === a.player ? 2 : 0)
+  }
+  assert.equal(parseSave(JSON.stringify(record(b)), map).game.stele, true)
 })

@@ -1,6 +1,6 @@
 import type { City, Layer, Nation, Selection, State, Tile, Unit } from '../types'
 import { profiles, resources, income, production, influence } from '../engine'
-import { relation } from '../types/hex'
+import { key, relation } from '../types/hex'
 import { troops } from '../simulation'
 import { icon, type Icon, gem, seal, logo, typeIcon } from './icons'
 
@@ -27,7 +27,17 @@ function button(id: string, glyph: Icon, title: string, size = 21, extra = '') {
 }
 function card(c: City, s: State) {
   const own = c.owner === s.player
-  const status = { war: 'Savaş', peace: 'Barış', trade: 'Karum' }[relation(s, s.player, c.owner)]
+  const k = key(s.player, c.owner)
+  const treaty = s.treaties.find((t) => key(t.a, t.b) === k)
+  const status = treaty
+    ? {
+        alliance: 'Müttefik',
+        marriage: 'Hanedan bağı',
+        vassal: treaty.b === s.player ? 'Hükümdar' : 'Vasal',
+      }[treaty.kind]
+    : s.truces.some((t) => key(t.a, t.b) === k)
+      ? 'Mütareke'
+      : { war: 'Savaş', peace: 'Barış', trade: 'Karum' }[relation(s, s.player, c.owner)]
   const net = production(s, c),
     culture = influence(s, s.map.tiles[c.tile])[c.owner] ?? 0
   const garrison = s.units.find((u) => u.tile === c.tile)
@@ -41,7 +51,7 @@ function card(c: City, s: State) {
   </div>
   <div class="cardinside">
    <div class="census">${icon('Users', 17)} Nüfus <b>${c.pop}</b><i></i>${icon('Shield', 16)} Savunma <b>${c.hp}</b></div>
-   <div class="metrics">${stat('loyalty', 'Sadakat', c.loyalty, 'Düşük sadakat şehrin el değiştirmesine yol açar.')}${stat('culture', 'Kültür', culture, 'Şehirdeki yerli kültür nüfuzu')}${stat('salt', 'Tuzlanma', c.salt, 'Tuzlanma arpa verimini düşürür.')}</div>
+   <div class="metrics">${stat('loyalty', 'Sadakat', c.loyalty, own && s.stele ? 'Hukuk steli her tur 2 sadakat kazandırır.' : 'Düşük sadakat şehrin el değiştirmesine yol açar.')}${stat('culture', 'Kültür', culture, 'Şehirdeki yerli kültür nüfuzu')}${stat('salt', 'Tuzlanma', c.salt, 'Tuzlanma arpa verimini düşürür.')}</div>
    ${own ? `<div class="yield" aria-label="Tur başına net şehir üretimi">${goods.map((k) => `<span title="${resources[k]} · tur başına ${delta(net[k])}" class="${net[k] < 0 ? 'deficit' : ''}">${gem(k)}${delta(net[k])}</span>`).join('')}</div>` : ''}
    ${own && c.buildings.includes('canal') ? `<button class="canal" data-do="canal">${icon('Waves', 17)} Sulama ${c.irrigating ? 'açık' : 'kapalı'}<strong>${c.irrigating ? 'Kanalı kapat' : 'Kanalı aç'}</strong></button>` : ''}
    ${garrison ? `<button class="canal" data-do="unit-${garrison.id}">${icon('Shield', 17)} Garnizon <strong>${troops[garrison.kind].name} ›</strong></button>` : ''}
@@ -124,7 +134,7 @@ export function draw(s: State, sel: Selection, layer: Layer, volume: number, unr
    </div>
    <div class="turnpanel dark">
     <div class="date" title="${season} · ${weathers[s.weather]}">${icon(weatherIcon[s.weather], 19)}<strong>${year > 0 ? 'MÖ ' + year : 'MS ' + (1 - year)}</strong><i></i><span>Tur ${s.turn}</span></div>
-    <button data-do="end" title="Turu bitir · Enter"><span>Turu Bitir</span>${icon('ChevronsRight', 27)}</button>
+    ${s.pending ? `<button class="petition" data-do="end" title="Bekleyen karar · Enter"><span>Karar Ver</span>${icon('Scroll', 23)}</button>` : `<button data-do="end" title="Turu bitir · Enter"><span>Turu Bitir</span>${icon('ChevronsRight', 27)}</button>`}
    </div>
  </div>`
 }

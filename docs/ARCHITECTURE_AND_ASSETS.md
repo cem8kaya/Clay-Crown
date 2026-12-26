@@ -38,3 +38,10 @@ Tek bir hücre `tiles[id]` ile bulunur. `tileId(q, r) = r × 32 + q`. Nehir nokt
 Ana menüde özgün Babil manzarası (`public/empire.webp`), kanatlı güneş, Cinzel başlıklar ve devlet mühürleri kullanılır. Yeni oyun ekranı medeniyeti, başlangıç kaynaklarını etkileyen zorluğu ve akın sıklığını seçtirir. Oturum açılana kadar 3B dünya başlatılmaz. Menü açıldığında harita girdileri ve çizim durur.
 
 `src/session/` sürüm numaralı kayıt biçimini, doğrulamayı ve tarayıcı deposunu yönetir. Kayıtlar harita kimliği, değişebilen tüm oyun durumu, kamera, seçim ve görünüm seçeneklerinden oluşur. Sabit coğrafya açılışta yeniden kurulur. Her seferin kendi otomatik kaydı vardır. Elle kaydedilen bir turu yüklemek ayrı bir sefer başlatır. JSON dosyaları tarayıcı dışında saklanabilir. Ses düzeyi oyuncunun cihazında ayrı tutulur.
+
+## v0.2 · Antlaşmalar ve halkın dilekçeleri
+
+- Diplomasi, ticaretten bağımsız olarak imzalanan antlaşmaları `State.treaties` içinde tutar. `src/simulation/treaties.ts` koşulları, imzayı ve feshi yönetir. `src/simulation/index.ts` savaş, savunma çağrısı ve ortadan kalkan devletlerin antlaşmalarından sorumludur.
+- `src/engine/index.ts` bütçeye vasal ödemelerini ve evlilik gelirini yansıtır. `src/engine/decisions.ts` olay takvimini, tercihleri ve karar sonuçlarını yönetir. `State.pending` açık dilekçeyi ve şehrini, `State.stele` ilan edilmiş yasayı saklar.
+- `src/ui/embassy.ts` devlet mühürleri ve çivi yazılı kil tabletlerle antlaşma sunumunu, `src/ui/council.ts` tarihsel olayları ve kararların bedellerini gösterir. Dört özgün sahne tek bir yerel görselde (`public/council.webp`) paketlenir. Tablet başlığının DUB ve LUGAL işaretleri ortadaki konu işaretini çevreler. Noto Sans Cuneiform, SIL OFL 1.1 lisansıyla yerel olarak paketlenir. Harita, malzemeler ve müziksiz çevre sesleri aynı kalır.
+- `src/session/archive.ts` yeni alanları doğrular ve ilk biçimdeki kayıtları açarken eksik diplomasi ve karar alanlarını başlangıç değerleriyle tamamlar.

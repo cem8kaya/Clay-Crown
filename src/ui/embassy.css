@@ -1,0 +1,422 @@
+@font-face {
+  font-family: 'Noto Sans Cuneiform';
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/noto-sans-cuneiform/files/noto-sans-cuneiform-cuneiform-400-normal.woff2')
+    format('woff2');
+}
+.mp-panel.mp-diplomacy {
+  width: min(774px, 95vw);
+}
+.mp-diplomacy .mp-close {
+  margin-left: 0;
+}
+.env-funds {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 17px var(--sans);
+  color: #fff2cc;
+}
+.env-funds .gem {
+  width: 28px;
+  height: 28px;
+}
+.mp-diplomacy .mp-rivals {
+  margin-bottom: 16px;
+  gap: 9px;
+}
+.mp-diplomacy .mp-rivals button {
+  padding: 10px 12px;
+  background: #fff5d63b;
+}
+.mp-diplomacy .mp-rivals button[aria-pressed='true'] {
+  background: var(--paper), linear-gradient(#64422a, #442b1e);
+}
+.mp-diplomacy .mp-rivals button[aria-pressed='false']:hover {
+  background-color: #ffeec28c;
+  filter: none;
+}
+.mp-diplomacy .mp-rivals small {
+  margin-top: 4px;
+}
+.mp-diplomacy .mp-rivals button[aria-pressed='true'] small {
+  color: var(--gold);
+}
+.mp-diplomacy .mp-contact {
+  border-bottom: 1px solid var(--edge);
+  padding: 0 1px 13px;
+  margin-bottom: 15px;
+  box-shadow: 0 1px #fff3cc85;
+}
+.mp-diplomacy .mp-contact h3 {
+  font-size: 23px;
+}
+.env-desk {
+  display: grid;
+  grid-template-columns: 218px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.env-options {
+  display: grid;
+  gap: 6px;
+}
+.env-options button {
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  color: #4b2d16;
+  border: 1px solid transparent;
+  border-bottom-color: #99663455;
+  padding: 8px 10px;
+  min-height: 47px;
+  font: 600 17px/1.14 var(--sans);
+  gap: 10px;
+  text-align: left;
+}
+.env-options button > svg:first-child {
+  color: #865220;
+}
+.env-options button > svg:last-child,
+.env-options .env-signed {
+  margin-left: auto;
+  opacity: 0.78;
+}
+.env-options .env-signed {
+  color: #255724;
+  opacity: 1;
+}
+.env-options button[data-embassy='war'] {
+  color: #812f22;
+}
+.env-options button[data-embassy='war'] > svg:first-child {
+  color: inherit;
+}
+.env-options button[aria-pressed='false']:hover {
+  filter: none;
+  background: #fff4c881;
+  border-color: #92623562;
+}
+.env-options button[aria-pressed='true'] {
+  color: #fff2d1;
+  background: var(--paper), linear-gradient(110deg, #193957, #325772);
+  border-color: #403123;
+  box-shadow:
+    inset 0 0 0 1px #c4914d,
+    0 2px 4px #41240e2b;
+}
+.env-options button[aria-pressed='true'] > svg:first-child,
+.env-options button[aria-pressed='true'] .env-signed {
+  color: var(--gold);
+}
+.env-options button[data-embassy='war'][aria-pressed='true'] {
+  background: var(--paper), linear-gradient(#904128, #68271c);
+}
+.env-tablet {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 15px 24px 18px;
+  position: relative;
+  color: #361d10;
+  background:
+    var(--paper),
+    linear-gradient(108deg, #71360d3b, transparent 10%, #ffffff13 35%, transparent 85%, #7f2c0838),
+    radial-gradient(ellipse at 40% 28%, #efc38a, #d99a60 80%, #b1713c);
+  border: 1px solid #894923;
+  border-radius: 16px;
+  box-shadow:
+    inset 0 2px 3px #fff0b5bc,
+    inset 0 -5px 4px #73310e5c,
+    inset 0 0 12px 5px #71370f43,
+    0 2px 0 #813b1b,
+    0 5px 8px #53281055;
+}
+.env-tablet:before {
+  content: '';
+  position: absolute;
+  inset: 7px 8px 9px;
+  border-radius: inherit;
+  border: 1px solid #8a481f6b;
+  box-shadow:
+    0 1px #ffe1ac7d,
+    inset 0 1px #ffe1ac6e;
+  pointer-events: none;
+}
+.env-stamps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 19px;
+  text-align: center;
+  position: relative;
+}
+.env-stamps .mp-crest {
+  height: 51px;
+  width: 51px;
+  box-shadow:
+    inset 0 2px 5px #391a1099,
+    0 0 0 2px #894b27,
+    0 2px 0 2px #ffdaa3;
+  border-color: #ecc080;
+  color: #ffe6a1;
+}
+.env-stamps > div {
+  flex: 1;
+  max-width: 246px;
+  min-width: 0;
+  text-align: center;
+  color: #60341a;
+  font: 700 16px var(--serif);
+}
+.env-stamps > div {
+  container-type: inline-size;
+}
+.env-inscription {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  font:
+    400 min(27px, 10cqi) / 1.25 'Noto Sans Cuneiform',
+    serif;
+  color: #713411;
+  text-shadow: 0 1.5px #ffdfafb8;
+  margin-bottom: 5px;
+}
+.env-body {
+  flex: 1;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 12px 0 8px;
+  position: relative;
+}
+.env-body:before {
+  content: '';
+  position: absolute;
+  inset: 2px 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #84422192 16%, #84422192 84%, transparent);
+  box-shadow: 0 1px #ffdc9e69;
+}
+.env-body small {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font: 700 12px var(--sans);
+  color: #673317;
+}
+.mp-diplomacy .env-body h3 {
+  font: 700 28px/1.08 var(--serif);
+  color: #40210f;
+  margin: 4px 0 9px;
+  text-shadow: 0 1px #ffdfa890;
+}
+.env-body p {
+  font-size: 16px;
+  line-height: 1.32;
+  max-width: 40ch;
+  text-wrap: pretty;
+  margin: 0 auto;
+}
+.env-rule {
+  background-color: #77320c15;
+  border-block: 1px solid #90491855;
+  color: #532610;
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px;
+}
+.env-tablet .mp-actions {
+  padding-bottom: 3px;
+}
+.env-tablet .mp-btn {
+  min-height: 40px;
+  min-width: 0;
+  padding-inline: 22px;
+}
+.env-tablet .mp-actions .mp-btn:only-child {
+  min-width: 53%;
+}
+.env-tablet .mp-fields {
+  margin: 12px 0 0;
+  text-align: left;
+  gap: 7px;
+}
+.env-tablet .mp-fields label {
+  min-width: 0;
+}
+.env-tablet .mp-select {
+  gap: 5px;
+  background: #ffe8bd;
+}
+.env-tablet .mp-select select:disabled {
+  color: #492619;
+  opacity: 1;
+  cursor: default;
+}
+.env-tablet .mp-fields > svg {
+  display: inline-block;
+}
+@media (max-width: 730px) {
+  .mp-diplomacy .mp-rivals button {
+    gap: 8px;
+    padding: 7px;
+  }
+  .mp-diplomacy .mp-rivals .mp-crest {
+    width: 32px;
+    height: 32px;
+  }
+  .env-desk {
+    grid-template-columns: minmax(183px, 31%) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .env-options button {
+    gap: 7px;
+    padding: 7px;
+    font-size: 15px;
+  }
+  .env-tablet {
+    padding: 16px 18px 17px;
+  }
+  .env-stamps {
+    gap: 10px;
+  }
+  .env-stamps .mp-crest {
+    height: 40px;
+    width: 40px;
+  }
+  .env-tablet .mp-fields {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .env-tablet .mp-fields > svg {
+    display: none;
+  }
+  .env-tablet .mp-btn {
+    padding-inline: 13px;
+  }
+}
+@media (max-width: 620px) {
+  .mp-diplomacy .mp-head {
+    gap: 9px;
+    padding: 11px;
+  }
+  .mp-diplomacy .mp-head h2 {
+    font-size: 22px;
+  }
+  .mp-diplomacy .mp-mark {
+    display: none;
+  }
+  .mp-diplomacy .mp-head small {
+    font-size: 11px;
+  }
+  .env-funds {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .env-funds .gem {
+    width: 21px;
+    height: 21px;
+  }
+  .mp-diplomacy .mp-body {
+    padding: 9px 12px 16px;
+  }
+  .mp-diplomacy .mp-rivals {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    margin: 4px 0 10px;
+  }
+  .mp-diplomacy .mp-rivals button {
+    flex-direction: column;
+    text-align: center;
+    font-size: 16px;
+    gap: 5px;
+    padding: 6px 2px;
+  }
+  .mp-diplomacy .mp-rivals small {
+    font-size: 12px;
+    margin-top: 1px;
+  }
+  .mp-diplomacy .mp-contact {
+    margin-bottom: 9px;
+    padding-bottom: 8px;
+    gap: 5px 10px;
+  }
+  .mp-diplomacy .mp-contact h3 {
+    font-size: 18px;
+  }
+  .mp-diplomacy .mp-contact .mp-pill {
+    font-size: 13px;
+  }
+  .env-desk {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+  }
+  .env-options {
+    grid-template-columns: 1fr 1fr;
+    gap: 3px 6px;
+  }
+  .env-options button {
+    font-size: 14px;
+    min-height: 42px;
+    padding: 5px;
+    gap: 5px;
+  }
+  .env-options button > svg:first-child {
+    width: 17px;
+  }
+  .env-options button > svg:last-child {
+    display: none;
+  }
+  .env-options .env-signed svg {
+    width: 14px;
+  }
+  .env-body {
+    padding: 12px 0 6px;
+  }
+  .env-body p {
+    font-size: 15px;
+  }
+  .mp-diplomacy .env-body h3 {
+    font-size: 24px;
+  }
+  .env-tablet .mp-fields {
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .env-tablet .mp-select {
+    padding: 1px 4px;
+    gap: 2px;
+  }
+  .env-tablet .mp-select .gem {
+    width: 18px;
+  }
+  .env-tablet .mp-select select {
+    font-size: 14px;
+  }
+  .env-stamps > div {
+    max-width: 180px;
+  }
+}
+@media (max-width: 355px) {
+  .env-funds {
+    display: none;
+  }
+  .mp-diplomacy .mp-close {
+    margin-left: auto;
+  }
+  .env-tablet .mp-fields {
+    grid-template-columns: 1fr;
+  }
+  .env-tablet .mp-btn {
+    padding-inline: 6px;
+  }
+}

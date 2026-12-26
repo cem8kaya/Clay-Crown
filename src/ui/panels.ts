@@ -1,8 +1,9 @@
-import type { Building, Cost, Nation, Resource, ShowPanel, Troop } from '../types'
-import { relation } from '../types/hex'
-import { build, buildings, cancelTrade, canAfford, profiles, resources, trade } from '../engine'
-import { diplomacy, recruit, troops } from '../simulation'
-import { gem, icon, seal, typeIcon, type Icon } from './icons'
+import type { Building, Cost, Resource, ShowPanel, Troop } from '../types'
+import { showCouncil } from './council'
+import { showEmbassy } from './embassy'
+import { build, buildings, canAfford, profiles, resources } from '../engine'
+import { recruit, troops } from '../simulation'
+import { gem, icon, typeIcon, type Icon } from './icons'
 import './panels.css'
 
 const buildingArt: Record<Building, Icon> = {
@@ -15,9 +16,7 @@ const buildingArt: Record<Building, Icon> = {
   ziggurat: 'Landmark',
   temple: 'Sun',
 }
-const nations = Object.keys(profiles) as Nation[]
 const goods = Object.keys(resources) as Resource[]
-const crest = (n: Nation) => `<span class="mp-crest" style="--realm:${profiles[n].color}">${seal(n)}</span>`
 const pill = (i: Icon, text: string) => `<span class="mp-pill">${icon(i, 15)} ${text}</span>`
 
 export const showPanel: ShowPanel = (root, p, s, sel, actions, target) => {
@@ -100,98 +99,44 @@ export const showPanel: ShowPanel = (root, p, s, sel, actions, target) => {
       )
     }
   } else if (p === 'journal') {
+    const policy = [
+      ...(s.stele ? [pill('Scale', 'Hukuk steli · +2 sadakat / tur')] : []),
+      ...s.treaties
+        .filter((t) => t.a === me || t.b === me)
+        .map((t) => {
+          const other = profiles[t.a === me ? t.b : t.a].name
+          if (t.kind === 'alliance') return pill('ShieldCheck', other + ' · İttifak')
+          if (t.kind === 'marriage') return pill('Heart', other + ' · Evlilik · +2 gümüş / tur')
+          return pill('Crown', other + (t.a === me ? ' · Vasal' : ' · Hami'))
+        }),
+      ...s.truces
+        .filter((t) => t.a === me || t.b === me)
+        .map((t) =>
+          pill(
+            'Hourglass',
+            profiles[t.a === me ? t.b : t.a].name + ' · Mütareke · ' + (t.until - s.turn) + ' tur',
+          ),
+        ),
+    ]
     draw(
       'Olay günlüğü',
       stamp,
       'ScrollText',
-      s.log
-        .map(
-          (e, i) => `
+      (policy.length
+        ? `<section class="mp-policies"><h3>Yürürlükte</h3><div class="mp-stats">${policy.join('')}</div></section>`
+        : '') +
+        s.log
+          .map(
+            (e, i) => `
       ${s.log[i - 1]?.turn !== e.turn ? `<h3 class="mp-date">${e.turn}. tur</h3>` : ''}
       <p class="mp-entry">${e.text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</p>`,
-        )
-        .join(''),
+          )
+          .join(''),
     )
   } else if (p === 'diplomacy') {
-    const rivals = nations.filter((n) => me !== n)
-    const cities = (n: Nation) => s.cities.filter((c) => c.owner === n)
-    const n = target && target !== me ? target : (rivals.find((r) => cities(r).length) ?? rivals[0])
-    const ally = profiles[n]
-    const rel = relation(s, me, n),
-      owner = cities(n),
-      army = s.units.filter((u) => u.owner === n)
-    const r = s.routes.find((t) => (t.a === me && t.b === n) || (t.b === me && t.a === n))
-    const state = (v: Nation) =>
-      cities(v).length ? { peace: 'Barış', trade: 'Karum', war: 'Savaş' }[relation(s, me, v)] : 'Yıkıldı'
-    const give = r ? (r.a === me ? r.give : r.get) : 'clay',
-      get = r ? (r.a === me ? r.get : r.give) : 'tin'
-    const field = (
-      id: 'give' | 'get',
-      k: Resource,
-      source: Nation,
-    ) => `<label>${id === 'give' ? 'Gönderilen' : 'Alınan'} · 3 / tur
-      <span class="mp-select"><span>${gem(k)}</span><select id="mp-${id}" ${r ? 'disabled' : ''}>
-        ${goods.map((g) => `<option value="${g}" ${k === g ? 'selected' : ''}>${resources[g]} (${s.stocks[source][g]})</option>`).join('')}
-      </select></span></label>`
-    const value = (id: string) => root.querySelector<HTMLSelectElement>('#mp-' + id)!.value as Resource
-    function declare() {
-      draw(
-        'Savaş ilanı',
-        nation.name + ' · ' + ally.name,
-        'Swords',
-        `<div class="mp-confirm">
-        ${crest(n)}<h3>${ally.name} ile savaşa girilsin mi?</h3>
-        <p>${r ? 'Karum antlaşmanız bozulacak. ' : ''}İki devlet artık birbirinin şehirlerine ve birliklerine saldırabilecek.</p>
-        <div class="mp-actions">${button('Vazgeç', 'ArrowLeft', () => showPanel(root, p, s, sel, actions, n), 'mp-flat')}
-          ${button('Savaş ilan et', 'Swords', () => actions.dispatch(() => diplomacy(s, me, n, 'war')), 'mp-danger')}</div></div>`,
-      )
-    }
-    const barter = `<div class="mp-trade"><h3>Karum Antlaşması</h3>
-      <p>${r ? (r.active ? 'Kervan yolda.' : 'Kervan stok bekliyor.') : 'İki ülke her tur üçer birim kaynak takas eder.'}
-        Her seferde iki taraf da 2 gümüş kazanır.</p>
-      <div class="mp-fields">${field('give', give, me)} ${icon('Route', 22)} ${field('get', get, n)}</div>
-      ${
-        r
-          ? button('Antlaşmayı bitir', 'X', () => actions.dispatch(() => cancelTrade(s, me, n)), 'mp-flat')
-          : button('Karum kur', 'Handshake', () =>
-              actions.dispatch(() => trade(s, me, n, value('give'), value('get'))),
-            )
-      }</div>`
-    draw(
-      'Diplomasi ve ticaret',
-      stamp,
-      'Scale',
-      `
-      <nav class="mp-rivals">${rivals
-        .map(
-          (v) => `<button ${click(() => showPanel(root, p, s, sel, actions, v))} aria-pressed="${n === v}">
-        ${crest(v)}<span>${profiles[v].name}<small>${state(v)}</small></span></button>`,
-        )
-        .join('')}</nav>
-      <div class="mp-contact"><h3>${ally.ruler} · ${ally.name}</h3>
-      ${pill('Castle', owner.length + ' şehir')} ${pill('Swords', army.length + ' birlik')}</div>
-      ${
-        owner.length === 0
-          ? '<p>Bu devlet tüm şehirlerini yitirdi.</p>'
-          : rel === 'war'
-            ? `<div class="mp-trade"><h3>Savaş sürüyor</h3><p>Ticaret yapabilmek için önce barış imzalayın.</p>
-          ${button('Barış yap', 'Handshake', () => actions.dispatch(() => diplomacy(s, me, n, 'peace')))}</div>`
-            : barter +
-              `<div class="mp-actions">${button('Savaş ilan et', 'Swords', declare, 'mp-danger')}</div>`
-      }`,
-    )
-    root.querySelectorAll<HTMLSelectElement>('.mp-fields select').forEach((select) => {
-      select.onchange = () => {
-        select.previousElementSibling!.innerHTML = gem(select.value as Resource)
-        const other = root.querySelector<HTMLSelectElement>(
-          select.id === 'mp-give' ? '#mp-get' : '#mp-give',
-        )!
-        if (other.value === select.value) {
-          other.value = goods.find((g) => g !== select.value)!
-          other.previousElementSibling!.innerHTML = gem(other.value as Resource)
-        }
-      }
-    })
+    showEmbassy(root, s, actions, target)
+  } else if (p === 'council') {
+    showCouncil(root, s, actions)
   } else {
     const items: [Icon, string, string][] = [
       [
@@ -218,6 +163,16 @@ export const showPanel: ShowPanel = (root, p, s, sel, actions, target) => {
         'Scale',
         'Karum kurun',
         'Diplomasiden bir ticaret ortağı seçin. Kervanlar her tur iki şehir arasında üçer birim kaynak taşır. Kervan yollarını harita katmanlarından izleyin.',
+      ],
+      [
+        'Handshake',
+        'Tableti mühürleyin',
+        'T ile diplomasiyi açın. Bir savunma ittifakı kurun veya Karum ortağınızla hanedan evliliği yapın. Savaşta ordunuzun toplam canı daha yüksekse ve bir düşman şehrinin savunmasına zarar verdiyseniz haraç ya da vasallık talep edebilirsiniz.',
+      ],
+      [
+        'Scroll',
+        'Halkı dinleyin',
+        'Üçüncü turdan itibaren taşkın, kuraklık, lonca ve hukuk konularında karar verin. Haritaya dönerseniz Karar Ver düğmesiyle görüşmeyi yeniden açın. Sonuçları G ile günlükten okuyun.',
       ],
       [
         'Swords',

@@ -139,6 +139,10 @@ export function newGame(
     weather: 'clear',
     serial: 1,
     units: [],
+    treaties: [],
+    truces: [],
+    pending: null,
+    stele: false,
     routes: [],
     log: [],
     relations: {},
@@ -282,6 +286,19 @@ function ledger(s: State) {
     net[b].silver += to.buildings.includes('market') ? 4 : 2
     paid.add(route)
   }
+  // Settle dynastic income, then take only spendable silver as tribute.
+  // The HUD and actual settlement share this exact calculation.
+  for (const t of s.treaties) {
+    if (t.kind !== 'marriage') continue
+    net[t.a].silver += 2
+    net[t.b].silver += 2
+  }
+  for (const t of s.treaties) {
+    if (t.kind !== 'vassal') continue
+    const amount = Math.min(4, Math.max(0, s.stocks[t.b].silver + net[t.b].silver))
+    net[t.b].silver -= amount
+    net[t.a].silver += amount
+  }
   return { net, paid }
 }
 export function income(s: State, n: Nation): Stock {
@@ -314,15 +331,17 @@ function shiftLoyalty(s: State) {
     const score = influence(s, s.map.tiles[c.tile])
     const leader = nations.reduce((l, n) => ((score[n] ?? 0) > (score[l] ?? 0) ? n : l), c.owner)
     const pressure = (score[leader] ?? 0) - (score[c.owner] ?? 0)
+    const decree = s.stele && c.owner === s.player ? 2 : 0
     const guarded = s.units.some((u) => u.tile === c.tile && u.owner === c.owner)
     if (pressure > 0) {
       const loss = Math.min(15, pressure + 3)
-      c.loyalty = Math.max(guarded ? 1 : 0, c.loyalty - (guarded ? Math.ceil(loss / 2) : loss))
+      const change = decree - (guarded ? Math.ceil(loss / 2) : loss)
+      c.loyalty = Math.min(100, Math.max(guarded ? 1 : 0, c.loyalty + change))
       if (c.loyalty === 0) changes.push([c, leader])
-      else if (c.owner === s.player && c.loyalty <= 50 && c.loyalty + loss > 50)
+      else if (c.owner === s.player && c.loyalty <= 50 && c.loyalty - change > 50)
         log(s, c.name + ' halkı ' + profiles[leader].name + ' kültürünün etkisi altında.')
     } else {
-      c.loyalty = Math.min(100, c.loyalty + 3)
+      c.loyalty = Math.min(100, c.loyalty + 3 + decree)
     }
   }
   for (const [c, leader] of changes) {

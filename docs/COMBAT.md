@@ -1,4 +1,4 @@
-# v0.1.1 · Savaş ve diplomasi
+# v0.2.0 · Savaş ve diplomasi
 
 ## Emirler
 
@@ -23,10 +23,17 @@ Barıştaki komşuya saldırmak için önce savaş ilan edin. Savaş ilanı iki 
 
 Son şehrini kaybeden devlet dağılır. Kalan birlikleri sahadan çekilir, ticaret ve diplomatik bağları silinir. Oyuncu bütün şehirleri yönetirse kazanır, şehirsiz kalırsa kaybeder.
 
+## Diplomatik yükümlülükler
+
+Oyuncu 12 gümüşle bir savunma ittifakı kurabilir. Bir devletin doğrudan müttefikleri ve vasallık bağıyla bağlı devletler savunmaya katılır. Saldırganla siyasi antlaşması veya mütarekesi olan devletler çağrı dışında kalır. Yardıma gelen devletler kendi müttefiklerini zincirleme savaşa sokmaz. Savaşa katılanların saldırganla Karum yolları kapanır. Evlilik saldırmazlık sağlar. İttifak ve vasallıktan farklı olarak askerî yardım zorunluluğu getirmez.
+
+Haraç ve vasallık için toplam birlik canında üstünlük ve 100 dayanıklılığın altına düşmüş en az bir düşman şehri gerekir. Haraç, rakipte en az 20 gümüş varsa bu tutarı bir kez aktarır. Mütareke altıncı turun başında biter. Örneğin 1. turda imzalanan mütareke 7. turda sona erer. Vasallık devletin bağımsız ordu ve şehir yönetimini korur. Bir vasal başka bir devleti kendine bağlayamaz veya ikinci bir hami edinemez.
+
 ## Tur sırası
 
 1. Oyuncunun emirlerinden sonra o turun ekonomik hesabı, kervanlar, nüfus ve kültür uygulanır.
-2. Yapay zekâ, ticaret ortaklarını ve savaşa girebileceği sınır komşularını değerlendirir. 12 turun sonunda ve sonraki her 12 turda ticaret bağı olmayan yakın bir devlet savaşa girebilir.
+2. Her sekiz turun sonunda yapay zekâ, savaşa girmemiş ve siyasi bağı olmayan iki Karum ortağını savunma ittifakında birleştirebilir. Oyuncu adına imza atmaz. Yapay zekâ, ticaret ortaklarını ve savaşa girebileceği sınır komşularını değerlendirir. 12 turun sonunda ve sonraki her 12 turda ticaret bağı olmayan yakın bir devlet savaşa girebilir.
 3. Devletler açlığa, sadakate ve savaş durumuna göre bina ve birlik seçer. Gerektiğinde sulamayı durdururlar. Ordular ve istilacılar aynı arazi ve saldırı kurallarını izler.
 4. İki hücre yakınında düşman bulunmayan şehirler 6 dayanıklılık kazanır. Dost şehre iki hücre mesafedeki hareketsiz birlikler 12 can kazanır. Hareket hakları yenilenir.
 5. Tur artar. Varsayılan düzende 6. turda güneybatıdan Amurrular, 12. turda doğudan Gutiler gelir. Akınlar seçilen aralıkla sırayla tekrarlanır. Yeni oyunda aralık 4 tura indirilebilir veya akınlar kapatılabilir. İlk akınlarda bir mızraklı ve bir okçu bulunur. 24. turdan itibaren bir savaş arabası katılır. Her 7. turda yağmur, her 9. turda kum fırtınası oluşur. Çakışma durumunda fırtına önceliklidir.
+6. Mütareke süreleri ve yeni tura ait dilekçe denetlenir. Oyuncu dilekçeyi kapatıp haritada emir verebilir. Turun bitmesi için dilekçeye yanıt gerekir.

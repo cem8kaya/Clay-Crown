@@ -1,0 +1,305 @@
+{
+  "format": "clay-crown",
+  "version": 2,
+  "mapId": "near-east-1",
+  "id": "4e0f63118c74d6bff75da55553c6cdae",
+  "title": "Susa önlerinde · Babil",
+  "kind": "manual",
+  "savedAt": 1798284327638,
+  "game": {
+    "difficulty": "normal",
+    "raidPeriod": 6,
+    "player": "babylon",
+    "cities": [
+      {
+        "id": "c0",
+        "name": "Babil",
+        "owner": "babylon",
+        "capital": true,
+        "tile": 435,
+        "pop": 8,
+        "hp": 100,
+        "loyalty": 100,
+        "salt": 12,
+        "irrigating": false,
+        "buildings": [
+          "ziggurat"
+        ]
+      },
+      {
+        "id": "c1",
+        "name": "Asur",
+        "owner": "assyria",
+        "capital": true,
+        "tile": 243,
+        "pop": 8,
+        "hp": 100,
+        "loyalty": 100,
+        "salt": 12,
+        "irrigating": false,
+        "buildings": [
+          "ziggurat"
+        ]
+      },
+      {
+        "id": "c2",
+        "name": "Hattuşa",
+        "owner": "hatti",
+        "capital": true,
+        "tile": 138,
+        "pop": 8,
+        "hp": 100,
+        "loyalty": 100,
+        "salt": 12,
+        "irrigating": false,
+        "buildings": [
+          "ziggurat"
+        ]
+      },
+      {
+        "id": "c3",
+        "name": "Memfis",
+        "owner": "egypt",
+        "capital": true,
+        "tile": 548,
+        "pop": 8,
+        "hp": 100,
+        "loyalty": 100,
+        "salt": 12,
+        "irrigating": false,
+        "buildings": [
+          "ziggurat"
+        ]
+      },
+      {
+        "id": "c4",
+        "name": "Susa",
+        "owner": "elam",
+        "capital": true,
+        "tile": 472,
+        "pop": 8,
+        "hp": 64,
+        "loyalty": 100,
+        "salt": 12,
+        "irrigating": false,
+        "buildings": [
+          "ziggurat"
+        ]
+      },
+      {
+        "id": "c5",
+        "name": "Uruk",
+        "owner": "babylon",
+        "capital": false,
+        "tile": 532,
+        "pop": 4,
+        "hp": 100,
+        "loyalty": 85,
+        "salt": 6,
+        "irrigating": false,
+        "buildings": []
+      },
+      {
+        "id": "c6",
+        "name": "Mari",
+        "owner": "assyria",
+        "capital": false,
+        "tile": 334,
+        "pop": 4,
+        "hp": 100,
+        "loyalty": 85,
+        "salt": 6,
+        "irrigating": false,
+        "buildings": []
+      },
+      {
+        "id": "c7",
+        "name": "Ninova",
+        "owner": "assyria",
+        "capital": false,
+        "tile": 181,
+        "pop": 4,
+        "hp": 100,
+        "loyalty": 85,
+        "salt": 6,
+        "irrigating": false,
+        "buildings": []
+      },
+      {
+        "id": "c8",
+        "name": "Karkamış",
+        "owner": "hatti",
+        "capital": false,
+        "tile": 205,
+        "pop": 4,
+        "hp": 100,
+        "loyalty": 85,
+        "salt": 6,
+        "irrigating": false,
+        "buildings": []
+      },
+      {
+        "id": "c9",
+        "name": "Teb",
+        "owner": "egypt",
+        "capital": false,
+        "tile": 645,
+        "pop": 4,
+        "hp": 100,
+        "loyalty": 85,
+        "salt": 6,
+        "irrigating": false,
+        "buildings": []
+      },
+      {
+        "id": "c10",
+        "name": "Anşan",
+        "owner": "elam",
+        "capital": false,
+        "tile": 539,
+        "pop": 4,
+        "hp": 100,
+        "loyalty": 85,
+        "salt": 6,
+        "irrigating": false,
+        "buildings": []
+      }
+    ],
+    "stocks": {
+      "babylon": {
+        "barley": 100,
+        "clay": 90,
+        "copper": 24,
+        "tin": 13,
+        "wood": 46,
+        "silver": 66
+      },
+      "assyria": {
+        "barley": 120,
+        "clay": 90,
+        "copper": 36,
+        "tin": 18,
+        "wood": 60,
+        "silver": 80
+      },
+      "hatti": {
+        "barley": 120,
+        "clay": 90,
+        "copper": 36,
+        "tin": 18,
+        "wood": 60,
+        "silver": 80
+      },
+      "egypt": {
+        "barley": 120,
+        "clay": 90,
+        "copper": 36,
+        "tin": 18,
+        "wood": 60,
+        "silver": 80
+      },
+      "elam": {
+        "barley": 120,
+        "clay": 90,
+        "copper": 36,
+        "tin": 18,
+        "wood": 60,
+        "silver": 80
+      }
+    },
+    "turn": 1,
+    "weather": "clear",
+    "serial": 7,
+    "units": [
+      {
+        "id": "u1",
+        "owner": "babylon",
+        "kind": "spear",
+        "tile": 433,
+        "hp": 100,
+        "moves": 3
+      },
+      {
+        "id": "u2",
+        "owner": "assyria",
+        "kind": "spear",
+        "tile": 241,
+        "hp": 100,
+        "moves": 3
+      },
+      {
+        "id": "u3",
+        "owner": "hatti",
+        "kind": "spear",
+        "tile": 140,
+        "hp": 100,
+        "moves": 3
+      },
+      {
+        "id": "u4",
+        "owner": "egypt",
+        "kind": "spear",
+        "tile": 546,
+        "hp": 100,
+        "moves": 3
+      },
+      {
+        "id": "u5",
+        "owner": "elam",
+        "kind": "spear",
+        "tile": 438,
+        "hp": 100,
+        "moves": 3
+      },
+      {
+        "id": "u6",
+        "owner": "babylon",
+        "kind": "chariot",
+        "tile": 471,
+        "hp": 89,
+        "moves": 0
+      }
+    ],
+    "treaties": [],
+    "truces": [],
+    "pending": null,
+    "stele": false,
+    "routes": [],
+    "log": [
+      {
+        "text": "Babil • Tunç Savaş Arabası → Elam Susa −36 • Karşılık −11",
+        "turn": 1
+      },
+      {
+        "text": "Babil ile Elam arasında savaş başladı.",
+        "turn": 1
+      },
+      {
+        "text": "Babil • Tunç Savaş Arabası sefere hazır.",
+        "turn": 1
+      },
+      {
+        "text": "Babil tahtına geçtiniz. Halkınız ilk buyruğunuzu bekliyor.",
+        "turn": 1
+      }
+    ],
+    "relations": {
+      "babylon:elam": "war"
+    }
+  },
+  "view": {
+    "camera": {
+      "x": 39.8,
+      "z": 20.2,
+      "span": 10.8,
+      "tilt": 0.916
+    },
+    "layer": "normal",
+    "selection": {
+      "unit": "u6"
+    },
+    "nodes": false,
+    "grid": true,
+    "unread": false
+  }
+}

@@ -1,4 +1,4 @@
-# v0.1.1 · Ekonomi, Karum ve kültür
+# v0.2.0 · Ekonomi, Karum ve kültür
 
 Rakamlar oyun dengesi içindir. Nüfus birimi bir hane topluluğunu temsil eder. Hükümdarlar, kentlerin denetimi ve dönemler aynı senaryoda birleştirildiği için tarihsel bir nüfus sayımı veya eşzamanlı siyasi harita olarak değerlendirilmemelidir.
 
@@ -30,3 +30,12 @@ Barıştaki iki ülke farklı birer kaynak seçer. Başkentler veya elde kalan i
 Bir şehir 3 temel puana ek olarak her iki nüfus için bir puan üretir. Ziggurat 9, kil tablet arşivi 7, tapınak 5 puan katar. Babil her şehirde 2 ek kültür puanı alır. Her adımda 2 puan azalan etki 8 hücreye kadar taşınır. Aynı ülkenin şehirlerinden gelen etkiler toplanır.
 
 Yerel güç en yüksekse sadakat 3 artar. Baskın yabancı ülkenin farkı artı 3, turdaki kaybı verir. Kayıp en çok 15 puandır. Şehir hücresindeki dost garnizon kaybı yarıya indirir ve son sadakat puanını korur. Sadakat sıfıra düşerse şehir baskın ülkeye 65 sadakat ile katılır. Etkiler önce tüm şehirlerde hesaplanır, sonra devirler birlikte yapılır.
+
+
+## Antlaşmalar, dilekçeler ve hukuk
+
+Karum sevkiyatları hesaplandıktan sonra evlilik bağı olan iki hanedanın her birine 2 gümüş eklenir. Ardından vasallar eldeki gümüş ve net gelirlerinin toplamından en çok 4 gümüş öder. Yalnız ödenen miktar hamiye aktarılır. Borç birikmez.
+
+Taşkın nehir yakınındaki bir şehirde, kuraklık tuzlanmanın en yüksek olduğu şehirde, lonca talebi bir kervan yolu veya pazarı bulunan şehirde öncelik kazanır. Hukuk steli için başkent tercih edilir. Seçilen şehir tur boyunca sabittir. Her tercih, uygulanmadan önce güncel stoklara ve şehir değerlerine göre yeniden hesaplanır. Yetersiz kaynakla bile en az bir tercih mümkündür.
+
+32 gümüş karşılığında hukuk steli ilan edilirse oyuncunun her şehrinde kültürel sadakat hesabına o turdan başlayarak 2 puan eklenir. Bu etki baskı altındaki şehrin kaybını azaltabilir. Sadakat üst sınırı 100 olarak kalır.

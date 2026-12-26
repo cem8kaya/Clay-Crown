@@ -1,5 +1,7 @@
 import type { Building, City, Nation, Result, Side, State, Stats, Tile, Troop, Unit } from '../types'
 import { COLS, ROWS, distance, key, log, relation } from '../types/hex'
+import { schedule } from '../engine/decisions'
+import { defenders, offer, sign, warBlock } from './treaties'
 import {
   build,
   canAfford,
@@ -101,16 +103,27 @@ export function diplomacy(s: State, a: Nation, b: Nation, r: 'war' | 'peace'): R
   if (a === b || !cities(s, a).length || !cities(s, b).length) return fail('İki bağımsız devlet gerekli.')
   const prev = relation(s, a, b)
   if (prev === r) return fail(r === 'war' ? 'Zaten savaştasınız.' : 'Zaten barıştasınız.')
+  if (r === 'war') {
+    const blocked = warBlock(s, a, b)
+    if (blocked) return fail(blocked)
+  }
   if (prev === 'trade') {
     if (r === 'peace') return cancelTrade(s, a, b)
     cancelTrade(s, a, b)
   }
   s.relations[key(a, b)] = r
-  const msg =
+  let msg =
     profiles[a].name +
     ' ile ' +
     profiles[b].name +
     (r === 'war' ? ' arasında savaş başladı.' : ' barış antlaşması imzaladı.')
+  if (r === 'war') {
+    for (const ally of defenders(s, a, b)) {
+      if (relation(s, a, ally) === 'trade') cancelTrade(s, a, ally)
+      s.relations[key(a, ally)] = 'war'
+      msg += ' ' + name(ally) + ' ordusu ' + name(b) + ' saflarında savaşa girdi.'
+    }
+  }
   log(s, msg)
   return { ok: true, msg }
 }
@@ -224,6 +237,8 @@ function settleBorders(s: State) {
   for (const n of nations) {
     if (cities(s, n).length) continue
     s.units = s.units.filter((u) => u.owner !== n)
+    s.treaties = s.treaties.filter((t) => t.a !== n && t.b !== n)
+    s.truces = s.truces.filter((t) => t.a !== n && t.b !== n)
     for (const other of nations) delete s.relations[key(n, other)]
   }
   s.routes = s.routes.filter((r) => {
@@ -376,6 +391,8 @@ function foreignPolicy(s: State) {
   const active = nations.filter((n) => cities(s, n).length > 0)
   const rivals = active.filter((n) => n !== s.player)
   const isolated = (a: Nation) => active.every((b) => relation(s, a, b) !== 'war')
+  const vulnerable = (a: Nation, b: Nation) =>
+    a !== b && isolated(b) && relation(s, a, b) === 'peace' && !warBlock(s, a, b)
   const separation = (a: Nation, b: Nation) =>
     Math.min(...cities(s, a).flatMap((c) => cities(s, b).map((d) => dist(s, c.tile, d.tile))))
   if (s.turn % 8 === 3) {
@@ -386,20 +403,26 @@ function foreignPolicy(s: State) {
     const partner = pairs.sort((a, b) => b.d - a.d)[0]
     if (partner) trade(s, partner.n, partner.m, 'wood', 'copper')
   }
+  // Independent rulers can formalize an existing trade partnership.
+  // Never bind the player to a new treaty without their decision.
+  if (s.turn % 8 === 0) {
+    const free = (n: Nation) =>
+      rivals.includes(n) && isolated(n) && !s.treaties.some((t) => t.a === n || t.b === n)
+    const partners = s.routes.find(
+      (r) => r.active && free(r.a) && free(r.b) && !offer(s, r.a, r.b, 'alliance').disabled,
+    )
+    if (partners) sign(s, partners.a, partners.b, 'alliance')
+  }
   if (s.turn % 8 === 4) {
     const fronts = rivals
       .filter(isolated)
-      .flatMap((n) =>
-        rivals
-          .filter((m) => n !== m && isolated(m) && relation(s, n, m) === 'peace')
-          .map((m) => ({ n, m, d: separation(n, m) })),
-      )
+      .flatMap((n) => rivals.filter((m) => vulnerable(n, m)).map((m) => ({ n, m, d: separation(n, m) })))
     const boundary = fronts.sort((a, b) => a.d - b.d)[0]
     if (boundary && boundary.d <= 9) diplomacy(s, boundary.n, boundary.m, 'war')
   }
   if (s.turn % 12 === 0 && active.includes(s.player) && isolated(s.player)) {
     const attacker = rivals
-      .filter((n) => isolated(n) && relation(s, n, s.player) === 'peace')
+      .filter((n) => vulnerable(s.player, n))
       .sort((a, b) => separation(a, s.player) - separation(b, s.player))[0]
     if (attacker && separation(attacker, s.player) <= 9) diplomacy(s, attacker, s.player, 'war')
   }
@@ -467,6 +490,7 @@ export function endTurn(s: State): void {
     u.moves = troops[u.kind].moves
   }
   s.turn++
+  s.truces = s.truces.filter((t) => t.until > s.turn)
   invade(s)
   s.weather = s.turn % 9 === 0 ? 'sand' : s.turn % 7 === 0 ? 'rain' : 'clear'
   if (s.weather !== 'clear')
@@ -476,4 +500,5 @@ export function endTurn(s: State): void {
         ? 'Yağmur tarlaları tuzdan arındırıyor.'
         : 'Kum fırtınası bu tur hasadı düşürecek.',
     )
+  schedule(s)
 }

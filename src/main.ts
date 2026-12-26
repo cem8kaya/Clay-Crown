@@ -1,6 +1,6 @@
 import './ui/style.css'
 import { GameMenu, type Screen } from './ui/menu'
-import { Archive, browserStorage, snapshot, uid, VOLUME, type GameSave } from './session/archive'
+import { completed, Archive, browserStorage, snapshot, uid, VOLUME, type GameSave } from './session/archive'
 import type { Rules } from './types'
 import { createWorld, makeMap } from './world'
 import { newGame, profiles, toggleCanal } from './engine'
@@ -142,6 +142,7 @@ function dispatch(fn: () => Result) {
     return
   }
   close()
+  if (s.pending && completed(s)) s.pending = null
   if (result.sfx) sound.play(result.sfx)
   if (s.units.length > before && s.units.at(-1)?.owner === s.player) sel = { unit: s.units.at(-1)!.id }
   refresh()
@@ -165,6 +166,10 @@ function nextTurn() {
     enterMenu('setup')
     return
   }
+  if (s.pending) {
+    panel('council')
+    return
+  }
   close()
   const previous = s.log[0]
   endTurn(s)
@@ -178,6 +183,7 @@ function nextTurn() {
   )
   autosave()
   check()
+  if (s.pending && !finished) panel('council')
 }
 function pick(id: number) {
   if (popup) {
@@ -235,7 +241,7 @@ function pop(key: string) {
           item('save', 'Save', 'Oyunu kaydet') +
           item('records', 'ScrollText', 'Kayıtlı oyunlar') +
           item('menu', 'Menu', 'Oyun menüsü') +
-          '<p>Mesopotamia · v0.1.1</p>'
+          '<p>Mesopotamia · v0.2.0</p>'
       break
     case 'layers':
       title = 'Harita katmanları'
@@ -575,6 +581,7 @@ function launch(config?: { nation: Nation; rules: Rules; title: string }, save?:
       info(save ? 'Kayıt yüklendi.' : s.log[0].text)
       autosave()
       check()
+      if (s.pending && !finished) panel('council')
     }),
   )
 }

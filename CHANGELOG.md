@@ -1,5 +1,15 @@
 # Sürüm geçmişi
 
+## v0.2.0 · Diplomasi ve günlük yaşam
+
+- Dört komşunun durumunu, hazineyi ve teklif koşullarını aynı ekranda gösteren mühürlü kil tabletler.
+- Savunma ittifakı, hanedan evliliği, haraç, altı turluk mütareke ve vasallık. Savunma yükümlülükleri savaş ilanından önce gösterilir.
+- Yapay zekâ devletleri arasında ticarete dayalı savunma ittifakları. Evlilik ve vasallık gelirleri üst kaynak çubuğuna yansır.
+- Dört resimli tarihsel olay, toplam 12 seçenek, kaynak denetimi, kalıcı hukuk steli ve yürürlükteki kararları gösteren günlük.
+- İkinci kayıt biçimi, v0.1.1 kayıtlarını okuma, çelişkili diplomatik bağları reddetme ve bekleyen kararla devam etme.
+- Haraç ve vasallık seçeneklerini aynı konumdan denemek için [Susa örnek kaydı](docs/Susa.json).
+- 35 otomatik test. Chromium’da 13 turluk seferle dört karar, kayıt yenileme, eski JSON dosyasını yükleme, masaüstü ve telefon yerleşimleri kontrol edildi.
+
 ## v0.1.1 · Sefer yönetimi
 
 - Açılış menüsüne Yeni Oyun, Devam Et, Kayıtlı Oyunlar, Ayarlar ve Nasıl Oynanır eklendi.

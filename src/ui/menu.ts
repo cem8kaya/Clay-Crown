@@ -286,7 +286,7 @@ export class GameMenu {
    ${action('help', 'Nasıl Oynanır?', 'BookOpen')}
    ${rule}
   </nav></section>
-  <footer><span>v0.1.1</span><button class="em-audio" data-menu="sound" title="${this.a.volume() ? 'Sessize al' : 'Sesi aç'}" aria-label="${this.a.volume() ? 'Sessize al' : 'Sesi aç'}">${icon(this.a.volume() ? 'Volume2' : 'VolumeX', 22)}</button></footer>`
+  <footer><span>v0.2.0</span><button class="em-audio" data-menu="sound" title="${this.a.volume() ? 'Sessize al' : 'Sesi aç'}" aria-label="${this.a.volume() ? 'Sessize al' : 'Sesi aç'}">${icon(this.a.volume() ? 'Volume2' : 'VolumeX', 22)}</button></footer>`
   }
   private page(title: string, content: string, cl = '') {
     return `<section class="em-page ${cl}">${corners}<header><button class="em-back" data-menu="back" aria-label="Geri">${icon('ArrowLeft', 21)}</button><h2>${title}</h2></header>${content}</section>`

@@ -1,5 +1,6 @@
 import type { State, MapData, Pose, Selection, Layer, Nation } from '../types'
 import { buildings, profiles, resources } from '../engine'
+import { scheduledKind } from '../engine/decisions'
 import { troops } from '../simulation'
 import { starts, tileId, key } from '../types/hex'
 
@@ -15,7 +16,7 @@ export type View = {
 }
 export type GameSave = {
   format: 'clay-crown'
-  version: 1
+  version: 2
   mapId: 'near-east-1'
   id: string
   kind: 'auto' | 'manual'
@@ -49,7 +50,7 @@ export function snapshot(
   const { map, ...game } = state
   return {
     format: 'clay-crown',
-    version: 1,
+    version: 2,
     mapId: 'near-east-1',
     id,
     title,
@@ -72,9 +73,9 @@ const isId = (v: string) => typeof v === 'string' && /^[a-f0-9]{32}$/.test(v)
 // before the renderer or the economy is allowed to see a reconstructed state.
 export function parseSave(raw: string, map: MapData): GameSave {
   check(raw.length <= maxBytes)
-  const d: GameSave = JSON.parse(raw)
+  const d: Omit<GameSave, 'version'> & { version: number } = JSON.parse(raw)
   check(object(d) && d.format === 'clay-crown')
-  if (d.version !== 1 || d.mapId !== 'near-east-1')
+  if (![1, 2].includes(d.version) || d.mapId !== 'near-east-1')
     throw new Error('Kayıt sürümü veya haritası bu oyunla uyumlu değil.')
   check(
     isId(d.id) &&
@@ -83,6 +84,11 @@ export function parseSave(raw: string, map: MapData): GameSave {
       int(d.savedAt, 1, 8640000000000000),
   )
   const s = d.game
+  // A v1 snapshot can predate this turn's decision schedule. Do not impose
+  // retroactive choices on it or write anything until the save is validated.
+  if (d.version === 1 && object(s)) {
+    Object.assign(s, { treaties: [], truces: [], stele: false, pending: null })
+  }
   check(object(s) && nations.includes(s.player) && int(s.turn, 1) && int(s.serial, 1))
   check(Object.keys(levels).includes(s.difficulty) && [0, 4, 6].includes(s.raidPeriod))
   check(['clear', 'rain', 'sand'].includes(s.weather))
@@ -152,6 +158,7 @@ export function parseSave(raw: string, map: MapData): GameSave {
   }
   check(!traders.size && Array.isArray(s.log) && s.log.length <= 150)
   for (const e of s.log) check(int(e.turn, 1, s.turn) && word(e.text, 512))
+  validateCourt(s)
   const v = d.view
   check(
     object(v) &&
@@ -174,7 +181,46 @@ export function parseSave(raw: string, map: MapData): GameSave {
   if (selection.unit !== undefined) check(ids.has(selection.unit))
   if (selection.city !== undefined) check(s.cities.some((c) => c.id === selection.city))
   if (selection.tile !== undefined) check(int(selection.tile, 0, map.tiles.length - 1))
-  return d
+  return { ...d, version: 2 }
+}
+
+function validateCourt(s: GameSave['game']) {
+  const alive = new Set(s.cities.map((c) => c.owner))
+  const partners = new Set<string>()
+  const spouses = new Set<Nation>()
+  const overlords = new Set<Nation>()
+  const vassals = new Set<Nation>()
+  function register(a: Nation, b: Nation) {
+    check(a !== b && alive.has(a) && alive.has(b))
+    const k = key(a, b)
+    check(!partners.has(k) && s.relations[k] !== 'war')
+    partners.add(k)
+  }
+  check(Array.isArray(s.treaties) && Array.isArray(s.truces) && s.treaties.length + s.truces.length <= 10)
+  for (const t of s.treaties) {
+    register(t.a, t.b)
+    check(['alliance', 'marriage', 'vassal'].includes(t.kind) && int(t.turn, 1, s.turn))
+    if (t.kind === 'marriage') {
+      check(!spouses.has(t.a) && !spouses.has(t.b))
+      spouses.add(t.a).add(t.b)
+    }
+    if (t.kind === 'vassal') {
+      check(!vassals.has(t.a) && !vassals.has(t.b) && !overlords.has(t.b))
+      vassals.add(t.b)
+      overlords.add(t.a)
+    }
+  }
+  for (const t of s.truces) {
+    register(t.a, t.b)
+    check(int(t.until, s.turn + 1, s.turn + 6))
+  }
+  check(typeof s.stele === 'boolean' && (!s.stele || s.turn >= 12))
+  if (s.pending !== null) {
+    check(object(s.pending) && !completed(s))
+    const kind = scheduledKind(s.turn, s.stele)
+    check(kind !== null && s.pending.kind === kind)
+    check(s.cities.some((c) => c.id === s.pending!.city && c.owner === s.player))
+  }
 }
 
 type Backend = Pick<Storage, 'length' | 'key' | 'getItem' | 'setItem' | 'removeItem'>

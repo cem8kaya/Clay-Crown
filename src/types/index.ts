@@ -82,7 +82,39 @@ export interface Pose {
   span: number
   tilt: number
 }
+export type TreatyKind = 'alliance' | 'marriage' | 'vassal'
+export type Proposal = TreatyKind | 'tribute'
+export interface Treaty {
+  kind: TreatyKind
+  a: Nation // suzerain for a vassal treaty
+  b: Nation // tribute payer for a vassal treaty
+  turn: number
+}
+export type DecisionKind = 'flood' | 'drought' | 'guild' | 'stele'
+export interface Petition {
+  kind: DecisionKind
+  city: string
+}
+export interface DecisionOption {
+  label: string
+  effect: string
+  disabled?: string
+}
+export interface Decision {
+  title: string
+  story: string
+  options: DecisionOption[]
+}
+export interface Offer {
+  label: string
+  terms: string
+  disabled?: string
+}
 export interface State extends Rules {
+  treaties: Treaty[]
+  truces: { a: Nation; b: Nation; until: number }[]
+  pending: Petition | null
+  stele: boolean
   map: MapData
   turn: number
   player: Nation
@@ -161,7 +193,7 @@ export interface UIActions {
   select(sel: Selection, focus?: boolean): void
   close(): void
 }
-export type Panel = 'build' | 'train' | 'diplomacy' | 'journal' | 'help'
+export type Panel = 'build' | 'train' | 'diplomacy' | 'journal' | 'help' | 'council'
 export type ShowPanel = (
   root: HTMLElement,
   p: Panel,
