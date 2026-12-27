@@ -1,18 +1,20 @@
 # Mesopotamia · Cradle of Empires
 
-**v0.3.0 · Türkçe, tek oyunculu, sıra tabanlı 3B strateji**
+**v1.0.0 · Türkçe, tek oyunculu, sıra tabanlı 3B strateji**
 
-MÖ 1792’de bir hanedanın başına geçin. İki nehir arasındaki tarlaları sulayın, komşularınızla kalay ticareti yapın ve sınır şehirlerinde nüfuzunuzu artırın. On bir şehri yönetiminiz altında birleştirerek veya yazıcılarınızın destanlarını bütün ülkelere yayarak kazanabilirsiniz. Son şehrinizin düşmesi oyunu bitirir.
+**İmparatorluklar** ile MÖ 1792’de bir hanedanın başına geçin. İki nehir arasındaki tarlaları sulayın, komşularınızla kalay ticareti yapın ve sınır şehirlerinde nüfuzunuzu artırın. On bir şehri yönetiminiz altında birleştirerek veya yazıcılarınızın destanlarını bütün ülkelere yayarak kazanabilirsiniz. Son şehrinizin düşmesi oyunu bitirir.
 
-Bu bir tarihsel kurgu senaryosudur. Coğrafya ve mesafeler 32 × 22 hücreye uyarlanmıştır. Hükümdarlar, yapılar, siyasal sınırlar ve akınlar farklı dönemlerden seçilmiştir. Özellikle MÖ 1792’deki siyasi durumu tam olarak yansıtmaz.
+**Deniz Kavimleri** ile MÖ 1200’de kıyı savunmasını örgütleyin. Kilikya’dan Nil Deltası’na kadar uzanan ikmal hattını ve en az bir şehrinizi koruyarak Geç Tunç Çağı Çöküşü’nü atlatın.
 
-![Bilgelik Evi ve Destan geleneğine giden araştırma yolu](docs/academy.webp)
+İki senaryo da tarihsel kurgudur. Coğrafya ve mesafeler 32 × 22 hücreye uyarlanmıştır. Hükümdarlar, yapılar, siyasal sınırlar ve akınlar farklı dönemlerden seçilmiştir. Hükümdarların görev süreleri, yerleşimlerin önemi ve çıkarma tarihleri oyun için uyarlanmıştır.
+
+![Nil Deltası’na yaklaşan gemiler ve Memfis](docs/delta.webp)
 
 [Sürüm geçmişi](CHANGELOG.md) · [Teknik envanter](docs/ARCHITECTURE_AND_ASSETS.md) · [Lisans](LICENSE)
 
 ## Başlangıç
 
-**Hazır HTML** · `npm run offline` ile üretilen `Mesopotamia-v0.3.0.html` dosyasını cihazınıza indirip güncel bir WebGL 2 tarayıcısında açın. Kod, görseller, yazı tipleri ve lisanslar içine gömülüdür. Yerel HTML dosyalarını kısıtlayan kurumsal tarayıcılarda HTTP üzerinden sunulan sürümü kullanın.
+**Hazır HTML** · `npm run offline` ile üretilen `Mesopotamia-v1.0.0.html` dosyasını cihazınıza indirip güncel bir WebGL 2 tarayıcısında açın. Kod, görseller, yazı tipleri ve lisanslar içine gömülüdür. Yerel HTML dosyalarını kısıtlayan kurumsal tarayıcılarda HTTP üzerinden sunulan sürümü kullanın.
 
 **Statik paket** · `npm run build` ile üretilen `dist/` dizinindeki `index.html`, `assets/`, `licenses/` ile tüm görsel dosyalarını aynı dizin yapısıyla barındırma alanına kopyalayın. Dosyalar bir alan adının kökünde veya alt dizininde çalışır. HTTP(S) üzerinden `index.html` adresini açın. Sunucunun JS modülleri için doğru MIME türünü verdiğinden emin olun. Bir uygulama sunucusu, veritabanı, CDN veya API anahtarı gerekmez.
 
@@ -27,17 +29,41 @@ Terminaldeki yerel Vite adresini açın. Sürümü doğrulamak ve yayınlamak i�
 
 | Komut | Sonuç |
 |---|---|
-| `npm test` | Harita, ekonomi, savaş, diplomasi, kararlar, teknoloji, yasalar, zafer, yapay zekâ ve kayıt sistemi için 55 otomatik test |
+| `npm test` | Harita, ekonomi, savaş, diplomasi, kararlar, teknoloji, yasalar, zafer, yapay zekâ, kayıtlar, dokunmatik giriş ve ayrıntı düzeyleri için 75 otomatik test |
 | `npm run build` | TypeScript denetimi ve `dist/` statik çıktısı |
 | `npm run preview` | Mevcut `dist/` dizinini yerel HTTP ile sunar |
-| `npm run offline` | Tüm çalışma zamanı bağımlılıkları gömülü `Mesopotamia-v0.3.0.html` üretir |
+| `npm run offline` | Tüm çalışma zamanı bağımlılıkları gömülü `Mesopotamia-v1.0.0.html` üretir |
 | `npm run format` | Prettier ile kaynak dosyaları biçimlendirir |
 
 Tekrarlanabilir kurulum için kilit dosyasıyla `npm ci` da kullanılabilir. Geliştirme Node.js 24 ve npm 11 üzerinde yapıldı.
 
-## İlk sefer
+## Deniz Kavimleri
 
-**Yeni Oyun** ile Babil, Asur, Hitit, Mısır veya Elam’ı seçin. Her devletin hükümdarını, başkentini, başlangıçtaki şehir sayısını ve üretim avantajını karşılaştırabilirsiniz. Diğer devletleri yapay zekâ yönetir.
+**Yeni Oyun → Deniz Kavimleri** yolunu izleyin. Beş devlet de tunç metalürjisi ve yazıcı okullarıyla başlar. Bir tur bir mevsimdir. Klasik seferin fetih ve itibar hedefleri yerine, 18 mevsimin sonunda hâlâ en az bir şehriniz olması ve en az iki zamanında sevkiyat yapmanız gerekir. Sonuç 19. turun başında gösterilir. İki kıyı yardımsız kaldığında veya son şehir düştüğünde daha erken kaybedersiniz.
+
+| Kıyı | Sevkiyat yapılabilen turlar | Çıkarma | Yardım yoksa birlik sayısı |
+|---|---|---|---|
+| Kilikya | 1–4 | 5. tur | 3 |
+| Levant | 5–9 | 10. tur | 4 |
+| Nil Deltası | 10–14 | 15. tur | 5 |
+
+**V** tuşu veya sağ üstteki gemi simgesi kıyıların durumunu gösterir. Kıyı adına basarak haritada konuma gidebilirsiniz. Her dönemde bir sevkiyat yapılabilir. Ödeme hemen alınır. Yardım düşman sayısını bir azaltır, stok kaybını önler ve seçtiğiniz desteği uygular. Şehir ve birlik değerleri 100’ü aşmaz.
+
+| Yardım | Maliyet | Hemen uygulanan etki |
+|---|---|---|
+| Tahıl kervanı | 55 arpa, 10 kereste | Her şehre +10 sadakat |
+| Tunç silahlar | 18 bakır, 6 kalay | Her şehre +25 dayanıklılık |
+| Paralı muhafızlar | 35 gümüş | Her birliğe +30 can |
+
+Yardım ulaşmayan çıkarmalarda en fazla 30 arpa, 5 kalay ve 10 gümüş kaybedersiniz. İç bölgelerdeki devletler de ticaretin kesilmesinden etkilenir. Donanma, yaklaşan akının görsel işaretidir. Çatışmalar kıyıya çıkan kara birlikleriyle yapılır.
+
+**Son sevkiyatı deneyin.** [Nil Deltası örnek kaydını](docs/Nil.json) indirin. **Kayıtlı Oyunlar → JSON içe aktar → Yükle** ile Mısır’ın 14. turunu açın. Kilikya’ya yardım ulaştı, Levant’a ulaşmadı. 15. turdan önce Nil Deltası’na yardım gönderin. Alternatif sonucu görmek için dosyayı tekrar yükleyip doğrudan turu bitirin.
+
+![Nil Deltası için son sevkiyat seçimi](docs/collapse.webp)
+
+## İlk klasik sefer
+
+**Yeni Oyun → İmparatorluklar** ile Babil, Asur, Hitit, Mısır veya Elam’ı seçin. Her devletin hükümdarını, başkentini, başlangıçtaki şehir sayısını ve üretim avantajını karşılaştırabilirsiniz. Diğer devletleri yapay zekâ yönetir.
 
 | Seçim | Oyuna etkisi |
 |---|---|
@@ -57,6 +83,8 @@ Tekrarlanabilir kurulum için kilit dosyasıyla `npm ci` da kullanılabilir. Gel
 
 ## Bilgelik Evi
 
+![Bilgelik Evi ve Destan geleneğine giden araştırma yolu](docs/academy.webp)
+
 **Kültürel zaferi bir turda deneyin.** [Babil · Destanın son tableti](docs/Babil.json) kaydını indirin. **Kayıtlı Oyunlar → JSON içe aktar → Yükle** ile açın. 22. turda 342 itibarınız var. **R → Kültürel zafer** ile diğer devletlerin durumuna bakın. Haritaya dönüp **Turu Bitir** düğmesine basın. İki arşivi koruduğunuz için itibarınız 360’a ulaşınca kazanırsınız.
 
 **R** ile Bilgelik Evi’ni açın. İleri bir hedef seçerseniz önkoşullar kendiliğinden sıraya girer. Hedef değiştirince yarım kalan konuların puanları saklanır. Son konu bitince yeni bir hedef seçin. Araştırma yokken bilgi birikmez.
@@ -74,6 +102,16 @@ Tekrarlanabilir kurulum için kilit dosyasıyla `npm ci` da kullanılabilir. Gel
 ![Babil seferinde son turdan önce beş devletin itibarı](docs/ranking.webp)
 
 ## Diplomasi ve günlük yaşam
+
+Diplomasi ekranında bir rakibi seçtiğinizde hükümdarın önceliklerini görebilirsiniz. Bu eğilimler yeni seferlerde geçerlidir. Açlık, düşman yakınlığı ve şehir sadakati planları değiştirebilir.
+
+| Devlet | Başlıca tercihleri |
+|---|---|
+| Babil | Arşiv, tapınak ve okçularla şehir savunması |
+| Asur | Dökümhane, koçbaşı ve zayıf sınırlara sefer |
+| Hitit | Sur, savaş arabası ve düşman okçularını hedefleme |
+| Mısır | Sulama, tahıl ve kıyıya yaklaşan düşmana karşı savunma |
+| Elam | Pazar, bakır ticareti ve hanedan evliliği |
 
 ![Babil ve Asur arasında savunma ittifakı görüşmesi](docs/diplomacy.webp)
 
@@ -98,7 +136,7 @@ Bu döngü 12 turda bir tekrar eder. 32 gümüş ödeyip hukuk stelini ilan etti
 
 ## Kaydetme ve devam etme
 
-v0.1.1 ve v0.2 kayıtları otomatik olarak dönüştürülür. Eski seferlerde yalnız fetihle kazanma kuralı korunur. Araştırmaya kaldığınız turda sıfırdan başlarsınız. Önceki turlara karar eklenmez. Antlaşmalar, mütarekeler, hukuk steli ve bekleyen karar korunur. Yeni kayıtlar araştırma hedeflerini, kısmi ilerlemeyi, yasaları, itibarı ve zafer durumunu da saklar. Eski sürüme geri dönecekseniz önce eski sürümden JSON yedeği alın.
+Kayıt biçimi 4, önceki üç biçimi açar. v0.1.1 ve v0.2 seferlerinde yalnız fetihle kazanma kuralı korunur. Araştırmaya kaldığınız turda başlarsınız. v0.3 seferlerinde kültürel zafer ayarı, araştırmalar, itibar ve yasalar korunur. Eski kayıtlar önceki rakip davranışlarıyla devam eder. Yeni kayıtlar senaryoyu ve sevkiyatları da saklar. Eski sürüme geri dönecekseniz önce eski sürümden JSON yedeği alın.
 
 - **Devam Et** öncelikle en son oynadığınız, henüz sonuçlanmamış seferi açar. Oyun turu, birliklerin kalan hareket hakları, kaynaklar, şehirler, diplomasi, olay günlüğü, kamera, katman ve seçiminiz korunur.
 - **Otomatik kayıt** yeni sefer için ayrı bir yer açar. Başarılı emirler ve tur sonu hemen kaydedilir. Yeni bir oyun açtığınızda eski sefere **Kayıtlı Oyunlar** üzerinden dönebilirsiniz.
@@ -109,12 +147,13 @@ Kayıtlar aynı cihaz, tarayıcı profili ve site adresiyle erişilebilen yerel 
 
 ### Kontroller
 
-| Eylem | Fare veya klavye |
+| Eylem | Kontrol |
 |---|---|
-| Kamerayı taşı | Sürükle, WASD veya küçük harita |
-| Yakınlaş ve uzaklaş | Tekerlek veya + / − |
+| Kamerayı taşı | Tek parmakla veya fareyle sürükle, WASD veya küçük harita |
+| Yakınlaş ve uzaklaş | İki parmak, tekerlek veya + / − |
 | Kamera eğimi | Q / E, sağ düğmeyle sürükle veya Ayarlar |
 | Başkent ve seçim | Home veya küçük haritadaki pusula, hedef simgesi |
+| Deniz Kavimleri ve sevkiyatlar | Gemi simgesi veya V |
 | Bilgelik Evi, gök takvimi | R, F |
 | Diplomasi, şehirler, birlikler | T, C, B |
 | Günlük, katmanlar, yardım | G, L, H |
@@ -144,6 +183,7 @@ Arazi yükseklikleri, bitkiler, şehirler, kervanlar, tekneler, askerler ve kü�
 - [Savaş kuralları ve tur sırası](docs/COMBAT.md)
 - [Antlaşma testleri](tests/treaties.test.ts) ve [karar testleri](tests/decisions.test.ts)
 - [Araştırma ve zafer testleri](tests/knowledge.test.ts) ile [üretim ve savaş etkileri](tests/impacts.test.ts)
+- [Çöküş senaryosu](tests/collapse.test.ts), [rakipler](tests/strategy.test.ts), [dokunmatik giriş](tests/inputs.test.ts) ve [ayrıntı düzeyi](tests/detail.test.ts) testleri
 - [Senaryo testleri](tests/campaign.test.ts) ve [kayıt testleri](tests/session.test.ts)
 
 En iyi sonuç için donanım hızlandırmalı masaüstü tarayıcı kullanın. Yazılımsal WebGL’de sabit arazi önbelleğe alınır. Özellikle yaklaşırken, haritayı taşırken ve tur değişiminde kare hızı düşebilir. Dar ekranlarda küçük harita gizlenir.
@@ -154,5 +194,5 @@ En iyi sonuç için donanım hızlandırmalı masaüstü tarayıcı kullanın. Y
 - **v0.1.1 · Sefer yönetimi** — Açılış menüsü, başlangıç ayarları, oyun menüsü, otomatik ve elle kayıt, JSON yedekleri ve kaldığınız yerden devam etme.
 - **v0.2.0 · Diplomasi ve günlük yaşam** — Çivi yazılı antlaşmalar, ittifaklar, haraç, vasallık ve hanedan evlilikleri. Taşkın, kuraklık, tüccar loncası ve hukuk steli kararları.
 - **v0.3.0 · Teknoloji, hukuk ve kültür** — Tunç metalürjisi, drenaj, 60 tabanlı takvim ve astronomi, kuşatma mühendisliği, demir çağına geçiş ve kültürel zafer.
-- **v1.0 · Planlanan tam sürüm** — Deniz Kavimleri ve Geç Tunç Çağı Çöküşü senaryosu, farklı stratejik yapay zekâ kişilikleri, ayrıntı düzeyleri, örnekli çizim optimizasyonları, kapsamlı dokunmatik ve geniş ekran desteği.
+- **v1.0.0 · Tam sürüm ve senaryo paketi** — Deniz Kavimleri ve Geç Tunç Çağı Çöküşü senaryosu, farklı stratejik yapay zekâ kişilikleri, ayrıntı düzeyleri, örnekli çizim optimizasyonları, kapsamlı dokunmatik ve geniş ekran desteği.
 

@@ -1,3 +1,5 @@
+import { sendAid } from '../src/engine/collapse'
+import { decide } from '../src/engine/decisions'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { emptySchools } from '../src/types/knowledge'
@@ -68,7 +70,7 @@ test('Kanal, ticaret ve hareket hakları yüklemeden sonra aynı tur sonucunu ü
 test('Geçersiz sürüm, bozuk durum ve hatalı başvurular reddedilir', () => {
   const save = record()
   for (const corrupt of [
-    { version: 4 },
+    { version: 5 },
     { mapId: 'foreign' },
     { id: 'other' },
     { title: '' },
@@ -161,14 +163,28 @@ test('Eski kayıt dönüştürülürken mevcut tur için geriye dönük karar ya
   endTurn(state)
   endTurn(state)
   const original = record(state)
-  const { treaties, truces, stele, pending, schools, culturalWinner, cultureVictory, ...previous } =
-    original.game
+  const {
+    treaties,
+    truces,
+    stele,
+    pending,
+    schools,
+    culturalWinner,
+    cultureVictory,
+    scenario,
+    strategy,
+    aid,
+    ...previous
+  } = original.game
   assert.equal(pending?.kind, 'flood')
   const migrated = parseSave(JSON.stringify({ ...original, version: 1, game: previous }), map)
-  assert.equal(migrated.version, 3)
+  assert.equal(migrated.version, 4)
   assert.deepEqual(migrated.game, {
     ...previous,
     cultureVictory: false,
+    scenario: 'classic',
+    strategy: 'legacy',
+    aid: [null, null, null],
     culturalWinner: null,
     schools: emptySchools(),
     treaties: [],
@@ -224,10 +240,13 @@ test('Hukuk steli yalnız oyuncunun şehirlerine her tur iki ek sadakat sağlar'
 test('İkinci sürümdeki Susa seferi önceki kurallar ve diplomasiyle devam eder', () => {
   const raw = readFileSync('docs/Susa.json', 'utf8')
   const s = parseSave(raw, map)
-  assert.equal(s.version, 3)
+  assert.equal(s.version, 4)
   assert.deepEqual(s.game, {
     ...JSON.parse(raw).game,
     cultureVictory: false,
+    scenario: 'classic',
+    strategy: 'legacy',
+    aid: [null, null, null],
     culturalWinner: null,
     schools: emptySchools(),
   })
@@ -280,4 +299,23 @@ test('Bir rakibin kültürel zaferi yüklenen seferde de yenilgi olarak görün�
   s.player = 'assyria'
   const { game } = parseSave(JSON.stringify(record(s)), map)
   assert.equal(completed(game), 'Kültürel yenilgi')
+})
+
+test('Nil Deltası örnek kaydı tek kararla hem yenilgiye hem zafere gider', () => {
+  const raw = readFileSync('docs/Nil.json', 'utf8')
+  for (const help of [true, false]) {
+    const saved = parseSave(raw, map)
+    const s = { ...saved.game, map }
+    assert.equal(s.turn, 14)
+    assert.equal(s.scenario, 'collapse')
+    assert.deepEqual(s.aid, ['grain', null, null])
+    if (help) assert.ok(sendAid(s, 'arms').ok)
+    for (let i = 14; i < 19 && !completed(s); i++) {
+      endTurn(s)
+      if (s.pending) assert.ok(decide(s, 0).ok)
+    }
+    assert.equal(s.turn, help ? 19 : 15)
+    assert.equal(completed(s), help ? 'Çöküşten kurtuldunuz' : 'İkmal hattı çöktü')
+    assert.equal(completed(parseSave(JSON.stringify(record(s)), map).game), completed(s))
+  }
 })

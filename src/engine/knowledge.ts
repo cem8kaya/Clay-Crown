@@ -1,3 +1,4 @@
+import { crisisOutcome } from './collapse'
 import type { Law, Nation, Result, School, State, Tech } from '../types'
 import { log } from '../types/hex'
 import { laws, threshold, topics } from '../types/knowledge'
@@ -76,6 +77,7 @@ function report(s: State, msg: string): Result {
   return { ok: true, msg }
 }
 function finished(s: State) {
+  if (s.scenario === 'collapse') return !!crisisOutcome(s)
   return (
     Boolean(s.culturalWinner) ||
     !s.cities.some((c) => c.owner === s.player) ||

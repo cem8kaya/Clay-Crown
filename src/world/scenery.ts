@@ -3,7 +3,7 @@ import type { MapData, Tile } from '../types'
 import { starts, tileId } from '../types/hex'
 import { noise, random, tau } from './geography'
 import type { Ground } from './land'
-import { Batch, mixed, palm } from './models'
+import { Batch, DetailGroup, mixed, palm } from './models'
 import { Decals, type Point } from './decals'
 
 export function country(scene: T.Group, map: MapData, g: Ground) {
@@ -12,9 +12,11 @@ export function country(scene: T.Group, map: MapData, g: Ground) {
     fields = new Decals(g, 0.024),
     tracks = new Decals(g, 0.036)
   const chunks = new Map<number, Batch>()
+  const levels = new DetailGroup()
+  const coarse = new Batch()
   function batch(x: number, z: number) {
     const key = Math.floor(x / 13) + Math.floor(z / 12) * 16
-    if (!chunks.has(key)) chunks.set(key, new Batch())
+    if (!chunks.has(key)) chunks.set(key, new Batch(coarse))
     return chunks.get(key)!
   }
   function orchard(x: number, z: number, n: number, radius: number) {
@@ -250,11 +252,16 @@ export function country(scene: T.Group, map: MapData, g: Ground) {
     const t = map.tiles[tileId(q, r)]
     g.occlude(t.x, t.z, 1.68, 0.74)
   }
-  for (const b of chunks.values()) b.draw(scene)
+  // Reuse the original placement and random choices at both levels. At wide
+  // zoom one instanced draw for each silhouette replaces the nearby chunks.
+  for (const b of chunks.values()) b.draw(levels.near)
+  coarse.draw(levels.far)
+  scene.add(levels)
   shadows.draw(scene, 0.29)
   const farmMesh = fields.draw(scene, 1, true)
   tracks.draw(scene, 0.74, true)
-  return (turn: number) => {
+  function season(turn: number) {
     if (farmMesh) farmMesh.material.color.setHex([0xffffff, 0xffd988, 0xd8a868, 0xb7d293][(turn - 1) % 4])
   }
+  return { levels, season }
 }

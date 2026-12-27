@@ -3,7 +3,7 @@ import { profiles } from '../engine'
 import type { City, State, Unit } from '../types'
 import type { Ground } from './land'
 import { random, tau } from './geography'
-import { Batch, mixed, palm, standard } from './models'
+import { Batch, DetailGroup, mixed, palm, standard } from './models'
 import { Decals, type Point } from './decals'
 
 function tint(owner: Unit['owner']) {
@@ -143,7 +143,9 @@ function settlement(b: Batch, c: City) {
   if (c.buildings.includes('foundry')) b.add('post', 0x75402e, 0.556, 0.32, -0.41, 0.173, 0.649, 0.173)
 }
 export function cities(root: T.Group, s: State, g: Ground) {
-  const batch = new Batch(),
+  const levels = new DetailGroup(),
+    coarse = new Batch(),
+    batch = new Batch(coarse),
     shade = new Decals(g, 0.043),
     irrigation = new Decals(g, 0.065)
   for (const c of s.cities) {
@@ -179,7 +181,10 @@ export function cities(root: T.Group, s: State, g: Ground) {
       }
     }
   }
-  batch.draw(root)
+  batch.draw(levels.near)
+  coarse.draw(levels.far)
+  root.add(levels)
   shade.draw(root, 0.47)
   irrigation.draw(root)
+  return levels
 }

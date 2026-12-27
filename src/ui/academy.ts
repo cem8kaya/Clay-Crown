@@ -1,3 +1,4 @@
+import { completed } from '../session/archive'
 import type { Nation, State, Tech, UIActions } from '../types'
 import { branches, topics, threshold } from '../types/knowledge'
 import { profiles } from '../engine'
@@ -30,7 +31,7 @@ function standings(s: State) {
     .sort((a, b) => Number(b.active) - Number(a.active) || b.points - a.points)
   return `<div class="ak-rank">
     <div class="ak-aim">${icon('Trophy', 26)}<div><h3>Kültürel zafer</h3>
-    <p>${!s.cultureVictory ? 'Bu seferde yalnız fetih zaferi açık.' : s.culturalWinner ? profiles[s.culturalWinner].name + ' kültürel zafere ulaştı.' : `${threshold} itibar kazanın, iki şehirde arşiv kurun ve Destan geleneğini tamamlayın.`}</p></div>
+    <p>${s.scenario === 'collapse' ? 'Çöküş senaryosunda sevkiyatlar ve şehirlerinizi korumak zaferi belirler.' : !s.cultureVictory ? 'Bu seferde yalnız fetih zaferi açık.' : s.culturalWinner ? profiles[s.culturalWinner].name + ' kültürel zafere ulaştı.' : `${threshold} itibar kazanın, iki şehirde arşiv kurun ve Destan geleneğini tamamlayın.`}</p></div>
     <button data-view-epic>${icon('Scroll', 16)} Destanı incele</button></div>
     <table><thead><tr><th>Devlet</th><th>İtibar</th><th>Arşiv</th><th>Destan</th></tr></thead>
     <tbody>${list
@@ -114,8 +115,7 @@ export function showAcademy(
     const active = selected === school.goal
     const path = missing.length ? 'Önce ' + missing.join(' → ') : ''
     const start = school.goal ? 'Hedefi değiştir' : missing.length ? 'Hedef belirle' : 'Araştır'
-    const finished =
-      s.culturalWinner || !s.cities.some((c) => c.owner === me) || s.cities.every((c) => c.owner === me)
+    const finished = completed(s)
     const button = done(selected)
       ? `<span class="ak-achieved">${icon('Check', 18)} Tamamlandı</span>`
       : finished

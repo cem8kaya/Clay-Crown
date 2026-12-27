@@ -1,5 +1,14 @@
 # Sürüm geçmişi
 
+## v1.0.0 · Deniz Kavimleri
+
+- Yeni Oyun ekranında iki senaryo. Klasik seferin yanında MÖ 1200’de başlayan, 18 mevsim süren Geç Tunç Çağı Çöküşü senaryosu.
+- Kilikya, Levant ve Nil Deltası çıkarmaları, haritada donanmalar, üç yardım seçeneği ve ikmal kayıpları. [Nil Deltası kaydı](docs/Nil.json) son sevkiyat kararını açar.
+- Devletlere özgü inşa, ticaret, askere alma ve savaş hedefleri. Diplomasi ekranında her rakibin stratejisi gösterilir.
+- Kayıt biçimi 4. v0.1.1, v0.2 ve v0.3 kayıtları önceki kurallarıyla açılır.
+- Yakın ve uzak görünüm için ayrı model ayrıntıları. Tek parmakla taşıma, iki parmakla yakınlaştırma, yatay telefon ve geniş ekran düzenlemeleri.
+- 75 otomatik test. Chromium’da kayıt yenileme, 18 mevsimlik sefer, çevrimdışı JSON aktarımı ve iki farklı sonuç doğrulandı.
+
 ## v0.3.0 · Bilgelik Evi
 
 - Üç dalda dokuz araştırma, otomatik önkoşul sırası, hedef değiştirirken ilerlemeyi koruma ve her devlet için ayrı araştırma öncelikleri.

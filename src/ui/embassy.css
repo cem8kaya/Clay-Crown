@@ -420,3 +420,18 @@
     padding-inline: 6px;
   }
 }
+.env-doctrine {
+  font: 15px/1.3 var(--sans);
+  color: #543719;
+  margin: -4px 0 12px;
+  padding: 0 3px;
+}
+.env-doctrine b {
+  color: #243d53;
+}
+@media (max-width: 650px) {
+  .env-doctrine {
+    font-size: 14px;
+    margin: 0 0 10px;
+  }
+}

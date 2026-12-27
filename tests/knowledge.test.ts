@@ -164,8 +164,8 @@ test('Fetih ve son şehir kaybı kültürel zaferden önce sonuçlanır', () => 
   }
 })
 
-test('Babil, Uruk ve dört Karum ile 23. turda kültürel zafer elde eder', () => {
-  const s = newGame(map, 'babylon', { difficulty: 'easy', raidPeriod: 6 })
+test('Eski seferde Babil, Uruk ve dört Karum ile 23. turda kültürel zafer elde eder', () => {
+  const s = newGame(map, 'babylon', { difficulty: 'easy', raidPeriod: 6, strategy: 'legacy' })
   deploy(s)
   for (const c of s.cities.filter((c) => c.owner === s.player)) {
     assert.ok(build(s, c, 'archive').ok)

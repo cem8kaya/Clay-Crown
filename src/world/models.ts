@@ -18,6 +18,8 @@ const primitives = {
   stone: new T.IcosahedronGeometry(0.6),
   needle: new T.OctahedronGeometry(0.57),
   frond,
+  leaf: geometry([0, 0, 0, -0.46, 0.8, 0.47, 0.46, 0.8, 0.47, 0, 0.23, 1.08], [0, 1, 2, 1, 3, 2]),
+  trunk: new T.CylinderGeometry(0.42, 0.5, 1, 4, 1, true),
   wheel: new T.TorusGeometry(0.41, 0.08, 4, 10),
 }
 type Kind = keyof typeof primitives
@@ -33,11 +35,42 @@ const color = new T.Color(),
   instance = new T.Object3D()
 export const mixed = (a: number, b: number, v: number) => color.setHex(a).lerp(new T.Color(b), v).getHex()
 
+/** The two thresholds prevent flicker as a pinch settles near the crossover. */
+export function overview(span: number, previous: boolean) {
+  return span >= (previous ? 19 : 21)
+}
+
+/** Both levels share their parent transform, including while units move. */
+export class DetailGroup extends T.Group {
+  readonly near = new T.Group()
+  readonly far = new T.Group()
+  constructor() {
+    super()
+    this.add(this.near, this.far)
+    this.far.visible = false
+  }
+  useOverview(value: boolean) {
+    this.far.visible = value
+    this.near.visible = !value
+  }
+}
+
+// Bounds in world units. Keep large landmarks, flags, trunks and building
+// silhouettes, omit fine crenellations, pebbles, dates and reeds.
+function distantShape(kind: Kind, size: number): Kind | null {
+  if (kind === 'frond') return 'leaf'
+  if (kind === 'cap') return 'pyramid'
+  if (kind === 'stone') return size < 0.17 ? null : 'needle'
+  if (kind === 'needle') return size < 0.26 ? null : kind
+  return size < 0.13 ? null : kind
+}
+
 /** Local model coordinates feed a single instanced draw per shape in a spatial chunk. */
 export class Batch {
   private parts = new Map<Kind, { matrices: number[]; colors: number[] }>()
   private transform = new T.Matrix4()
   private origin = new T.Object3D()
+  constructor(private coarse?: Batch) {}
   at(x = 0, y = 0, z = 0, angle = 0, scale = 1) {
     this.origin.position.set(x, y, z)
     this.origin.rotation.y = angle
@@ -59,18 +92,27 @@ export class Batch {
     rx = 0,
     rz = 0,
   ) {
-    let part = this.parts.get(kind)
-    if (!part) {
-      part = { matrices: [], colors: [] }
-      this.parts.set(kind, part)
-    }
     instance.position.set(x, y, z)
     instance.scale.set(w, h, d)
     instance.rotation.set(rx, angle, rz, 'YXZ')
     instance.updateMatrix()
     matrix.multiplyMatrices(this.transform, instance.matrix)
-    matrix.toArray(part.matrices, part.matrices.length)
-    color.setHex(c).toArray(part.colors, part.colors.length)
+    color.setHex(c)
+    this.append(kind, matrix, color)
+    if (this.coarse) {
+      const proxy =
+        kind === 'post' && w < 0.1 ? 'trunk' : distantShape(kind, Math.max(w, h, d) * this.origin.scale.x)
+      if (proxy) this.coarse.append(proxy, matrix, color)
+    }
+  }
+  private append(kind: Kind, transform: T.Matrix4, tint: T.Color) {
+    let part = this.parts.get(kind)
+    if (!part) {
+      part = { matrices: [], colors: [] }
+      this.parts.set(kind, part)
+    }
+    transform.toArray(part.matrices, part.matrices.length)
+    tint.toArray(part.colors, part.colors.length)
   }
   box(
     c: number,
@@ -89,7 +131,11 @@ export class Batch {
   draw(root: T.Object3D, cast = true) {
     for (const [kind, part] of this.parts) {
       const count = part.matrices.length / 16
-      const mesh = new T.InstancedMesh(primitives[kind], kind === 'frond' ? leaves : shared, count)
+      const mesh = new T.InstancedMesh(
+        primitives[kind],
+        kind === 'frond' || kind === 'leaf' ? leaves : shared,
+        count,
+      )
       mesh.instanceMatrix.array.set(part.matrices)
       mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(part.colors), 3)
       mesh.castShadow = cast

@@ -1,5 +1,6 @@
 import './ui/style.css'
 import { GameMenu, type Screen } from './ui/menu'
+import { needsReminder } from './engine/collapse'
 import { completed, Archive, browserStorage, snapshot, uid, VOLUME, type GameSave } from './session/archive'
 import type { Rules } from './types'
 import { createWorld, makeMap } from './world'
@@ -127,6 +128,7 @@ function check() {
   modal.showModal()
 }
 function dispatch(fn: () => Result) {
+  const wasPending = !!s.pending
   const before = s.units.length,
     result = fn()
   if (!result.ok) {
@@ -147,6 +149,7 @@ function dispatch(fn: () => Result) {
   info(result.msg)
   autosave()
   check()
+  if (!finished && wasPending && !s.pending && needsReminder(s)) panel('crisis')
 }
 const actions: UIActions = { dispatch, select, close }
 function panel(p: Panel, target?: Nation) {
@@ -182,6 +185,7 @@ function nextTurn() {
   autosave()
   check()
   if (s.pending && !finished) panel('council')
+  else if (!finished && needsReminder(s)) panel('crisis')
 }
 function pick(id: number) {
   if (popup) {
@@ -239,7 +243,7 @@ function pop(key: string) {
           item('save', 'Save', 'Oyunu kaydet') +
           item('records', 'ScrollText', 'Kayıtlı oyunlar') +
           item('menu', 'Menu', 'Oyun menüsü') +
-          '<p>Mesopotamia · v0.3.0</p>'
+          '<p>Mesopotamia · v1.0.0</p>'
       break
     case 'layers':
       title = 'Harita katmanları'
@@ -352,6 +356,9 @@ function act(a: string) {
         if (!modal.open) modal.showModal()
       }
       break
+    case 'crisis':
+      if (s.scenario === 'collapse') panel('crisis')
+      break
     case 'academy':
     case 'standings':
     case 'laws':
@@ -447,6 +454,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Enter' && e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible'))
     return
   const k: Record<string, string> = {
+    KeyV: 'crisis',
     KeyR: 'academy',
     KeyF: 'sky',
     KeyK: 'save',
@@ -592,6 +600,7 @@ function launch(config?: { nation: Nation; rules: Rules; title: string }, save?:
       autosave()
       check()
       if (s.pending && !finished) panel('council')
+      else if (!save && s.scenario === 'collapse') panel('crisis')
     }),
   )
 }

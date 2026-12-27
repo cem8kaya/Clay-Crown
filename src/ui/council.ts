@@ -1,3 +1,4 @@
+import { yearOf } from '../engine/collapse'
 import { decision, decide } from '../engine/decisions'
 import type { State, UIActions, DecisionKind } from '../types'
 import { icon, type Icon } from './icons'
@@ -16,7 +17,7 @@ export function showCouncil(root: HTMLElement, s: State, actions: UIActions) {
   if (!event || !s.pending) return
   const city = s.cities.find((c) => c.id === s.pending!.city)!
   const [row, focus, choices] = scenes[s.pending.kind]
-  const year = 1792 - Math.floor((s.turn - 1) / 4)
+  const year = yearOf(s)
   const date = year > 0 ? 'MÖ ' + year : 'MS ' + (1 - year)
   root.setAttribute('aria-label', event.title)
   root.innerHTML = `<section class="petition-panel">

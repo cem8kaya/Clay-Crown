@@ -1,7 +1,8 @@
+import { rulerName } from '../engine/collapse'
 import type { Nation, Proposal, Resource, Result, Route, State, Treaty, UIActions } from '../types'
 import { key, relation } from '../types/hex'
 import { cancelTrade, profiles, resources, trade } from '../engine'
-import { diplomacy } from '../simulation'
+import { diplomacy, doctrines } from '../simulation'
 import { defenders, offer, revoke, sign, warBlock } from '../simulation/treaties'
 import { gem, icon, seal, type Icon } from './icons'
 import './embassy.css'
@@ -214,7 +215,8 @@ export function showEmbassy(root: HTMLElement, s: State, actions: UIActions, tar
         </button>`,
           )
           .join('')}</nav>
-        <div class="mp-contact"><h3>${rival.ruler} · ${rival.name}</h3>${badge('Castle', cities(n).length + ' şehir')} ${badge('Swords', armies(n).length + ' birlik')}</div>
+        <div class="mp-contact"><h3>${rulerName(s.scenario, n, rival.ruler)} · ${rival.name}</h3>${badge('Castle', cities(n).length + ' şehir')} ${badge('Swords', armies(n).length + ' birlik')}</div>
+ ${s.strategy === 'rulers' && cities(n).length ? `<div class="env-doctrine"><b>${doctrines[n].title}</b> · ${doctrines[n].summary}</div>` : ''}
         ${
           cities(n).length
             ? `<div class="env-desk">

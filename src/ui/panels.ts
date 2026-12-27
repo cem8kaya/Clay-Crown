@@ -1,4 +1,5 @@
 import type { Building, Cost, Resource, ShowPanel, Troop } from '../types'
+import { showCrisis } from './crisis'
 import { showAcademy } from './academy'
 import { showLaws, showSky } from './laws'
 import { laws } from '../types/knowledge'
@@ -23,6 +24,7 @@ const goods = Object.keys(resources) as Resource[]
 const pill = (i: Icon, text: string) => `<span class="mp-pill">${icon(i, 15)} ${text}</span>`
 
 export const showPanel: ShowPanel = (root, p, s, sel, actions, target) => {
+  if (p === 'crisis') return showCrisis(root, s, actions)
   if (p === 'academy' || p === 'standings')
     return showAcademy(root, s, actions, p === 'standings' ? 'culture' : 'tree')
   if (p === 'laws') return showLaws(root, s, actions)
@@ -154,6 +156,11 @@ export const showPanel: ShowPanel = (root, p, s, sel, actions, target) => {
         'Yeni Oyun ekranından medeniyetinizi, zorluğu ve akın sıklığını seçin. Tüm şehirleri fethedin veya kültürel zafer açıksa itibar yarışını kazanın. Son şehrinizi kaybederseniz oyun sona erer.',
       ],
       [
+        'Sailboat',
+        'Deniz Kavimleri',
+        'MÖ 1200 senaryosunda gemi simgesiyle veya V tuşuyla kıyıları açın. Kilikya, Levant ve Nil Deltası çıkarmalarından en az ikisine zamanında yardım gönderin. 18 mevsimin sonunda bir şehriniz varsa kazanırsınız.',
+      ],
+      [
         'Save',
         'İlerlemenizi koruyun',
         'Her emir ve tur sonunda oyun otomatik kaydedilir. Esc ile oyun menüsünü açıp Oyunu Kaydet ile ayrı bir kayıt oluşturun. Kayıtlı Oyunlar üzerinden JSON dosyası indirebilir veya yükleyebilirsiniz.',
@@ -161,7 +168,7 @@ export const showPanel: ShowPanel = (root, p, s, sel, actions, target) => {
       [
         'Map',
         'Haritada gezinin',
-        'Haritayı sürükleyin veya WASD tuşlarını kullanın. Tekerlekle yakınlaşın. Q ve E ile bakış açısını değiştirin. Home başkenti ortalar. L katmanları, T diplomasiyi, B birlikleri, C şehirleri, G günlüğü açar.',
+        'Haritayı sürükleyin veya WASD tuşlarını kullanın. Tekerlekle veya iki parmağınızı açıp kapatarak yakınlaştırın. Q ve E ile bakış açısını değiştirin. Home başkenti ortalar. L katmanları, T diplomasiyi, B birlikleri, C şehirleri, G günlüğü açar.',
       ],
       [
         'Library',

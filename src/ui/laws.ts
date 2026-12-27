@@ -1,3 +1,4 @@
+import { crisisOutcome, deliveries, finalTurn, yearOf } from '../engine/collapse'
 import type { State, UIActions, Law, Weather } from '../types'
 import { hasTech, laws, threshold } from '../types/knowledge'
 import { enact, archives } from '../engine/knowledge'
@@ -90,7 +91,7 @@ export function showSky(root: HTMLElement, s: State, actions: UIActions) {
     harvest = hasTech(s, s.player, 'calendar')
   function render(offset: number) {
     const t = s.turn + offset,
-      year = 1792 - Math.floor((t - 1) / 4),
+      year = yearOf(s, t),
       idx = (t - 1) % 4
     const angle = 90 * idx,
       sixties = Math.floor(angle / 60),
@@ -146,23 +147,37 @@ export function showSky(root: HTMLElement, s: State, actions: UIActions) {
 export function showOutcome(root: HTMLElement, s: State, actions: UIActions) {
   const winner = s.culturalWinner,
     me = s.player
-  const won = winner ? winner === me : s.cities.every((c) => c.owner === me)
-  const title = winner
+  const outcome = crisisOutcome(s)
+  const won = outcome
+    ? s.turn === finalTurn && s.cities.some((c) => c.owner === me)
+    : winner
+      ? winner === me
+      : s.cities.every((c) => c.owner === me)
+  const title = outcome
+    ? outcome
+    : winner
+      ? won
+        ? 'Kültürel zafer'
+        : 'Kültürel yenilgi'
+      : won
+        ? 'İmparatorluk kuruldu'
+        : 'Hanedanın sonu'
+  const lead = outcome
     ? won
-      ? 'Kültürel zafer'
-      : 'Kültürel yenilgi'
-    : won
-      ? 'İmparatorluk kuruldu'
-      : 'Hanedanın sonu'
-  const lead = winner
-    ? profiles[winner].name + ' yazıcılarının destanları bütün ülkelere yayıldı.'
-    : profiles[me].name + (won ? ' tüm şehirleri birleştirdi.' : ' son şehrini kaybetti.')
+      ? 'Kıyılara yardım ulaştı. Hanedanınız 18 mevsim boyunca ayakta kaldı.'
+      : s.cities.some((c) => c.owner === me)
+        ? 'İki çıkarma öncesinde yardım ulaşmadı. Kıyıdaki müttefikleriniz dağıldı.'
+        : 'Son şehriniz düştü.'
+    : winner
+      ? profiles[winner].name + ' yazıcılarının destanları bütün ülkelere yayıldı.'
+      : profiles[me].name + (won ? ' tüm şehirleri birleştirdi.' : ' son şehrini kaybetti.')
   const ruler = winner ?? me
   root.setAttribute('aria-label', title)
-  root.innerHTML = `<section class="ak-panel outcome"><div class="ak-head"><small>${s.turn}. tur · ${profiles[ruler].name}</small>
+  root.innerHTML = `<section class="ak-panel outcome ${outcome ? 'sea-end' : ''}"><div class="ak-head"><small>${s.turn}. tur · ${profiles[ruler].name}</small>
   <h2>${title}</h2><div>${icon(won ? 'Trophy' : 'Flag', 19)} Sefer sona erdi</div></div>
  <div class="ak-body"><div class="out-seal" style="--realm:${profiles[ruler].color}">${seal(ruler)}</div>
  <p>${lead}</p>
+ ${outcome ? `<div class="out-stats"><span>${icon('Calendar')} ${s.turn - 1} mevsim</span><span>${icon('Sailboat')} ${deliveries(s)} sevkiyat</span><span>${icon('Castle')} ${s.cities.filter((c) => c.owner === me).length} şehir</span></div>` : ''}
  ${winner ? `<div class="out-stats"><span>${icon('Landmark')} ${s.schools[winner].prestige} / ${threshold} itibar</span><span>${icon('Library')} ${archives(s, winner)} arşiv</span><span>${icon('Scroll')} Destan geleneği</span></div>` : ''}
  <div class="out-buttons"><button class="mp-btn mp-flat" data-map>Haritaya dön</button><button class="mp-btn" data-do="menu">Oyun menüsü</button><button class="mp-btn" data-do="nations">Yeni oyun</button></div></div></section>`
   root.querySelector<HTMLButtonElement>('[data-map]')!.onclick = actions.close

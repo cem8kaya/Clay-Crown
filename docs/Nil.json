@@ -1,0 +1,562 @@
+{
+  "format": "clay-crown",
+  "version": 4,
+  "mapId": "near-east-1",
+  "id": "7d6ac805e47a067cb91c0b7c665f3d8a",
+  "title": "Nil Deltası · Son sevkiyat",
+  "kind": "manual",
+  "savedAt": 1798336602893,
+  "game": {
+    "scenario": "collapse",
+    "aid": [
+      "grain",
+      null,
+      null
+    ],
+    "strategy": "rulers",
+    "cultureVictory": false,
+    "difficulty": "normal",
+    "raidPeriod": 0,
+    "player": "egypt",
+    "cities": [
+      {
+        "id": "c0",
+        "name": "Babil",
+        "owner": "babylon",
+        "capital": true,
+        "tile": 435,
+        "pop": 11,
+        "hp": 100,
+        "loyalty": 100,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": [
+          "ziggurat",
+          "archive",
+          "temple"
+        ]
+      },
+      {
+        "id": "c1",
+        "name": "Asur",
+        "owner": "assyria",
+        "capital": true,
+        "tile": 243,
+        "pop": 11,
+        "hp": 100,
+        "loyalty": 73,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": [
+          "ziggurat",
+          "foundry"
+        ]
+      },
+      {
+        "id": "c2",
+        "name": "Hattuşa",
+        "owner": "hatti",
+        "capital": true,
+        "tile": 138,
+        "pop": 11,
+        "hp": 100,
+        "loyalty": 100,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": [
+          "ziggurat",
+          "wall",
+          "foundry",
+          "granary",
+          "market"
+        ]
+      },
+      {
+        "id": "c3",
+        "name": "Memfis",
+        "owner": "egypt",
+        "capital": true,
+        "tile": 548,
+        "pop": 11,
+        "hp": 100,
+        "loyalty": 100,
+        "salt": 24,
+        "irrigating": true,
+        "buildings": [
+          "ziggurat",
+          "canal",
+          "archive",
+          "wall"
+        ]
+      },
+      {
+        "id": "c4",
+        "name": "Susa",
+        "owner": "elam",
+        "capital": true,
+        "tile": 472,
+        "pop": 11,
+        "hp": 100,
+        "loyalty": 69,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": [
+          "ziggurat",
+          "market",
+          "archive",
+          "foundry"
+        ]
+      },
+      {
+        "id": "c5",
+        "name": "Uruk",
+        "owner": "babylon",
+        "capital": false,
+        "tile": 532,
+        "pop": 7,
+        "hp": 100,
+        "loyalty": 100,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": [
+          "archive",
+          "temple"
+        ]
+      },
+      {
+        "id": "c6",
+        "name": "Mari",
+        "owner": "assyria",
+        "capital": false,
+        "tile": 334,
+        "pop": 7,
+        "hp": 100,
+        "loyalty": 52,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": [
+          "wall",
+          "archive",
+          "temple"
+        ]
+      },
+      {
+        "id": "c7",
+        "name": "Ninova",
+        "owner": "assyria",
+        "capital": false,
+        "tile": 181,
+        "pop": 7,
+        "hp": 100,
+        "loyalty": 82,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": []
+      },
+      {
+        "id": "c8",
+        "name": "Karkamış",
+        "owner": "assyria",
+        "capital": false,
+        "tile": 205,
+        "pop": 7,
+        "hp": 50,
+        "loyalty": 71,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": [
+          "wall"
+        ]
+      },
+      {
+        "id": "c9",
+        "name": "Teb",
+        "owner": "egypt",
+        "capital": false,
+        "tile": 645,
+        "pop": 7,
+        "hp": 100,
+        "loyalty": 100,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": []
+      },
+      {
+        "id": "c10",
+        "name": "Anşan",
+        "owner": "elam",
+        "capital": false,
+        "tile": 539,
+        "pop": 7,
+        "hp": 100,
+        "loyalty": 100,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": [
+          "market"
+        ]
+      }
+    ],
+    "stocks": {
+      "babylon": {
+        "barley": 214,
+        "clay": 149,
+        "copper": 56,
+        "tin": 27,
+        "wood": 93,
+        "silver": 55
+      },
+      "assyria": {
+        "barley": 297,
+        "clay": 245,
+        "copper": 102,
+        "tin": 33,
+        "wood": 93,
+        "silver": 113
+      },
+      "hatti": {
+        "barley": 101,
+        "clay": 71,
+        "copper": 50,
+        "tin": 4,
+        "wood": 43,
+        "silver": 57
+      },
+      "egypt": {
+        "barley": 461,
+        "clay": 115,
+        "copper": 62,
+        "tin": 26,
+        "wood": 66,
+        "silver": 122
+      },
+      "elam": {
+        "barley": 75,
+        "clay": 161,
+        "copper": 77,
+        "tin": 55,
+        "wood": 72,
+        "silver": 207
+      }
+    },
+    "turn": 14,
+    "weather": "rain",
+    "serial": 25,
+    "units": [
+      {
+        "id": "u1",
+        "owner": "babylon",
+        "kind": "spear",
+        "tile": 398,
+        "hp": 4,
+        "moves": 3
+      },
+      {
+        "id": "u4",
+        "owner": "egypt",
+        "kind": "spear",
+        "tile": 546,
+        "hp": 100,
+        "moves": 3
+      },
+      {
+        "id": "u5",
+        "owner": "elam",
+        "kind": "spear",
+        "tile": 438,
+        "hp": 100,
+        "moves": 3
+      },
+      {
+        "id": "u6",
+        "owner": "babylon",
+        "kind": "archer",
+        "tile": 370,
+        "hp": 100,
+        "moves": 3
+      },
+      {
+        "id": "u9",
+        "owner": "elam",
+        "kind": "archer",
+        "tile": 473,
+        "hp": 100,
+        "moves": 3
+      },
+      {
+        "id": "u20",
+        "owner": "assyria",
+        "kind": "spear",
+        "tile": 268,
+        "hp": 2,
+        "moves": 3
+      },
+      {
+        "id": "u21",
+        "owner": "hatti",
+        "kind": "archer",
+        "tile": 235,
+        "hp": 86,
+        "moves": 3
+      },
+      {
+        "id": "u22",
+        "owner": "babylon",
+        "kind": "archer",
+        "tile": 403,
+        "hp": 100,
+        "moves": 3
+      },
+      {
+        "id": "u23",
+        "owner": "assyria",
+        "kind": "archer",
+        "tile": 333,
+        "hp": 49,
+        "moves": 3
+      },
+      {
+        "id": "u24",
+        "owner": "hatti",
+        "kind": "chariot",
+        "tile": 300,
+        "hp": 13,
+        "moves": 5
+      }
+    ],
+    "schools": {
+      "babylon": {
+        "goal": "calendar",
+        "progress": {
+          "astronomy": 20
+        },
+        "known": [
+          "bronze",
+          "writing",
+          "code",
+          "epic",
+          "drainage"
+        ],
+        "prestige": 135,
+        "law": "courts",
+        "lawTurn": 6
+      },
+      "assyria": {
+        "goal": "epic",
+        "progress": {
+          "epic": 34
+        },
+        "known": [
+          "bronze",
+          "writing",
+          "siege",
+          "code"
+        ],
+        "prestige": 94,
+        "law": "tariffs",
+        "lawTurn": 11
+      },
+      "hatti": {
+        "goal": "iron",
+        "progress": {
+          "iron": 17
+        },
+        "known": [
+          "bronze",
+          "writing",
+          "siege"
+        ],
+        "prestige": 47,
+        "law": null,
+        "lawTurn": 0
+      },
+      "egypt": {
+        "goal": null,
+        "progress": {},
+        "known": [
+          "bronze",
+          "writing",
+          "drainage",
+          "astronomy",
+          "calendar"
+        ],
+        "prestige": 91,
+        "law": null,
+        "lawTurn": 0
+      },
+      "elam": {
+        "goal": "epic",
+        "progress": {
+          "epic": 46
+        },
+        "known": [
+          "bronze",
+          "writing",
+          "code"
+        ],
+        "prestige": 70,
+        "law": "courts",
+        "lawTurn": 9
+      }
+    },
+    "culturalWinner": null,
+    "treaties": [],
+    "truces": [],
+    "pending": null,
+    "stele": true,
+    "routes": [
+      {
+        "a": "hatti",
+        "b": "elam",
+        "give": "tin",
+        "get": "copper",
+        "from": "c2",
+        "to": "c4",
+        "active": true
+      },
+      {
+        "a": "babylon",
+        "b": "hatti",
+        "give": "clay",
+        "get": "tin",
+        "from": "c0",
+        "to": "c2",
+        "active": true
+      }
+    ],
+    "log": [
+      {
+        "text": "Yağmur tarlaları tuzdan arındırıyor.",
+        "turn": 14
+      },
+      {
+        "text": "Teb nüfusu 7 oldu.",
+        "turn": 12
+      },
+      {
+        "text": "Memfis nüfusu 11 oldu.",
+        "turn": 12
+      },
+      {
+        "text": "Hukuk steli · Memfis · Yasaları taşa kazıt · -32 gümüş · Her tur tüm şehirlerde +2 sadakat",
+        "turn": 12
+      },
+      {
+        "text": "Hasat takvimi tamamlandı.",
+        "turn": 12
+      },
+      {
+        "text": "Deniz Kavimleri · Levant kıyısına 4 birlik çıktı.",
+        "turn": 10
+      },
+      {
+        "text": "Ticaret yolları kesildi. Stoklarınızdan en fazla 30 arpa, 5 kalay ve 10 gümüş kaybettiniz.",
+        "turn": 10
+      },
+      {
+        "text": "Asur ordusu Karkamış kentini fethetti.",
+        "turn": 9
+      },
+      {
+        "text": "Tüccar loncasının talebi · Memfis · Kervana ortak ol · -24 arpa · +16 gümüş",
+        "turn": 9
+      },
+      {
+        "text": "Kum fırtınası bu tur hasadı düşürecek.",
+        "turn": 9
+      },
+      {
+        "text": "Teb nüfusu 6 oldu.",
+        "turn": 8
+      },
+      {
+        "text": "Memfis nüfusu 10 oldu.",
+        "turn": 8
+      },
+      {
+        "text": "Yağmur tarlaları tuzdan arındırıyor.",
+        "turn": 7
+      },
+      {
+        "text": "Altmışlık astronomi tamamlandı. Sırada Hasat takvimi var.",
+        "turn": 7
+      },
+      {
+        "text": "Kuraklık · Memfis · Kuyuları derinleştir · -10 gümüş · +18 arpa · -20 tuz",
+        "turn": 6
+      },
+      {
+        "text": "Deniz Kavimleri · Kilikya kıyısına 2 birlik çıktı.",
+        "turn": 5
+      },
+      {
+        "text": "Yardım sayesinde ticaret yollarınız açık kaldı.",
+        "turn": 5
+      },
+      {
+        "text": "Asur ile Hitit arasında savaş başladı.",
+        "turn": 4
+      },
+      {
+        "text": "Teb nüfusu 5 oldu.",
+        "turn": 4
+      },
+      {
+        "text": "Memfis nüfusu 9 oldu.",
+        "turn": 4
+      },
+      {
+        "text": "Taşkın kapıda · Memfis · Setleri güçlendir · -12 kil · -6 kereste · +26 arpa",
+        "turn": 3
+      },
+      {
+        "text": "Gelişmiş drenaj tamamlandı. Sırada Altmışlık astronomi var.",
+        "turn": 3
+      },
+      {
+        "text": "Memfis • Kerpiç Sur tamamlandı.",
+        "turn": 1
+      },
+      {
+        "text": "Memfis • Kil Tablet Arşivi tamamlandı.",
+        "turn": 1
+      },
+      {
+        "text": "Memfis • Sulama Kanalı tamamlandı.",
+        "turn": 1
+      },
+      {
+        "text": "Tahıl kervanı yola çıktı. Kilikya kıyısına bir düşman birliği daha az çıkacak.",
+        "turn": 1
+      },
+      {
+        "text": "Araştırma hedefi · Hasat takvimi · Önce Gelişmiş drenaj",
+        "turn": 1
+      },
+      {
+        "text": "MÖ 1200 · Deniz Kavimleri yaklaşıyor. Kilikya için ilk sevkiyatı 5. turdan önce yapın.",
+        "turn": 1
+      }
+    ],
+    "relations": {
+      "elam:hatti": "trade",
+      "assyria:hatti": "war",
+      "babylon:hatti": "trade"
+    }
+  },
+  "view": {
+    "camera": {
+      "x": 8.25,
+      "z": 22.3,
+      "span": 13,
+      "tilt": 0.91
+    },
+    "selection": {
+      "city": "c3"
+    },
+    "layer": "normal",
+    "grid": true,
+    "nodes": false,
+    "unread": false
+  }
+}

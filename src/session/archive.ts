@@ -1,3 +1,4 @@
+import { crisisOutcome, finalTurn, relief, waves } from '../engine/collapse'
 import { emptySchools, laws, topics, threshold } from '../types/knowledge'
 import type { State, MapData, Pose, Selection, Layer, Nation, Tech } from '../types'
 import { buildings, profiles, resources } from '../engine'
@@ -17,7 +18,7 @@ export type View = {
 }
 export type GameSave = {
   format: 'clay-crown'
-  version: 3
+  version: 4
   mapId: 'near-east-1'
   id: string
   kind: 'auto' | 'manual'
@@ -37,6 +38,7 @@ export function uid() {
   ).join('')
 }
 export function completed(game: GameSave['game']) {
+  if (game.scenario === 'collapse') return crisisOutcome(game)
   const count = game.cities.filter((c) => c.owner === game.player).length
   if (game.culturalWinner)
     return game.culturalWinner === game.player ? 'Kültürel zafer' : 'Kültürel yenilgi'
@@ -53,7 +55,7 @@ export function snapshot(
   const { map, ...game } = state
   return {
     format: 'clay-crown',
-    version: 3,
+    version: 4,
     mapId: 'near-east-1',
     id,
     title,
@@ -78,7 +80,7 @@ export function parseSave(raw: string, map: MapData): GameSave {
   check(raw.length <= maxBytes)
   const d: Omit<GameSave, 'version'> & { version: number } = JSON.parse(raw)
   check(object(d) && d.format === 'clay-crown')
-  if (![1, 2, 3].includes(d.version) || d.mapId !== 'near-east-1')
+  if (![1, 2, 3, 4].includes(d.version) || d.mapId !== 'near-east-1')
     throw new Error('Kayıt sürümü veya haritası bu oyunla uyumlu değil.')
   check(
     isId(d.id) &&
@@ -95,6 +97,8 @@ export function parseSave(raw: string, map: MapData): GameSave {
   // Preserve the original conquest-only rule in campaigns begun before 0.3.
   if (d.version < 3 && object(s))
     Object.assign(s, { schools: emptySchools(), culturalWinner: null, cultureVictory: false })
+  if (d.version < 4 && object(s))
+    Object.assign(s, { scenario: 'classic', strategy: 'legacy', aid: [null, null, null] })
   check(object(s) && nations.includes(s.player) && int(s.turn, 1) && int(s.serial, 1))
   check(Object.keys(levels).includes(s.difficulty) && [0, 4, 6].includes(s.raidPeriod))
   check(['clear', 'rain', 'sand'].includes(s.weather))
@@ -164,7 +168,31 @@ export function parseSave(raw: string, map: MapData): GameSave {
   }
   check(!traders.size && Array.isArray(s.log) && s.log.length <= 150)
   for (const e of s.log) check(int(e.turn, 1, s.turn) && word(e.text, 512))
+  check(['classic', 'collapse'].includes(s.scenario) && ['rulers', 'legacy'].includes(s.strategy))
+  check(Array.isArray(s.aid) && s.aid.length === waves.length)
+  for (const [i, aid] of s.aid.entries())
+    check(
+      aid === null ||
+        (s.scenario === 'collapse' &&
+          typeof aid === 'string' &&
+          Object.hasOwn(relief, aid) &&
+          (i === 0 || s.turn >= waves[i - 1].turn)),
+    )
+  if (s.scenario === 'collapse') {
+    check(
+      s.strategy === 'rulers' &&
+        s.turn <= finalTurn &&
+        s.raidPeriod === 0 &&
+        s.cultureVictory === false &&
+        s.culturalWinner === null,
+    )
+    check(s.turn <= waves[1].turn || Boolean(s.aid[0] || s.aid[1]))
+    check(s.turn <= waves[2].turn || s.aid.filter(Boolean).length >= 2)
+  }
   validateKnowledge(s)
+  if (s.scenario === 'collapse')
+    for (const n of nations)
+      check(s.schools[n].known.includes('bronze') && s.schools[n].known.includes('writing'))
   validateCourt(s)
   const v = d.view
   check(
@@ -188,7 +216,7 @@ export function parseSave(raw: string, map: MapData): GameSave {
   if (selection.unit !== undefined) check(ids.has(selection.unit))
   if (selection.city !== undefined) check(s.cities.some((c) => c.id === selection.city))
   if (selection.tile !== undefined) check(int(selection.tile, 0, map.tiles.length - 1))
-  return { ...d, version: 3 }
+  return { ...d, version: 4 }
 }
 
 function validateKnowledge(s: GameSave['game']) {

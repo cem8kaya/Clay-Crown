@@ -1,3 +1,5 @@
+import { yearOf, rulerName } from '../engine/collapse'
+import { crisisButton } from './crisis'
 import type { City, Layer, Nation, Selection, State, Tile, Unit } from '../types'
 import { profiles, resources, income, production, influence } from '../engine'
 import { key, relation } from '../types/hex'
@@ -67,7 +69,7 @@ function army(u: Unit, s: State) {
   const garrison = s.cities.find((c) => c.tile === u.tile)
   return `<section class="card unit">
   <div class="army-title" style="--flag:${u.owner === 'raider' ? '#5f4134' : profiles[u.owner].color}">
-   <div>${icon(typeIcon[u.kind], 30)}</div><h1>${t.name}<small>${u.owner === 'raider' ? 'İstilacılar' : profiles[u.owner].name}</small></h1>${close}</div>
+   <div>${icon(typeIcon[u.kind], 30)}</div><h1>${t.name}<small>${u.owner === 'raider' ? (s.scenario === 'collapse' ? 'Deniz Kavimleri' : 'İstilacılar') : profiles[u.owner].name}</small></h1>${close}</div>
   <div class="cardinside"><div class="census">${icon('Heart', 17)} Sağlık <b>${u.hp}</b><i></i>${icon('Footprints', 17)} Hareket <b>${u.moves} / ${t.moves}</b></div>
    <div class="metrics"><div>Saldırı<b>${attackPower(s, u.owner, u.kind)}</b></div><div>Savunma<b>${defensePower(s, u.owner, u.kind)}</b></div><div>Menzil<b>${t.range}</b></div></div>
   ${hasTech(s, u.owner, 'siege') ? `<div class="mastery">${icon('Castle', 15)} Şehir saldırısı +12</div>` : ''}
@@ -119,7 +121,7 @@ export function draw(s: State, sel: Selection, layer: Layer, volume: number, unr
     net = income(s, s.player)
   const pop = s.cities.filter((c) => c.owner === s.player).reduce((a, c) => a + c.pop, 0)
   const season = ['İlkbahar', 'Yaz', 'Sonbahar', 'Kış'][(s.turn - 1) % 4]
-  const year = 1792 - Math.floor((s.turn - 1) / 4)
+  const year = yearOf(s)
   const weatherIcon = { clear: 'Sun', rain: 'CloudRain', sand: 'Wind' } as const
   return `<header id="bar">
   <div class="brand" lang="en">${logo}<div>Mesopotamia<small>Cradle of Empires</small></div></div>
@@ -136,7 +138,7 @@ export function draw(s: State, sel: Selection, layer: Layer, volume: number, unr
  </header>
  <div class="realm-controls"><button class="empire dark" data-do="nations" title="Medeniyet seç veya yeni oyun başlat" style="--flag:${p.color}">
   <div class="banner"><b>${seal(s.player)}</b></div>
-  <div>${p.name}<small>${p.ruler}</small></div>${icon('ChevronDown', 18)}
+  <div>${p.name}<small>${rulerName(s.scenario, s.player, p.ruler)}</small></div>${icon('ChevronDown', 18)}
  </button>
  <button class="scholars" data-do="academy" title="Bilgelik Evi · R" aria-label="Bilgelik Evi · ${topicName} · ${details}">
   ${icon('Library', 24)}<span><b>${topicName}</b><small>${details}</small></span>
@@ -151,6 +153,7 @@ export function draw(s: State, sel: Selection, layer: Layer, volume: number, unr
  </nav>
  <button class="layer dark" data-do="layers" aria-label="Harita katmanları">${icon('Layers', 20)}${layer === 'normal' ? 'Katmanlar' : layers[layer][0]}${icon('ChevronDown', 15)}</button>
  <div id="selection">${selection(s, sel)}</div>
+ ${s.scenario === 'collapse' ? crisisButton(s) : ''}
  <div class="lower">
    <div class="mini dark">
     <canvas id="atlas" width="504" height="272" aria-label="Küçük harita" title="Haritada gezin"></canvas><button data-do="home" title="Başkente dön · Home" class="north">${compass}</button>

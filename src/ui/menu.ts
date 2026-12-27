@@ -1,4 +1,5 @@
 import './menu.css'
+import { yearOf, rulerName, deliveries } from '../engine/collapse'
 import { icon, type Icon, seal, star } from './icons'
 import { profiles } from '../engine'
 import { starts } from '../types/hex'
@@ -37,12 +38,12 @@ function crest(n: Nation) {
 }
 const action = (key: string, label: string, glyph: Icon, main = false, desc = '') =>
   `<button data-menu="${key}" class="em-action ${main ? 'em-major' : ''}">${icon(glyph, 22)}<span>${label}${desc ? `<small>${desc}</small>` : ''}</span>${main ? icon('ChevronRight', 20) : ''}</button>`
-function date(turn: number) {
-  const year = 1792 - Math.floor((turn - 1) / 4)
+function date(game: GameSave['game']) {
+  const year = yearOf(game)
   return year > 0 ? 'MÖ ' + year : 'MS ' + (1 - year)
 }
 function titleInfo(s: GameSave) {
-  return `${profiles[s.game.player].name} · ${date(s.game.turn)} · ${s.game.turn}. tur`
+  return `${profiles[s.game.player].name} · ${date(s.game)}${s.game.scenario === 'collapse' ? ' · Çöküş' : ''} · ${s.game.turn}. tur`
 }
 const stamp = new Intl.DateTimeFormat('tr-TR', {
   day: 'numeric',
@@ -53,7 +54,8 @@ const stamp = new Intl.DateTimeFormat('tr-TR', {
 })
 const fileButton = `<label class="em-btn em-import">${icon('Upload', 17)}JSON içe aktar<input type="file" accept=".json,application/json" aria-label="JSON içe aktar"></label>`
 const warning = 'Tarayıcı kaydı kullanılamıyor. İlerlemenizi korumak için JSON dosyasını indirin.'
-const newName = (n: Nation) => profiles[n].name + ' Seferi'
+const newName = (n: Nation, scenario: Rules['scenario']) =>
+  profiles[n].name + (scenario === 'collapse' ? ' · Deniz Kavimleri' : ' Seferi')
 
 export class GameMenu {
   private screen: Screen = 'home'
@@ -78,7 +80,11 @@ export class GameMenu {
       e.preventDefault()
       const title = String(new FormData(e.target as HTMLFormElement).get('title') ?? '').trim()
       if (this.screen === 'setup')
-        this.a.begin(this.nation, this.options, title.slice(0, 40) || newName(this.nation))
+        this.a.begin(
+          this.nation,
+          this.options,
+          title.slice(0, 40) || newName(this.nation, this.options.scenario),
+        )
       if (this.screen === 'save') {
         if (!title) {
           this.say('Kayıt için bir ad girin.')
@@ -199,6 +205,10 @@ export class GameMenu {
       case 'save':
         this.open(key)
         break
+      case 'scenario':
+        this.options.scenario = id === 'collapse' ? 'collapse' : 'classic'
+        this.reselect(key, id)
+        break
       case 'nation':
         this.nation = id as Nation
         this.reselect(key, id)
@@ -291,7 +301,7 @@ export class GameMenu {
    ${action('help', 'Nasıl Oynanır?', 'BookOpen')}
    ${rule}
   </nav></section>
-  <footer><span>v0.3.0</span><button class="em-audio" data-menu="sound" title="${this.a.volume() ? 'Sessize al' : 'Sesi aç'}" aria-label="${this.a.volume() ? 'Sessize al' : 'Sesi aç'}">${icon(this.a.volume() ? 'Volume2' : 'VolumeX', 22)}</button></footer>`
+  <footer><span>v1.0.0</span><button class="em-audio" data-menu="sound" title="${this.a.volume() ? 'Sessize al' : 'Sesi aç'}" aria-label="${this.a.volume() ? 'Sessize al' : 'Sesi aç'}">${icon(this.a.volume() ? 'Volume2' : 'VolumeX', 22)}</button></footer>`
   }
   private page(title: string, content: string, cl = '') {
     return `<section class="em-page ${cl}">${corners}<header><button class="em-back" data-menu="back" aria-label="Geri">${icon('ArrowLeft', 21)}</button><h2>${title}</h2></header>${content}</section>`
@@ -301,7 +311,7 @@ export class GameMenu {
     const ended = completed(save.game)
     return `<section class="em-page em-pause">${corners}${emblem}<h2>${ended || 'Oyun Menüsü'}</h2>
   <p><strong>${esc(save.title)}</strong><br>${titleInfo(save)} · ${levels[save.game.difficulty]}</p>
-  <small>Akınlar · ${periods[save.game.raidPeriod]} · ${save.game.cultureVictory ? 'Fetih ve kültür' : 'Yalnız fetih'}</small>
+  <small>${save.game.scenario === 'collapse' ? `Deniz Kavimleri · ${deliveries(save.game)} sevkiyat · 18 mevsim` : `Akınlar · ${periods[save.game.raidPeriod]} · ${save.game.cultureVictory ? 'Fetih ve kültür' : 'Yalnız fetih'}`}</small>
   <nav class="em-actions">
    ${action('return', ended ? 'Haritaya Dön' : 'Oyuna Dön', 'Play', true)}
    ${action('save', 'Oyunu Kaydet', 'Save')}
@@ -315,7 +325,8 @@ export class GameMenu {
   private setup() {
     const n = this.nation,
       p = profiles[n],
-      r = this.options
+      r = this.options,
+      crisis = r.scenario === 'collapse'
     const places = starts.filter((t) => t[1] === n)
     const group = (key: string, opts: Record<string, string>, chosen: string) =>
       `<div class="em-group">${Object.entries(opts)
@@ -327,17 +338,23 @@ export class GameMenu {
     return this.page(
       'Yeni Oyun',
       `<form class="em-setup">
+  <div class="em-scenarios" role="group" aria-label="Senaryo">
+   <button type="button" data-menu="scenario" data-id="classic" aria-pressed="${!crisis}">
+     <small>MÖ 1792 · Klasik</small><strong>İmparatorluklar</strong>${!crisis ? icon('Check', 19) : ''}</button>
+   <button type="button" data-menu="scenario" data-id="collapse" aria-pressed="${crisis}">
+     <small>MÖ 1200 · Çöküş</small><strong>Deniz Kavimleri</strong>${crisis ? icon('Check', 19) : ''}</button>
+  </div>
   <div class="em-choices"><h3>Medeniyet</h3>
-  <div class="em-civs">${all.map((v) => `<button type="button" aria-pressed="${n === v}" data-menu="nation" data-id="${v}">${crest(v)}<span>${profiles[v].name}<small>${profiles[v].ruler}</small></span>${n === v ? icon('Check', 18) : ''}</button>`).join('')}</div></div>
+  <div class="em-civs">${all.map((v) => `<button type="button" aria-pressed="${n === v}" data-menu="nation" data-id="${v}">${crest(v)}<span>${profiles[v].name}<small>${rulerName(r.scenario, v, profiles[v].ruler)}</small></span>${n === v ? icon('Check', 18) : ''}</button>`).join('')}</div></div>
   <div class="em-options">
     <div class="em-landscape region-c${all.indexOf(n)}"><h3>${places[0][0]}</h3><span>${icon('Crown', 15)} Başkent · ${places.length} şehir</span></div>
     <p class="em-bonus">${icon('Sun', 18)}${p.bonus}</p>
-    <label class="em-label">Sefer adı<input type="text" name="title" maxlength="40" autocomplete="off" placeholder="${newName(n)}" value="${esc(this.name)}"></label>
+    <label class="em-label">Sefer adı<input type="text" name="title" maxlength="40" autocomplete="off" placeholder="${newName(n, r.scenario)}" value="${esc(this.name)}"></label>
     <h3>Zorluk</h3>${group('difficulty', levels, r.difficulty)}
     <p class="em-detail">${{ easy: 'Başlangıç kaynaklarınız %50 daha fazla.', normal: 'Tüm devletler eşit stokla başlar.', hard: 'Başlangıç kaynaklarınız %25 daha az.' }[r.difficulty]}</p>
-    <h3>İstilacı akınları</h3>${group('period', periods, String(r.raidPeriod))}
+    ${crisis ? `<div class="em-goal">${icon('Sailboat', 24)}<div><strong>Geç Tunç Çağı Çöküşü</strong><br>18 mevsim dayanın. En az bir şehri koruyun ve üç kıyıdan en az ikisine yardım gönderin.</div></div>` : `<h3>İstilacı akınları</h3>${group('period', periods, String(r.raidPeriod))}`}
   </div>
-  <div class="em-foot"><button type="button" data-menu="victory" class="em-victory" aria-pressed="${r.cultureVictory}"><i>${r.cultureVictory ? icon('Check', 16) : ''}</i><span>Kültürel zafer<small>${r.cultureVictory ? 'Fetih veya itibarla kazan.' : 'Yalnız fetihle kazan.'}</small></span></button><button type="submit" class="em-btn primary">Oyunu Başlat ${icon('ChevronsRight', 22)}</button></div>
+  <div class="em-foot">${crisis ? '<small>Çıkarmalar 5, 10 ve 15. turlarda başlar.</small>' : `<button type="button" data-menu="victory" class="em-victory" aria-pressed="${r.cultureVictory}"><i>${r.cultureVictory ? icon('Check', 16) : ''}</i><span>Kültürel zafer<small>${r.cultureVictory ? 'Fetih veya itibarla kazan.' : 'Yalnız fetihle kazan.'}</small></span></button>`}<button type="submit" class="em-btn primary">Oyunu Başlat ${icon('ChevronsRight', 22)}</button></div>
   </form>`,
       'em-wide',
     )

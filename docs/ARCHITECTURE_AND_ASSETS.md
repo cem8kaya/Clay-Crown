@@ -52,3 +52,18 @@ Ana menüde özgün Babil manzarası (`public/empire.webp`), kanatlı güneş, C
 2. `src/engine/knowledge.ts` araştırma sırasını, kültürel zafer yarışını ve yapay zekânın seçimlerini yönetir. `src/engine/index.ts` ile `src/simulation/index.ts` tamamlanmış araştırmaları ve yasaları tur hesaplarına uygular.
 3. `src/ui/academy.ts` araştırma ağacını ve sıralamayı sunar. `src/ui/schoolFrame.ts` tüm sekmelerde aynı başlığı ve özgün gözlemevi görselini (`public/academy.webp`) kullanır. `src/ui/laws.ts` yasaları, gök takvimini ve sefer sonucunu gösterir. Takvim ve tur hesabı aynı `weatherAt` işlevini kullanır.
 4. `src/session/archive.ts` kayıt biçiminin 3. sürümünü yönetir. Eski seferlerde yeni bilgi alanları boş olarak başlar ve yalnız fetih kuralı korunur. Dünya, ses, dokular ve shader paketleri korunur.
+
+## v1.0 · Deniz Kavimleri
+
+1. İki oyun kuralı aynı haritayı kullanır. Klasik sefer MÖ 1792’de başlar. MÖ 1200’deki çöküş senaryosu üç ayrı kıyı çıkarması, erzak ve savunma yardımları, tedarik krizi ve 18 mevsimlik bir hayatta kalma hedefi ekler. Her iki seferde de beş ülke oynanabilir. Yeni resim, kıyıya yaklaşan gemileri gösterir. Mevcut mühürler, shader’lar ve müziksiz çevre sesleri kullanılır.
+2. Ortak tipler `src/types/index.ts` içindedir. `State.scenario` iki seferi ayırır. `State.aid` üç yardım penceresini kaydeder. `State.strategy` eski kayıtların karar düzenini korur. Kayıt biçimi 4, önceki üç sürümü de okur.
+3. `src/simulation/index.ts` devletlerin diplomasi, yatırım, ordu ve hedef kararlarını yönetir. Her tur ilerlediğinde `src/engine/collapse.ts` içindeki `crisisTurn(s, spawn)` çağrılır. Senaryonun sonunu `crisisOutcome(s)` belirler. Kıyı çıkarma birlikleri mevcut savaş ve hareket kurallarını kullanır.
+4. `src/world/` içinde uzaklıkla değişen ayrıntı ve örnekli geometriler aynı kamera ve seçim koordinatlarını korur. `src/world/input.ts` dokunma, sürükleme, iki parmakla yakınlaştırma ve fare olaylarını ayırır. Arayüz ve oyun döngüsü tek bir kamera durumunu okur.
+5. `src/ui/` altında senaryo seçimi, takvim, çıkarmalar, yardım kararları ve sonuç kartı bulunur. Geniş ve dar ekranlar aynı HUD eylemlerini paylaşır.
+
+### Görsel kaynaklar ve ölçüm
+
+- `public/sea.webp` bu oyun için üretilen Doğu Akdeniz illüstrasyonudur. Yeni oyun, sevkiyat ve sonuç ekranlarında kullanılır. Çevrimdışı sürümde HTML içine gömülür. `src/world/fleet.ts` kıyıdaki gemileri geometriyle çizer. Döneme uygun hükümdar adları ve takvim `src/engine/collapse.ts` içindedir.
+- `src/world/models.ts` ve `src/world/life.ts` yakın ve uzak görünümlerde aynı dönüşümü paylaşan iki geometri grubu kullanır. Görünüm yüksekliği 21 dünya birimine çıktığında uzaktaki ağaçlar, şehirler ve birlikler sadeleşir. 19 birimin altına inince ayrıntılar geri gelir. Ayrı eşikler geçişte titreşimi engeller.
+- `tests/detail.test.ts` başlangıç haritasındaki bitki, şehir ve ordu gruplarının görünür InstancedMesh nesnelerini karşılaştırır. Yakında 128 grup ve 249.920 üçgen, uzakta 16 grup ve 82.996 üçgen ölçülmüştür. Rakamlar yalnız bu nesneleri kapsar. Gerçek kare hızı ekran çözünürlüğüne, kamera açısına ve GPU’ya bağlıdır.
+- Chromium ile masaüstü, 390 × 844, 844 × 390 ve 2048 × 860 boyutlarında deneme yapıldı. Dokunmatik giriş tarayıcıda iki temas noktasıyla sınandı. Gerçek cihaz performansı ölçülmedi.

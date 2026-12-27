@@ -160,7 +160,7 @@ export function labels(root: HTMLElement, s: State, sel: Selection, layer: Layer
   const units = s.units.map(
     (
       u,
-    ) => `<button class="unit-pin ${sel.unit === u.id ? 'chosen' : ''}" title="${troops[u.kind].name} · ${u.owner === 'raider' ? 'İstilacı' : profiles[u.owner].name} · ${u.hp}/100" data-do="army-${u.id}" style="--flag:${u.owner === 'raider' ? '#3c241d' : profiles[u.owner].color}">
+    ) => `<button class="unit-pin ${sel.unit === u.id ? 'chosen' : ''}" title="${troops[u.kind].name} · ${u.owner === 'raider' ? (s.scenario === 'collapse' ? 'Deniz Kavimleri' : 'İstilacı') : profiles[u.owner].name} · ${u.hp}/100" data-do="army-${u.id}" style="--flag:${u.owner === 'raider' ? '#3c241d' : profiles[u.owner].color}">
   ${icon(typeIcon[u.kind], 17)}${u.hp < 100 ? `<span class="hp"><b style="width:${u.hp}%"></b></span>` : ''}</button>`,
   )
   const nodes = nodeMode ? s.map.tiles.filter((t) => t.resource) : []
@@ -198,7 +198,7 @@ export function labels(root: HTMLElement, s: State, sel: Selection, layer: Layer
       Math.min(1, innerWidth / 760 + 0.29, innerHeight / 1100 + 0.26)
     const obstacles = Array.from(
       document.querySelectorAll(
-        '#bar,.empire,.scholars,.shortcuts,.layer,.lower,.camera,#selection,.legend',
+        '#bar,.empire,.scholars,.shortcuts,.layer,.lower,.sea-status,.camera,#selection,.legend',
       ),
     ).map((item) => item.getBoundingClientRect())
     const collision = (x: number, y: number, w: number, h: number) =>

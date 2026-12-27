@@ -1,4 +1,4 @@
-# v0.3.0 · Savaş ve diplomasi
+# v1.0.0 · Savaş ve diplomasi
 
 ## Emirler
 
@@ -40,3 +40,9 @@ Haraç ve vasallık için toplam birlik canında üstünlük ve 100 dayanıklıl
 5. Tur artar. Yeni şehir sahipliğine göre itibar ve bilgi hesaplanır. Araştırmalar tamamlanır. Fetih veya son şehir kaybı oyunu bitirmediyse kültürel zafer denetlenir. Mütarekelerin süresi güncellenir.
 6. Varsayılan düzende 6. turda güneybatıdan Amurrular, 12. turda doğudan Gutiler gelir. Akınlar seçilen aralıkla sırayla tekrarlanır. Yeni oyunda aralık 4 tura indirilebilir veya akınlar kapatılabilir. İlk akınlarda bir mızraklı ve bir okçu bulunur. 24. turdan itibaren bir savaş arabası katılır. Her 7. turda yağmur, her 9. turda kum fırtınası oluşur. Çakışma durumunda fırtına önceliklidir.
 7. Sefer sürüyorsa yeni tura ait dilekçe denetlenir. Oyuncu dilekçeyi kapatıp haritada emir verebilir. Turun bitmesi için dilekçeye yanıt gerekir.
+
+## Kıyı çıkarmaları ve rakipler
+
+Deniz Kavimleri senaryosunda 6. adımdaki Amurru ve Guti akınlarının yerini Kilikya, Levant ve Nil Deltası çıkarmaları alır. Gemiler çıkarma öncesinde görünür. Yeni birlikler hedefe yakın boş deniz kıyısı hücrelerine yerleştirilir ve sonraki turda harekete geçer. Aynı hücreye iki birlik konulmaz. Uygun sahil kalmadığında çıkarma daha az birlikle sınırlanır.
+
+Yeni rakiplerin planları `src/simulation/strategy.ts` içindedir. Bir devletin savaş kararı sınırlar arasındaki mesafeye, askerlerin toplam canına, savunma ortaklarına ve eldeki arpaya bağlıdır. Yakınında istilacı bulunan veya 20 arpadan az stoğu kalan devlet yeni cephe açmaz. Çöküş senaryosunda devletler kıyı tehditlerine daha uzaktan tepki verir. Oyuncunun adına antlaşma imzalanmaz.

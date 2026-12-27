@@ -3,7 +3,7 @@ import type { Layer, MapData, State, Tile, Unit } from '../types'
 import { distance } from '../types/hex'
 import { profiles } from '../engine'
 import { clamp } from './geography'
-import { Batch, clear, standard } from './models'
+import { Batch, clear, DetailGroup, standard } from './models'
 import type { Ground } from './land'
 import { Decals, type Point } from './decals'
 
@@ -50,8 +50,40 @@ function soldier(b: Batch, c: number, x: number, y: number, z: number, archer: b
     b.box(wood, x + 0.086, y + 0.292, z + 0.09, 0.022, 0.022, 0.425)
   }
 }
+// At map scale each formation uses one box batch. Preserve the formation,
+// weapon silhouette and colours so neighbouring armies remain distinct.
+function formation(root: T.Group, kind: Unit['kind'], c: number) {
+  const b = new Batch()
+  if (kind === 'archer' || kind === 'spear') {
+    for (let i = 0; i < 6; i++) {
+      const x = ((i % 3) - 1) * 0.3,
+        z = i < 3 ? -0.161 : 0.161
+      b.box(c, x, 0.18, z, 0.155, 0.35, 0.144)
+      b.box(bronze, x, 0.42, z, 0.132, 0.174, 0.134)
+      if (kind === 'spear') {
+        b.box(wood, x + 0.101, 0.39, z + 0.114, 0.034, 0.78, 0.034, 0, 0.17)
+        b.box(gold, x - 0.066, 0.259, z + 0.125, 0.19, 0.18, 0.035)
+      } else b.box(wood, x + 0.094, 0.29, z + 0.131, 0.042, 0.35, 0.056)
+    }
+  } else if (kind === 'chariot') {
+    for (const x of [-0.134, 0.134]) {
+      b.box(0x824620, x, 0.18, 0.247, 0.16, 0.29, 0.34)
+      b.box(0x824620, x, 0.379, 0.421, 0.12, 0.24, 0.14, 0, 0.34)
+    }
+    b.box(bronze, 0, 0.184, -0.26, 0.524, 0.26, 0.34)
+    b.box(c, 0, 0.474, -0.26, 0.16, 0.385, 0.14)
+  } else {
+    b.box(bronze, 0, 0.136, 0, 0.61, 0.19, 0.69)
+    b.box(wood, 0, 0.331, 0.13, 0.188, 0.18, 1.06)
+    b.box(c, 0, 0.56, 0, 0.307, 0.171, 0.728)
+  }
+  b.box(wood, -0.35, 0.46, -0.31, 0.03, 0.92, 0.03)
+  b.box(c, -0.222, 0.79, -0.31, 0.27, 0.226, 0.018)
+  b.box(gold, -0.222, 0.88, -0.31, 0.28, 0.035, 0.024)
+  b.draw(root)
+}
 function soldierGroup(u: Unit) {
-  const root = new T.Group(),
+  const root = new DetailGroup(),
     b = new Batch()
   const c = u.owner === 'raider' ? 0x35203c : parseInt(profiles[u.owner].color.slice(1), 16)
   if (u.kind === 'spear' || u.kind === 'archer') {
@@ -78,12 +110,18 @@ function soldierGroup(u: Unit) {
     b.box(c, 0, 0.638, 0, 0.291, 0.067, 0.719)
   }
   standard(b, -0.35, 0, -0.31, 0.928, c)
-  b.draw(root)
+  b.draw(root.near)
+  formation(root.far, u.kind, c)
   return root
 }
 export function armies(scene: T.Group) {
-  const moving = new Map<string, { model: T.Group; goal: T.Vector3 }>()
+  const moving = new Map<string, { model: DetailGroup; goal: T.Vector3 }>()
+  let far = false
   return {
+    useOverview(value: boolean) {
+      far = value
+      for (const { model } of moving.values()) model.useOverview(value)
+    },
     reset() {
       for (const { model } of moving.values()) {
         scene.remove(model)
@@ -109,6 +147,7 @@ export function armies(scene: T.Group) {
         const item = moving.get(u.id)
         if (!item) {
           const model = soldierGroup(u)
+          model.useOverview(far)
           model.position.copy(target)
           model.rotation.y = u.owner === s.player ? 0.58 : -0.58
           scene.add(model)

@@ -1,6 +1,7 @@
 import type {
   Building,
   City,
+  Doctrine,
   Nation,
   Result,
   Side,
@@ -14,8 +15,10 @@ import type {
 import { COLS, ROWS, distance, key, log, relation } from '../types/hex'
 import { hasTech, branches } from '../types/knowledge'
 import { schedule } from '../engine/decisions'
+import { crisisTurn, crisisOutcome } from '../engine/collapse'
 import { advance } from '../engine/knowledge'
 import { defenders, offer, sign, warBlock } from './treaties'
+import { campaignScore, muster, objectiveBonus, policies, raidThreat, tradeScore } from './strategy'
 import {
   build,
   canAfford,
@@ -28,6 +31,7 @@ import {
   trade,
 } from '../engine'
 
+export const doctrines: Record<Nation, Doctrine> = policies
 export const troops: Record<Troop, Stats> = {
   spear: {
     name: 'Mızraklı Piyade',
@@ -374,9 +378,8 @@ function council(s: State, n: Nation, index: number) {
   const towns = cities(s, n)
   if (!towns.length) return
   const enemies = nations.filter((b) => relation(s, n, b) === 'war')
-  const nearRaid = s.units.some(
-    (u) => u.owner === 'raider' && towns.some((c) => dist(s, u.tile, c.tile) <= 5),
-  )
+  const nearRaid = raidThreat(s, towns)
+  const policy = s.strategy === 'rulers' ? policies[n] : null
   const besieged = nearRaid || enemies.length > 0
   const army = s.units.filter((u) => u.owner === n)
   const closestThreat = (c: City) =>
@@ -390,8 +393,9 @@ function council(s: State, n: Nation, index: number) {
     (besieged ? s.turn % 2 === 0 : s.turn % 4 === 0)
   ) {
     const kinds: Troop[] = ['spear', 'archer', 'chariot', 'ram']
-    const k =
-      besieged && army.length >= 2 && !army.some((u) => u.kind === 'ram')
+    const k = policy
+      ? muster(n, army, enemies.length > 0, nearRaid)
+      : besieged && army.length >= 2 && !army.some((u) => u.kind === 'ram')
         ? 'ram'
         : kinds[(army.length + index) % 4]
     for (const c of towns) if (recruit(s, c, k).ok || (k !== 'spear' && recruit(s, c, 'spear').ok)) break
@@ -401,6 +405,20 @@ function council(s: State, n: Nation, index: number) {
   }
   if ((s.turn + index) % 3 !== 0) return
   const starving = income(s, n).barley < 0
+  if (policy) {
+    // Meet immediate needs before investing in long-term goals. A city
+    // losing loyalty can benefit from a temple even if the border is quiet.
+    if (starving) {
+      for (const c of towns) if (build(s, c, 'granary').ok || build(s, c, 'canal').ok) return
+    }
+    if (besieged && closestThreat(towns[0]) <= 4 && build(s, towns[0], 'wall').ok) return
+    for (const c of towns)
+      if (c.loyalty < 85 && (build(s, c, 'archive').ok || build(s, c, 'temple').ok)) return
+    // Distribute the first investment across both core cities.
+    const [first, ...rest] = policy.projects
+    for (const c of towns.slice(0, 2)) if (build(s, c, first).ok) return
+    for (const project of rest) if (build(s, towns[0], project).ok) return
+  }
   const goal = s.schools[n].goal
   if (!starving && (hasTech(s, n, 'epic') || (goal && branches[2].includes(goal)))) {
     // Spread archives before spending the entire budget in the capital.
@@ -421,6 +439,7 @@ function council(s: State, n: Nation, index: number) {
 }
 
 function foreignPolicy(s: State) {
+  const rulers = s.strategy === 'rulers'
   const active = nations.filter((n) => cities(s, n).length > 0)
   const rivals = active.filter((n) => n !== s.player)
   const isolated = (a: Nation) => active.every((b) => relation(s, a, b) !== 'war')
@@ -432,9 +451,16 @@ function foreignPolicy(s: State) {
     const pairs = rivals
       .flatMap((n, i) => rivals.slice(i + 1).map((m) => ({ n, m, d: separation(n, m) })))
       .filter(({ n, m }) => relation(s, n, m) === 'peace')
-    // Traders seek a distant partner who is less likely to contest their frontier.
-    const partner = pairs.sort((a, b) => b.d - a.d)[0]
-    if (partner) trade(s, partner.n, partner.m, 'wood', 'copper')
+    if (rulers) {
+      const ranked = pairs
+        .map(({ n, m, d }) => ({ n, m, score: tradeScore(s, n, m, d) }))
+        .sort((a, b) => b.score - a.score)
+      for (const { n, m, score } of ranked)
+        if (Number.isFinite(score) && trade(s, n, m, policies[n].export, policies[m].export).ok) break
+    } else {
+      const partner = pairs.sort((a, b) => b.d - a.d)[0]
+      if (partner) trade(s, partner.n, partner.m, 'wood', 'copper')
+    }
   }
   // Independent rulers can formalize an existing trade partnership.
   // Never bind the player to a new treaty without their decision.
@@ -444,7 +470,29 @@ function foreignPolicy(s: State) {
     const partners = s.routes.find(
       (r) => r.active && free(r.a) && free(r.b) && !offer(s, r.a, r.b, 'alliance').disabled,
     )
-    if (partners) sign(s, partners.a, partners.b, 'alliance')
+    if (partners) {
+      const { a, b } = partners
+      if (rulers && (a === 'elam' || b === 'elam') && sign(s, 'elam', a === 'elam' ? b : a, 'marriage').ok)
+        return
+      sign(s, a, b, 'alliance')
+    }
+  }
+  if (rulers) {
+    // At most one new front per review. The player is only considered
+    // after twelve turns and can secure a border by opening a Karum.
+    const playerReview = s.turn % 12 === 0
+    if (!playerReview && s.turn % 8 !== 4) return
+    const targets = playerReview ? active : rivals
+    const fronts = rivals
+      .filter(isolated)
+      .flatMap((n) =>
+        targets
+          .filter((m) => vulnerable(n, m))
+          .map((m) => ({ n, m, score: campaignScore(s, n, m, separation(n, m)) })),
+      )
+    const best = fronts.sort((a, b) => b.score - a.score)[0]
+    if (best && best.score >= 0) diplomacy(s, best.n, best.m, 'war')
+    return
   }
   if (s.turn % 8 === 4) {
     const fronts = rivals
@@ -465,13 +513,24 @@ function foreignPolicy(s: State) {
 // cities. The same order resolution and movement budget applies to every side.
 function march(s: State, u: Unit) {
   const raid = u.owner === 'raider'
+  const ruler = s.strategy === 'rulers' && u.owner !== 'raider' ? u.owner : null
+  const towns = ruler ? cities(s, ruler) : []
   const targets: (City | Unit)[] = [...s.cities, ...s.units].filter(
-    (v) => atWar(s, u.owner, v.owner) && (raid || v.owner !== 'raider' || dist(s, u.tile, v.tile) <= 6),
+    (v) =>
+      atWar(s, u.owner, v.owner) &&
+      (raid ||
+        v.owner !== 'raider' ||
+        dist(s, u.tile, v.tile) <= 6 ||
+        (s.scenario === 'collapse' && towns.some((c) => dist(s, c.tile, v.tile) <= 7))),
   )
   const priority = (v: City | Unit) => {
     const d = dist(s, u.tile, v.tile)
+    const bonus = ruler ? objectiveBonus(s, ruler, u, v, counters[u.kind], towns) : 0
     return (
-      d + v.hp / 200 - ('kind' in v ? (u.kind === 'ram' ? 0 : d <= 3 ? 2 : -2) : u.kind === 'ram' ? 2 : 0)
+      d +
+      v.hp / 200 -
+      ('kind' in v ? (u.kind === 'ram' ? 0 : d <= 3 ? 2 : -2) : u.kind === 'ram' ? 2 : 0) -
+      bonus
     )
   }
   targets.sort((a, b) => priority(a) - priority(b))
@@ -505,7 +564,7 @@ export function weatherAt(turn: number): Weather {
 }
 
 export function endTurn(s: State): void {
-  if (s.culturalWinner) return
+  if (s.culturalWinner || crisisOutcome(s)) return
   economy(s)
   settleBorders(s)
   foreignPolicy(s)
@@ -530,7 +589,8 @@ export function endTurn(s: State): void {
   s.turn++
   advance(s)
   s.truces = s.truces.filter((t) => t.until > s.turn)
-  invade(s)
+  if (s.scenario === 'collapse') crisisTurn(s, spawn)
+  else invade(s)
   s.weather = weatherAt(s.turn)
   if (s.weather !== 'clear')
     log(
@@ -541,6 +601,6 @@ export function endTurn(s: State): void {
           ? 'Kum fırtınası başladı. Hasat takvimi sayesinde arpa kaybı önlendi.'
           : 'Kum fırtınası bu tur hasadı düşürecek.',
     )
-  if (s.culturalWinner) s.pending = null
+  if (s.culturalWinner || crisisOutcome(s)) s.pending = null
   else schedule(s)
 }

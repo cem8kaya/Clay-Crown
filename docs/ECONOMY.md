@@ -1,4 +1,4 @@
-# v0.3.0 · Ekonomi, Karum ve kültür
+# v1.0.0 · Ekonomi, Karum ve kültür
 
 Rakamlar oyun dengesi içindir. Nüfus birimi bir hane topluluğunu temsil eder. Hükümdarlar, kentlerin denetimi ve dönemler aynı senaryoda birleştirildiği için tarihsel bir nüfus sayımı veya eşzamanlı siyasi harita olarak değerlendirilmemelidir.
 
@@ -59,3 +59,7 @@ Her devlet aynı anda bir yasa uygulayabilir. Bir yasa değişikliğinin ardınd
 | Pazar vergisi | +2 gümüş, −2 sadakat |
 
 Sadakat etkileri hukuk stelinin katkısına eklenir. Yasa yürürlükte kaldığı sürece sonradan alınan şehirler de kapsama girer.
+
+## Deniz Kavimleri
+
+Çöküş seferinde tunç metalürjisi ve yazıcı okulları beş devletin hepsinde hazırdır. Sevkiyat maliyeti karar anında düşer. Her çıkarma, stoklarını koruyan oyuncu hariç tüm ülkelerin 30 arpa, 5 kalay ve 10 gümüşüne mal olur. Stoklar sıfırın altına inmez. Yardım yalnız o dönemin kaybını önler. Tarihler ve maliyetler için [kıyı tablosuna](../README.md#deniz-kavimleri) bakın.

@@ -4,8 +4,10 @@ import { createMaterials } from '../shaders'
 import { clamp, nearest, terrainLimit } from './geography'
 import { scenicCache } from './cache'
 import { makeGround } from './land'
+import { seaFleet } from './fleet'
 import { country } from './scenery'
-import { clear } from './models'
+import { clear, overview, type DetailGroup } from './models'
+import { bindMapInput } from './input'
 import { boats, commerce, armies } from './life'
 import { cities } from './settlement'
 import { grid, highlight, territory } from './layers'
@@ -45,7 +47,9 @@ export function createWorld(
     background = new T.Group()
   scene.add(live, background)
   const g = makeGround(background, map, materials, live)
-  const season = country(background, map, g)
+  const { season, levels } = country(background, map, g)
+  let distant = false,
+    cityLevels: DetailGroup | undefined
   const worldGrid = new T.Group(),
     towns = new T.Group(),
     borders = new T.Group(),
@@ -54,6 +58,7 @@ export function createWorld(
   background.add(towns)
   live.add(worldGrid, borders, selection, hovering)
   const sail = boats(live, map),
+    armada = seaFleet(live, map),
     caravans = commerce(live, g),
     troops = armies(live)
   const cache = scenicCache(renderer, scene, camera, live, background)
@@ -128,11 +133,7 @@ export function createWorld(
     }
     return -1
   }
-  let pressed = false,
-    dragging = false,
-    px = 0,
-    py = 0,
-    hot = -1
+  let hot = -1
   function setHover(id: number) {
     if (id === hot) return
     hot = id
@@ -140,52 +141,32 @@ export function createWorld(
     if (id >= 0 && state) highlight(hovering, state, g, id, 1, [], [], true)
     hover(id)
   }
-  canvas.style.touchAction = 'none'
-  canvas.addEventListener('contextmenu', (e) => e.preventDefault())
-  canvas.addEventListener('pointerdown', (e) => {
-    pressed = true
-    dragging = false
-    px = e.clientX
-    py = e.clientY
-    canvas.setPointerCapture(e.pointerId)
-  })
-  canvas.addEventListener('pointermove', (e) => {
-    if (!pressed) {
-      setHover(pointer(e.clientX, e.clientY))
-      return
-    }
-    const dx = e.clientX - px,
-      dy = e.clientY - py
-    if (!dragging && Math.hypot(dx, dy) < 4) return
-    dragging = true
-    px = e.clientX
-    py = e.clientY
-    if (e.buttons === 2 || e.shiftKey) nextTilt = clamp(nextTilt + dy * 0.006, 0.19, 1.44)
-    else {
+  const release = bindMapInput(canvas, {
+    enabled: () => !paused && !document.querySelector('dialog[open]'),
+    tap: (x, y) => click(pointer(x, y)),
+    hover: (x, y) => setHover(pointer(x, y)),
+    leave: () => setHover(-1),
+    pan(dx, dy) {
       goal.x = clamp(goal.x - (dx * view) / h, 0, terrainLimit.x)
       goal.z = clamp(goal.z - (dy * view) / (h * Math.sin(tilt)), 0, terrainLimit.z)
-    }
-    canvas.style.cursor = 'grabbing'
-    setHover(-1)
-  })
-  const release = () => {
-    pressed = false
-    canvas.style.cursor = ''
-  }
-  canvas.addEventListener('pointercancel', release)
-  canvas.addEventListener('pointerup', (e) => {
-    if (pressed && !dragging && e.button === 0) click(pointer(e.clientX, e.clientY))
-    release()
-  })
-  canvas.addEventListener('pointerleave', () => setHover(-1))
-  canvas.addEventListener(
-    'wheel',
-    (e) => {
-      e.preventDefault()
-      world.zoom(-Math.sign(e.deltaY))
     },
-    { passive: false },
-  )
+    tilt(dy) {
+      nextTilt = clamp(nextTilt + dy * 0.006, 0.19, 1.44)
+    },
+    zoom(ratio, x, y) {
+      const target = clamp(nextSpan / ratio, 4.7, 31)
+      const rect = canvas.getBoundingClientRect()
+      // Anchor the pinch at its midpoint on the camera's ground plane.
+      const offset = (y - rect.top) / h - 0.5
+      const depth = 1 + (offset * 2 * Math.tan((camera.fov * Math.PI) / 360)) / Math.tan(nextTilt)
+      if (depth > 0.28) {
+        const delta = ((nextSpan - target) * (view / span)) / depth
+        goal.x = clamp(goal.x + ((x - rect.left - w / 2) / h) * delta, 0, terrainLimit.x)
+        goal.z = clamp(goal.z + (offset * delta) / Math.sin(nextTilt), 0, terrainLimit.z)
+      }
+      nextSpan = target
+    },
+  })
   window.addEventListener('keydown', (e) => {
     if (
       paused ||
@@ -205,11 +186,13 @@ export function createWorld(
   const world: World = {
     sync(s, sel, layer, showGrid, reachable, path) {
       state = s
+      armada.sync(s)
       if (hexes) hexes.visible = showGrid
       const ck = JSON.stringify(s.cities.map((c) => [c.owner, c.pop, c.buildings, c.irrigating]))
       if (ck !== cityKey) {
         clear(towns)
-        cities(towns, s, g)
+        cityLevels = cities(towns, s, g)
+        cityLevels.useOverview(distant)
         cityKey = ck
         renderer.shadowMap.needsUpdate = true
       }
@@ -340,6 +323,16 @@ export function createWorld(
     if (Math.abs(span - nextSpan) < 0.002) span = nextSpan
     if (Math.abs(tilt - nextTilt) < 0.0002) tilt = nextTilt
     positionCamera()
+    const coarse = overview(view, distant)
+    if (coarse !== distant) {
+      distant = coarse
+      levels.useOverview(distant)
+      cityLevels?.useOverview(distant)
+      troops.useOverview(distant)
+      renderer.shadowMap.needsUpdate = true
+      cache?.invalidate()
+    }
+    armada.animate(time * 0.001)
     sail(time * 0.001)
     caravans.animate(time * 0.001)
     if (troops.animate(dt) && !cache) renderer.shadowMap.needsUpdate = true

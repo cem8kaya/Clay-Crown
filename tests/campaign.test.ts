@@ -100,9 +100,10 @@ test('A* ve karşı saldırı, savaş arabası Susa’ya saldırır', () => {
   assert.equal(u.hp, 89)
   assert.equal(u.moves, 0)
 })
-test('Birleşik ordu Susa’yı fetheder', () => {
+test('Eski seferde birleşik ordu Susa’yı fetheder', () => {
   const s = play(),
     town = s.cities[4]
+  s.strategy = 'legacy'
   for (const k of ['ram', 'chariot', 'archer'] as const) assert.ok(recruit(s, s.cities[0], k).ok)
   diplomacy(s, 'babylon', 'elam', 'war')
   for (let i = 0; i < 8 && town.owner === 'elam'; i++) {

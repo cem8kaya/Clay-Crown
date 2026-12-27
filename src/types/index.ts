@@ -72,7 +72,25 @@ export interface Route {
   active: boolean
 }
 export type Difficulty = 'easy' | 'normal' | 'hard'
+export type Scenario = 'classic' | 'collapse'
+export type Aid = 'grain' | 'arms' | 'silver'
+export type Strategy = 'legacy' | 'rulers'
+export interface Doctrine {
+  title: string
+  summary: string
+}
+export interface MapInput {
+  tap(x: number, y: number): void
+  hover(x: number, y: number): void
+  leave(): void
+  pan(dx: number, dy: number): void
+  tilt(dy: number): void
+  zoom(ratio: number, x: number, y: number): void
+  enabled(): boolean
+}
 export interface Rules {
+  scenario?: Scenario
+  strategy?: Strategy
   cultureVictory?: boolean
   difficulty: Difficulty
   raidPeriod: 0 | 4 | 6
@@ -137,6 +155,9 @@ export interface Topic {
   requires: Tech | null
 }
 export interface State extends Rules {
+  scenario: Scenario
+  strategy: Strategy
+  aid: [Aid | null, Aid | null, Aid | null]
   cultureVictory: boolean
   schools: Record<Nation, School>
   culturalWinner: Nation | null
@@ -223,6 +244,7 @@ export interface UIActions {
   close(): void
 }
 export type Panel =
+  | 'crisis'
   | 'build'
   | 'train'
   | 'diplomacy'

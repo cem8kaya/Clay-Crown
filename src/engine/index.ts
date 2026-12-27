@@ -139,10 +139,14 @@ export function newGame(
   const stocks = table(() => ({ barley: 120, clay: 90, copper: 36, tin: 18, wood: 60, silver: 80 }))
   const multiplier = { easy: 1.5, normal: 1, hard: 0.75 }[rules.difficulty]
   for (const good of goods) stocks[player][good] = Math.round(stocks[player][good] * multiplier)
+  const collapse = rules.scenario === 'collapse'
   const s: State = {
-    cultureVictory: rules.cultureVictory ?? true,
+    scenario: rules.scenario ?? 'classic',
+    aid: [null, null, null],
+    strategy: collapse ? 'rulers' : (rules.strategy ?? 'rulers'),
+    cultureVictory: !collapse && (rules.cultureVictory ?? true),
     difficulty: rules.difficulty,
-    raidPeriod: rules.raidPeriod,
+    raidPeriod: collapse ? 0 : rules.raidPeriod,
     map,
     player,
     cities,
@@ -161,7 +165,10 @@ export function newGame(
     log: [],
     relations: {},
   }
-  log(s, profiles[player].name + ' tahtına geçtiniz. Halkınız ilk buyruğunuzu bekliyor.')
+  if (collapse) {
+    for (const school of Object.values(s.schools)) school.known.push('bronze', 'writing')
+    log(s, 'MÖ 1200 · Deniz Kavimleri yaklaşıyor. Kilikya için ilk sevkiyatı 5. turdan önce yapın.')
+  } else log(s, profiles[player].name + ' tahtına geçtiniz. Halkınız ilk buyruğunuzu bekliyor.')
   return s
 }
 
