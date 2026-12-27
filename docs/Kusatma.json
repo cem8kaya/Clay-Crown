@@ -1,0 +1,414 @@
+{
+  "format": "clay-crown",
+  "version": 5,
+  "mapId": "near-east-1",
+  "id": "2ab5e9c5b515b24e92b2ef433826ecd8",
+  "title": "Susa · Son hücum",
+  "kind": "manual",
+  "savedAt": 1798341108814,
+  "game": {
+    "scenario": "classic",
+    "aid": [
+      null,
+      null,
+      null
+    ],
+    "aiDistricts": true,
+    "strategy": "rulers",
+    "cultureVictory": true,
+    "difficulty": "easy",
+    "raidPeriod": 6,
+    "player": "babylon",
+    "cities": [
+      {
+        "id": "c0",
+        "name": "Babil",
+        "owner": "babylon",
+        "capital": true,
+        "tile": 435,
+        "pop": 8,
+        "hp": 100,
+        "loyalty": 100,
+        "salt": 4,
+        "irrigating": false,
+        "buildings": [
+          "ziggurat"
+        ]
+      },
+      {
+        "id": "c1",
+        "name": "Asur",
+        "owner": "assyria",
+        "capital": true,
+        "tile": 243,
+        "pop": 8,
+        "hp": 100,
+        "loyalty": 100,
+        "salt": 4,
+        "irrigating": false,
+        "buildings": [
+          "ziggurat"
+        ]
+      },
+      {
+        "id": "c2",
+        "name": "Hattuşa",
+        "owner": "hatti",
+        "capital": true,
+        "tile": 138,
+        "pop": 8,
+        "hp": 100,
+        "loyalty": 100,
+        "salt": 4,
+        "irrigating": false,
+        "buildings": [
+          "ziggurat",
+          "wall"
+        ]
+      },
+      {
+        "id": "c3",
+        "name": "Memfis",
+        "owner": "egypt",
+        "capital": true,
+        "tile": 548,
+        "pop": 8,
+        "hp": 100,
+        "loyalty": 100,
+        "salt": 4,
+        "irrigating": false,
+        "buildings": [
+          "ziggurat"
+        ]
+      },
+      {
+        "id": "c4",
+        "name": "Susa",
+        "owner": "elam",
+        "capital": true,
+        "tile": 472,
+        "pop": 8,
+        "hp": 9,
+        "loyalty": 100,
+        "salt": 4,
+        "irrigating": false,
+        "buildings": [
+          "ziggurat"
+        ]
+      },
+      {
+        "id": "c5",
+        "name": "Uruk",
+        "owner": "babylon",
+        "capital": false,
+        "tile": 532,
+        "pop": 4,
+        "hp": 100,
+        "loyalty": 88,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": []
+      },
+      {
+        "id": "c6",
+        "name": "Mari",
+        "owner": "assyria",
+        "capital": false,
+        "tile": 334,
+        "pop": 4,
+        "hp": 100,
+        "loyalty": 88,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": []
+      },
+      {
+        "id": "c7",
+        "name": "Ninova",
+        "owner": "assyria",
+        "capital": false,
+        "tile": 181,
+        "pop": 4,
+        "hp": 100,
+        "loyalty": 88,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": []
+      },
+      {
+        "id": "c8",
+        "name": "Karkamış",
+        "owner": "hatti",
+        "capital": false,
+        "tile": 205,
+        "pop": 4,
+        "hp": 100,
+        "loyalty": 88,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": []
+      },
+      {
+        "id": "c9",
+        "name": "Teb",
+        "owner": "egypt",
+        "capital": false,
+        "tile": 645,
+        "pop": 4,
+        "hp": 100,
+        "loyalty": 88,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": []
+      },
+      {
+        "id": "c10",
+        "name": "Anşan",
+        "owner": "elam",
+        "capital": false,
+        "tile": 539,
+        "pop": 4,
+        "hp": 100,
+        "loyalty": 88,
+        "salt": 0,
+        "irrigating": false,
+        "buildings": []
+      }
+    ],
+    "stocks": {
+      "babylon": {
+        "barley": 127,
+        "clay": 148,
+        "copper": 30,
+        "tin": 21,
+        "wood": 52,
+        "silver": 90
+      },
+      "assyria": {
+        "barley": 144,
+        "clay": 109,
+        "copper": 42,
+        "tin": 19,
+        "wood": 69,
+        "silver": 87
+      },
+      "hatti": {
+        "barley": 132,
+        "clay": 67,
+        "copper": 38,
+        "tin": 21,
+        "wood": 57,
+        "silver": 77
+      },
+      "egypt": {
+        "barley": 145,
+        "clay": 99,
+        "copper": 38,
+        "tin": 19,
+        "wood": 64,
+        "silver": 87
+      },
+      "elam": {
+        "barley": 125,
+        "clay": 103,
+        "copper": 42,
+        "tin": 19,
+        "wood": 65,
+        "silver": 88
+      }
+    },
+    "turn": 2,
+    "weather": "clear",
+    "serial": 10,
+    "units": [
+      {
+        "id": "u1",
+        "owner": "babylon",
+        "kind": "spear",
+        "tile": 501,
+        "hp": 100,
+        "moves": 0
+      },
+      {
+        "id": "u2",
+        "owner": "assyria",
+        "kind": "spear",
+        "tile": 241,
+        "hp": 100,
+        "moves": 3
+      },
+      {
+        "id": "u3",
+        "owner": "hatti",
+        "kind": "spear",
+        "tile": 140,
+        "hp": 100,
+        "moves": 3
+      },
+      {
+        "id": "u4",
+        "owner": "egypt",
+        "kind": "spear",
+        "tile": 546,
+        "hp": 100,
+        "moves": 3
+      },
+      {
+        "id": "u5",
+        "owner": "elam",
+        "kind": "spear",
+        "tile": 471,
+        "hp": 83,
+        "moves": 3
+      },
+      {
+        "id": "u6",
+        "owner": "babylon",
+        "kind": "ram",
+        "tile": 470,
+        "hp": 100,
+        "moves": 0
+      },
+      {
+        "id": "u7",
+        "owner": "babylon",
+        "kind": "chariot",
+        "tile": 503,
+        "hp": 31,
+        "moves": 0
+      },
+      {
+        "id": "u8",
+        "owner": "babylon",
+        "kind": "archer",
+        "tile": 407,
+        "hp": 100,
+        "moves": 0
+      },
+      {
+        "id": "u9",
+        "owner": "babylon",
+        "kind": "spear",
+        "tile": 437,
+        "hp": 100,
+        "moves": 3
+      }
+    ],
+    "schools": {
+      "babylon": {
+        "goal": null,
+        "progress": {},
+        "known": [],
+        "prestige": 4,
+        "law": null,
+        "lawTurn": 0
+      },
+      "assyria": {
+        "goal": "siege",
+        "progress": {
+          "bronze": 5
+        },
+        "known": [],
+        "prestige": 5,
+        "law": null,
+        "lawTurn": 0
+      },
+      "hatti": {
+        "goal": "iron",
+        "progress": {
+          "bronze": 4
+        },
+        "known": [],
+        "prestige": 4,
+        "law": null,
+        "lawTurn": 0
+      },
+      "egypt": {
+        "goal": "calendar",
+        "progress": {
+          "drainage": 4
+        },
+        "known": [],
+        "prestige": 4,
+        "law": null,
+        "lawTurn": 0
+      },
+      "elam": {
+        "goal": "writing",
+        "progress": {
+          "writing": 4
+        },
+        "known": [],
+        "prestige": 4,
+        "law": null,
+        "lawTurn": 0
+      }
+    },
+    "culturalWinner": null,
+    "treaties": [],
+    "truces": [],
+    "pending": null,
+    "stele": false,
+    "routes": [],
+    "log": [
+      {
+        "text": "Babil • Okçu → Elam Susa −19",
+        "turn": 2
+      },
+      {
+        "text": "Babil • Tunç Savaş Arabası → Elam Susa −36 • Karşılık −11",
+        "turn": 2
+      },
+      {
+        "text": "Elam • Mızraklı Piyade → Babil Tunç Savaş Arabası −47 • Karşılık −17",
+        "turn": 1
+      },
+      {
+        "text": "Babil • Tunç Savaş Arabası → Elam Susa −36 • Karşılık −11",
+        "turn": 1
+      },
+      {
+        "text": "Babil ile Elam arasında savaş başladı.",
+        "turn": 1
+      },
+      {
+        "text": "Babil • Mızraklı Piyade sefere hazır.",
+        "turn": 1
+      },
+      {
+        "text": "Babil • Okçu sefere hazır.",
+        "turn": 1
+      },
+      {
+        "text": "Babil • Tunç Savaş Arabası sefere hazır.",
+        "turn": 1
+      },
+      {
+        "text": "Babil • Koçbaşı sefere hazır.",
+        "turn": 1
+      },
+      {
+        "text": "Babil tahtına geçtiniz. Halkınız ilk buyruğunuzu bekliyor.",
+        "turn": 1
+      }
+    ],
+    "relations": {
+      "babylon:elam": "war"
+    }
+  },
+  "view": {
+    "camera": {
+      "x": 41.15,
+      "z": 21.15,
+      "span": 9.1,
+      "tilt": 0.9
+    },
+    "selection": {
+      "unit": "u9"
+    },
+    "layer": "normal",
+    "grid": true,
+    "nodes": false,
+    "unread": false
+  }
+}

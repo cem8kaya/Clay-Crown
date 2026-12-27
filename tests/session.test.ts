@@ -70,7 +70,7 @@ test('Kanal, ticaret ve hareket hakları yüklemeden sonra aynı tur sonucunu ü
 test('Geçersiz sürüm, bozuk durum ve hatalı başvurular reddedilir', () => {
   const save = record()
   for (const corrupt of [
-    { version: 5 },
+    { version: 6 },
     { mapId: 'foreign' },
     { id: 'other' },
     { title: '' },
@@ -178,12 +178,13 @@ test('Eski kayıt dönüştürülürken mevcut tur için geriye dönük karar ya
   } = original.game
   assert.equal(pending?.kind, 'flood')
   const migrated = parseSave(JSON.stringify({ ...original, version: 1, game: previous }), map)
-  assert.equal(migrated.version, 4)
+  assert.equal(migrated.version, 5)
   assert.deepEqual(migrated.game, {
     ...previous,
     cultureVictory: false,
     scenario: 'classic',
     strategy: 'legacy',
+    aiDistricts: false,
     aid: [null, null, null],
     culturalWinner: null,
     schools: emptySchools(),
@@ -240,12 +241,13 @@ test('Hukuk steli yalnız oyuncunun şehirlerine her tur iki ek sadakat sağlar'
 test('İkinci sürümdeki Susa seferi önceki kurallar ve diplomasiyle devam eder', () => {
   const raw = readFileSync('docs/Susa.json', 'utf8')
   const s = parseSave(raw, map)
-  assert.equal(s.version, 4)
+  assert.equal(s.version, 5)
   assert.deepEqual(s.game, {
     ...JSON.parse(raw).game,
     cultureVictory: false,
     scenario: 'classic',
     strategy: 'legacy',
+    aiDistricts: false,
     aid: [null, null, null],
     culturalWinner: null,
     schools: emptySchools(),

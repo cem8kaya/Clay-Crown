@@ -5,7 +5,8 @@ import { completed, Archive, browserStorage, snapshot, uid, VOLUME, type GameSav
 import type { Rules } from './types'
 import { createWorld, makeMap } from './world'
 import { newGame, profiles, toggleCanal } from './engine'
-import { command, deploy, endTurn, pathfind, reachable, troops } from './simulation'
+import { showBattle } from './ui/battle'
+import { command, deploy, endTurn, forecast, fortify, pathfind, reachable, troops } from './simulation'
 import { createSound } from './audio'
 import { icon, type Icon, typeIcon } from './ui/icons'
 import { showOutcome } from './ui/laws'
@@ -146,6 +147,7 @@ function dispatch(fn: () => Result) {
   if (result.sfx) sound.play(result.sfx)
   if (s.units.length > before && s.units.at(-1)?.owner === s.player) sel = { unit: s.units.at(-1)!.id }
   refresh()
+  if (result.battle) world.battle(result.battle)
   info(result.msg)
   autosave()
   check()
@@ -173,7 +175,7 @@ function nextTurn() {
   }
   close()
   const previous = s.log[0]
-  endTurn(s)
+  endTurn(s, (event) => world.battle(event))
   const news = s.log[0] !== previous
   unread = unread || news
   refresh()
@@ -213,7 +215,12 @@ function pick(id: number) {
       panel('diplomacy', side)
       return
     }
-    dispatch(() => command(s, u, id))
+    const order = () => dispatch(() => command(s, u, id))
+    const battle = side && side !== s.player ? forecast(s, u, id) : null
+    if (battle) {
+      showBattle(modal, s, battle, order, close)
+      modal.showModal()
+    } else order()
   } else if (c && (!target || target === u)) select({ city: c.id })
   else if (target) select({ unit: target.id })
   else select({ tile: id })
@@ -243,7 +250,7 @@ function pop(key: string) {
           item('save', 'Save', 'Oyunu kaydet') +
           item('records', 'ScrollText', 'Kayıtlı oyunlar') +
           item('menu', 'Menu', 'Oyun menüsü') +
-          '<p>Mesopotamia · v1.0.0</p>'
+          '<p>Mesopotamia · v1.1.0</p>'
       break
     case 'layers':
       title = 'Harita katmanları'
@@ -322,7 +329,7 @@ function act(a: string) {
     return
   }
   closePopup()
-  if (finished && ['build', 'train', 'end', 'diplomacy', 'talk', 'canal'].includes(key)) {
+  if (finished && ['build', 'train', 'end', 'diplomacy', 'talk', 'canal', 'fortify'].includes(key)) {
     act('results')
     return
   }
@@ -359,6 +366,12 @@ function act(a: string) {
     case 'crisis':
       if (s.scenario === 'collapse') panel('crisis')
       break
+    case 'fortify': {
+      const u = unit()
+      if (u) dispatch(() => fortify(s, u))
+      break
+    }
+    case 'palace':
     case 'academy':
     case 'standings':
     case 'laws':
@@ -454,6 +467,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Enter' && e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible'))
     return
   const k: Record<string, string> = {
+    KeyM: 'palace',
     KeyV: 'crisis',
     KeyR: 'academy',
     KeyF: 'sky',

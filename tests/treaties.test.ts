@@ -141,6 +141,7 @@ test('Susa örneği tek bir kayıt üzerinden hem haraç hem vasallık seçeneğ
   const archive = { ...source.game, map }
   const canonical = game()
   canonical.strategy = 'legacy'
+  canonical.aiDistricts = false
   canonical.cultureVictory = false
   canonical.raidPeriod = 6
   siege(canonical)

@@ -1,4 +1,5 @@
 import type {
+  BattleEvent,
   Building,
   City,
   Doctrine,
@@ -240,21 +241,83 @@ export function defensePower(s: State, n: Side, k: Troop): number {
   return troops[k].defense + (hasTech(s, n, 'iron') ? 4 : 0)
 }
 
+export function fortify(s: State, u: Unit): Result {
+  if (!s.units.includes(u) || u.owner !== s.player)
+    return fail('Yalnız kendi birliklerinize emir verebilirsiniz.')
+  if (
+    s.culturalWinner ||
+    crisisOutcome(s) ||
+    (s.scenario === 'classic' &&
+      (s.cities.every((c) => c.owner === s.player) || !s.cities.some((c) => c.owner === s.player)))
+  )
+    return fail('Sefer sona erdi.')
+  if (u.fortified || u.moves !== troops[u.kind].moves)
+    return fail('Yalnız tüm hareket hakkı duran birlikler mevzilenebilir.')
+  u.moves = 0
+  u.fortified = true
+  const msg = troops[u.kind].name + ' mevzilendi. Bu tur +8 savunma, tur sonunda +8 can.'
+  log(s, msg)
+  return { ok: true, msg }
+}
+
 const counters: Partial<Record<Troop, Troop>> = { spear: 'chariot', chariot: 'archer', archer: 'spear' }
-function damage(s: State, u: Unit, v: Unit) {
+function damage(s: State, u: Unit, v: Unit, modifiers?: string[]) {
   const t = s.map.tiles[v.tile]
   const bonus = (counters[u.kind] === v.kind ? 18 : 0) + (v.kind === 'ram' ? 10 : 0)
-  const cover =
-    (t.biome === 'mountain' ? 9 : t.biome === 'marsh' ? 4 : 0) +
-    (s.cities.some((c) => c.tile === v.tile) ? 7 : 0)
-  return Math.max(
-    8,
-    Math.round(
-      (attackPower(s, u.owner, u.kind) + bonus) * (0.75 + u.hp / 400) -
-        defensePower(s, v.owner, v.kind) * 0.5 -
-        cover,
-    ),
-  )
+  const cover = t.biome === 'mountain' ? 9 : t.biome === 'marsh' ? 4 : 0
+  const garrison = s.cities.some((c) => c.tile === v.tile) ? 7 : 0
+  const power = attackPower(s, u.owner, u.kind)
+  const defense = defensePower(s, v.owner, v.kind) + (v.fortified ? 8 : 0)
+  if (modifiers) {
+    if (power > troops[u.kind].attack) modifiers.push('Silahlar +' + (power - troops[u.kind].attack))
+    if (bonus) modifiers.push(bonus === 18 ? 'Tür üstünlüğü +18' : 'Koçbaşına karşı +10')
+    if (cover) modifiers.push(cover === 9 ? 'Dağ −9' : 'Bataklık −4')
+    if (garrison) modifiers.push('Garnizon −7')
+    if (v.fortified) modifiers.push('Mevzi −4')
+  }
+  return Math.max(8, Math.round((power + bonus) * (0.75 + u.hp / 400) - defense * 0.5 - cover - garrison))
+}
+
+// Compute the exchange at the actual firing position. The event retains the
+// original flags and HP even when the city changes hands or a unit disappears.
+function exchange(s: State, u: Unit, v: City | Unit): BattleEvent {
+  const melee = dist(s, u.tile, v.tile) === 1
+  const event: BattleEvent = {
+    from: u.tile,
+    to: v.tile,
+    kind: u.kind,
+    attacker: u.owner,
+    defender: v.owner,
+    target: 'kind' in v ? v.kind : 'city',
+    attackerHP: u.hp,
+    defenderHP: v.hp,
+    hit: 0,
+    reply: 0,
+    outcome: 'hit',
+    modifiers: [],
+  }
+  const notes = event.modifiers
+  if (!melee) notes.push('Menzil 2 · Karşılık yok')
+  if ('kind' in v) {
+    event.hit = Math.min(v.hp, damage(s, u, v, notes))
+    if (event.hit === v.hp) event.outcome = 'rout'
+    else if (melee) event.reply = Math.min(u.hp, Math.round(damage(s, v, u) * 0.45))
+  } else {
+    const ram = u.kind === 'ram'
+    const wall = v.buildings.includes('wall')
+    const barracks = v.district === 'barracks'
+    const base = ram ? 66 : u.kind === 'archer' ? 19 : Math.round(troops[u.kind].attack * 0.78)
+    const siege = hasTech(s, u.owner, 'siege') ? 12 : 0
+    const strike = Math.round((base + siege) * (wall ? (ram ? 0.82 : 0.57) : 1))
+    if (siege) notes.push('Kuşatma +12')
+    if (wall) notes.push(ram ? 'Sur −%18' : 'Sur −%43')
+    if (barracks) notes.push('İç kale −6')
+    event.hit = Math.min(v.hp - (melee ? 0 : 1), Math.max(1, strike - (barracks ? 6 : 0)))
+    if (event.hit === v.hp) event.outcome = u.owner === 'raider' ? 'plunder' : 'capture'
+    else if (melee) event.reply = Math.min(u.hp, ram ? 7 : wall ? 16 : 11)
+    else if (event.hit === v.hp - 1) notes.push('Son darbe için yaklaşın')
+  }
+  return event
 }
 function remove(s: State, u: Unit) {
   const i = s.units.indexOf(u)
@@ -277,69 +340,62 @@ function settleBorders(s: State) {
     return true
   })
 }
-function attack(s: State, u: Unit, v: City | Unit): Result {
-  const melee = dist(s, u.tile, v.tile) === 1
+function attack(s: State, u: Unit, v: City | Unit, battle: BattleEvent): Result {
+  const { hit, reply, outcome } = battle
   let msg =
     name(u.owner) +
     ' • ' +
     troops[u.kind].name +
     ' → ' +
-    ('kind' in v || name(v.owner) !== v.name ? name(v.owner) + ' ' : '')
-  let major = false
-  u.moves = 0
-  if ('kind' in v) {
-    const hit = Math.min(v.hp, damage(s, u, v))
-    const reply = melee ? Math.round(damage(s, v, u) * 0.45) : 0
-    msg += troops[v.kind].name + ' −' + hit
-    v.hp -= hit
-    if (v.hp <= 0) {
-      remove(s, v)
-      msg += ' • Birlik dağıldı.'
-    } else if (reply) {
-      u.hp -= reply
-      msg += ' • Karşılık −' + reply
-    }
-  } else {
-    const ram = u.kind === 'ram',
-      wall = v.buildings.includes('wall')
-    const base = ram ? 66 : u.kind === 'archer' ? 19 : Math.round(troops[u.kind].attack * 0.78)
-    const siege = base + (hasTech(s, u.owner, 'siege') ? 12 : 0)
-    const hit = Math.min(v.hp - (melee ? 0 : 1), Math.round(siege * (wall ? (ram ? 0.82 : 0.57) : 1)))
-    v.hp -= hit
-    msg += v.name + ' −' + hit
-    if (v.hp <= 0) {
-      major = true
-      if (u.owner === 'raider') {
-        const stock = s.stocks[v.owner]
-        stock.silver = Math.max(0, stock.silver - 15)
-        stock.barley = Math.max(0, stock.barley - 20)
-        v.pop = Math.max(1, v.pop - 1)
-        v.hp = 55
-        msg = 'İstilacılar ' + v.name + ' kentini yağmalayıp çekildi.'
-        remove(s, u)
-      } else {
-        v.owner = u.owner
-        v.hp = 50
-        v.loyalty = 65
-        u.tile = v.tile
-        msg = name(u.owner) + ' ordusu ' + v.name + ' kentini fethetti.'
-        settleBorders(s)
-      }
-    } else if (melee) {
-      const loss = ram ? 7 : wall ? 16 : 11
-      u.hp -= loss
-      msg += ' • Karşılık −' + loss
-    }
-  }
-  if (u.hp <= 0) {
+    ('kind' in v || name(v.owner) !== v.name ? name(v.owner) + ' ' : '') +
+    ('kind' in v ? troops[v.kind].name : v.name) +
+    ' −' +
+    hit
+  v.hp -= hit
+  if ('kind' in v && outcome === 'rout') {
+    remove(s, v)
+    msg += ' • Birlik dağıldı.'
+  } else if ('pop' in v && outcome === 'plunder') {
+    const stock = s.stocks[v.owner]
+    stock.silver = Math.max(0, stock.silver - 15)
+    stock.barley = Math.max(0, stock.barley - 20)
+    v.pop = Math.max(1, v.pop - 1)
+    v.hp = 55
+    msg = 'İstilacılar ' + v.name + ' kentini yağmalayıp çekildi.'
     remove(s, u)
-    msg += ' • Saldıran birlik dağıldı.'
+  } else if ('pop' in v && outcome === 'capture' && u.owner !== 'raider') {
+    v.owner = u.owner
+    v.hp = 50
+    v.loyalty = 65
+    u.tile = v.tile
+    msg = name(u.owner) + ' ordusu ' + v.name + ' kentini fethetti.'
+    settleBorders(s)
+  } else if (reply) {
+    u.hp -= reply
+    msg += ' • Karşılık −' + reply
+    if (!u.hp) {
+      remove(s, u)
+      msg += ' • Saldıran birlik dağıldı.'
+    }
   }
-  if (major || u.owner === s.player || v.owner === s.player) log(s, msg)
-  return { ok: true, msg, sfx: u.kind === 'archer' && !melee ? 'arrow' : 'battle' }
+  if (
+    outcome === 'capture' ||
+    outcome === 'plunder' ||
+    battle.attacker === s.player ||
+    battle.defender === s.player
+  )
+    log(s, msg)
+  return { ok: true, msg, battle, sfx: dist(s, battle.from, battle.to) > 1 ? 'arrow' : 'battle' }
 }
 
-function execute(s: State, u: Unit, tile: number): Result {
+interface Order {
+  move: Unit
+  crossed: boolean
+  strike?: { target: Unit | City; battle: BattleEvent }
+}
+
+// March on a temporary piece. Only execute() is allowed to commit an order.
+function plan(s: State, u: Unit, tile: number): Order | Result {
   if (!s.units.includes(u)) return fail('Bu birlik artık sahada değil.')
   if (!u.moves) return fail('Hareket hakkı bitti. Sonraki turu bekleyin.')
   if (!s.map.tiles[tile] || s.map.tiles[tile].biome === 'sea') return fail('Birlikler açık denize giremez.')
@@ -350,23 +406,42 @@ function execute(s: State, u: Unit, tile: number): Result {
   if (v && u.owner === v.owner && 'kind' in v) return fail('Hücrede zaten bir birlik var.')
   const path = pathfind(s, u, tile)
   if (!path.length) return fail('Hedefe açık kara yolu yok.')
-  const start = u.tile
-  let crossed = false
+  const move = { ...u }
+  const order: Order = { move, crossed: false }
   for (const id of path.slice(1)) {
-    if (!u.moves) break
-    if (v && v.owner !== u.owner && id === tile) return attack(s, u, v)
+    if (!move.moves) break
+    if (v && v.owner !== u.owner && id === tile) {
+      order.strike = { target: v, battle: exchange(s, move, v) }
+      move.moves = 0
+      return order
+    }
     const t = s.map.tiles[id],
       cost = terrain(u, t)
-    if (cost > u.moves) break
-    u.moves -= cost
-    u.tile = id
-    if (t.river && t.y < 0.04) crossed = true
+    if (cost > move.moves) break
+    move.moves -= cost
+    move.tile = id
+    if (t.river && t.y < 0.04) order.crossed = true
   }
-  if (start === u.tile) return fail('Araziyi geçmek için hareket puanı yetersiz.')
+  if (u.tile === move.tile) return fail('Araziyi geçmek için hareket puanı yetersiz.')
+  return order
+}
+
+export function forecast(s: State, u: Unit, tile: number): BattleEvent | null {
+  if (u.owner !== s.player || !occupant(s, tile)) return null
+  const order = plan(s, u, tile)
+  return 'move' in order ? (order.strike?.battle ?? null) : null
+}
+
+function execute(s: State, u: Unit, tile: number): Result {
+  const order = plan(s, u, tile)
+  if (!('move' in order)) return order
+  u.tile = order.move.tile
+  u.moves = order.move.moves
+  if (order.strike) return attack(s, u, order.strike.target, order.strike.battle)
   return {
     ok: true,
     msg: u.tile === tile ? 'Birlik hedefe ulaştı.' : 'Birlik ilerledi. Sonraki tur yeniden emir verin.',
-    sfx: crossed ? 'splash' : u.kind === 'chariot' || u.kind === 'ram' ? 'wheel' : 'step',
+    sfx: order.crossed ? 'splash' : u.kind === 'chariot' || u.kind === 'ram' ? 'wheel' : 'step',
   }
 }
 export function command(s: State, u: Unit, tile: number): Result {
@@ -511,7 +586,7 @@ function foreignPolicy(s: State) {
 
 // Prefer local threats to marching through another army. Siege engines seek
 // cities. The same order resolution and movement budget applies to every side.
-function march(s: State, u: Unit) {
+function march(s: State, u: Unit, onBattle?: (event: BattleEvent) => void) {
   const raid = u.owner === 'raider'
   const ruler = s.strategy === 'rulers' && u.owner !== 'raider' ? u.owner : null
   const towns = ruler ? cities(s, ruler) : []
@@ -534,7 +609,12 @@ function march(s: State, u: Unit) {
     )
   }
   targets.sort((a, b) => priority(a) - priority(b))
-  for (const t of targets) if (execute(s, u, t.tile).ok) return
+  for (const t of targets) {
+    const result = execute(s, u, t.tile)
+    if (!result.ok) continue
+    if (result.battle?.defender === s.player) onBattle?.(result.battle)
+    return
+  }
 }
 
 function invade(s: State) {
@@ -563,7 +643,7 @@ export function weatherAt(turn: number): Weather {
   return turn % 9 === 0 ? 'sand' : turn % 7 === 0 ? 'rain' : 'clear'
 }
 
-export function endTurn(s: State): void {
+export function endTurn(s: State, onBattle?: (event: BattleEvent) => void): void {
   if (s.culturalWinner || crisisOutcome(s)) return
   economy(s)
   settleBorders(s)
@@ -572,14 +652,17 @@ export function endTurn(s: State): void {
     if (n !== s.player) council(s, n, i)
   })
   for (const u of [...s.units]) {
-    if (u.owner !== s.player && s.units.includes(u)) march(s, u)
+    if (u.owner !== s.player && s.units.includes(u)) march(s, u, onBattle)
   }
   for (const c of s.cities) {
     if (!s.units.some((u) => atWar(s, c.owner, u.owner) && dist(s, c.tile, u.tile) <= 2))
       c.hp = Math.min(100, c.hp + 6)
   }
   for (const u of s.units) {
-    if (
+    if (u.fortified) {
+      u.hp = Math.min(100, u.hp + 8)
+      delete u.fortified
+    } else if (
       u.moves === troops[u.kind].moves &&
       s.cities.some((c) => c.owner === u.owner && dist(s, c.tile, u.tile) <= 2)
     )

@@ -1,3 +1,4 @@
+import { districts } from '../engine/districts'
 import { crisisOutcome, finalTurn, relief, waves } from '../engine/collapse'
 import { emptySchools, laws, topics, threshold } from '../types/knowledge'
 import type { State, MapData, Pose, Selection, Layer, Nation, Tech } from '../types'
@@ -18,7 +19,7 @@ export type View = {
 }
 export type GameSave = {
   format: 'clay-crown'
-  version: 4
+  version: 5
   mapId: 'near-east-1'
   id: string
   kind: 'auto' | 'manual'
@@ -55,7 +56,7 @@ export function snapshot(
   const { map, ...game } = state
   return {
     format: 'clay-crown',
-    version: 4,
+    version: 5,
     mapId: 'near-east-1',
     id,
     title,
@@ -80,7 +81,7 @@ export function parseSave(raw: string, map: MapData): GameSave {
   check(raw.length <= maxBytes)
   const d: Omit<GameSave, 'version'> & { version: number } = JSON.parse(raw)
   check(object(d) && d.format === 'clay-crown')
-  if (![1, 2, 3, 4].includes(d.version) || d.mapId !== 'near-east-1')
+  if (![1, 2, 3, 4, 5].includes(d.version) || d.mapId !== 'near-east-1')
     throw new Error('Kayıt sürümü veya haritası bu oyunla uyumlu değil.')
   check(
     isId(d.id) &&
@@ -99,6 +100,8 @@ export function parseSave(raw: string, map: MapData): GameSave {
     Object.assign(s, { schools: emptySchools(), culturalWinner: null, cultureVictory: false })
   if (d.version < 4 && object(s))
     Object.assign(s, { scenario: 'classic', strategy: 'legacy', aid: [null, null, null] })
+  if (d.version < 5 && object(s)) s.aiDistricts = false
+  check(object(s) && typeof s.aiDistricts === 'boolean')
   check(object(s) && nations.includes(s.player) && int(s.turn, 1) && int(s.serial, 1))
   check(Object.keys(levels).includes(s.difficulty) && [0, 4, 6].includes(s.raidPeriod))
   check(['clear', 'rain', 'sand'].includes(s.weather))
@@ -125,6 +128,22 @@ export function parseSave(raw: string, map: MapData): GameSave {
         c.buildings.every((b) => Object.keys(buildings).includes(b)) &&
         new Set(c.buildings).size === c.buildings.length,
     )
+    if (d.version < 5) {
+      delete c.project
+      delete c.district
+    }
+    if (c.district !== undefined)
+      check(typeof c.district === 'string' && Object.hasOwn(districts, c.district))
+    if (c.project !== undefined) {
+      const p = c.project
+      check(
+        c.district === undefined &&
+          object(p) &&
+          typeof p.kind === 'string' &&
+          Object.hasOwn(districts, p.kind) &&
+          int(p.remaining, 1, districts[p.kind].duration),
+      )
+    }
     check(typeof c.irrigating === 'boolean' && (!c.irrigating || c.buildings.includes('canal')))
   })
   const ids = new Set<string>(),
@@ -140,6 +159,8 @@ export function parseSave(raw: string, map: MapData): GameSave {
     check(
       (nations.includes(u.owner as Nation) || u.owner === 'raider') && Object.keys(troops).includes(u.kind),
     )
+    if (d.version < 5) delete u.fortified
+    check(u.fortified === undefined || (u.fortified === true && u.owner === s.player && u.moves === 0))
     check(int(u.hp, 1, 100) && int(u.moves, 0, troops[u.kind].moves))
     check(
       int(u.tile, 0, map.tiles.length - 1) && map.tiles[u.tile].biome !== 'sea' && !occupied.has(u.tile),
@@ -216,7 +237,7 @@ export function parseSave(raw: string, map: MapData): GameSave {
   if (selection.unit !== undefined) check(ids.has(selection.unit))
   if (selection.city !== undefined) check(s.cities.some((c) => c.id === selection.city))
   if (selection.tile !== undefined) check(int(selection.tile, 0, map.tiles.length - 1))
-  return { ...d, version: 4 }
+  return { ...d, version: 5 }
 }
 
 function validateKnowledge(s: GameSave['game']) {

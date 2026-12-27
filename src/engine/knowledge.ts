@@ -23,7 +23,11 @@ export function science(s: State, n: Nation): number {
   if (!count) return 0
   const known = s.schools[n].known
   return (
-    2 + count + archives(s, n) * (known.includes('writing') ? 4 : 2) + (known.includes('astronomy') ? 2 : 0)
+    2 +
+    count +
+    s.cities.filter((c) => c.owner === n && c.district === 'library').length * 4 +
+    archives(s, n) * (known.includes('writing') ? 4 : 2) +
+    (known.includes('astronomy') ? 2 : 0)
   )
 }
 
@@ -32,6 +36,7 @@ export function renown(s: State, n: Nation): number {
   for (const city of s.cities) {
     if (city.owner !== n) continue
     points++
+    if (city.district === 'library') points += 2
     if (city.buildings.includes('ziggurat')) points += 2
     if (city.buildings.includes('temple')) points += 2
     if (city.buildings.includes('archive')) points += 3

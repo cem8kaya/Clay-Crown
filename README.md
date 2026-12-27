@@ -1,6 +1,6 @@
 # Mesopotamia · Cradle of Empires
 
-**v1.0.0 · Türkçe, tek oyunculu, sıra tabanlı 3B strateji**
+**v1.1.0 · Türkçe, tek oyunculu, sıra tabanlı 3B strateji**
 
 **İmparatorluklar** ile MÖ 1792’de bir hanedanın başına geçin. İki nehir arasındaki tarlaları sulayın, komşularınızla kalay ticareti yapın ve sınır şehirlerinde nüfuzunuzu artırın. On bir şehri yönetiminiz altında birleştirerek veya yazıcılarınızın destanlarını bütün ülkelere yayarak kazanabilirsiniz. Son şehrinizin düşmesi oyunu bitirir.
 
@@ -8,13 +8,13 @@
 
 İki senaryo da tarihsel kurgudur. Coğrafya ve mesafeler 32 × 22 hücreye uyarlanmıştır. Hükümdarlar, yapılar, siyasal sınırlar ve akınlar farklı dönemlerden seçilmiştir. Hükümdarların görev süreleri, yerleşimlerin önemi ve çıkarma tarihleri oyun için uyarlanmıştır.
 
-![Nil Deltası’na yaklaşan gemiler ve Memfis](docs/delta.webp)
+![Babil Sarayı’nda bölge seçimi](docs/palace.webp)
 
 [Sürüm geçmişi](CHANGELOG.md) · [Teknik envanter](docs/ARCHITECTURE_AND_ASSETS.md) · [Lisans](LICENSE)
 
 ## Başlangıç
 
-**Hazır HTML** · `npm run offline` ile üretilen `Mesopotamia-v1.0.0.html` dosyasını cihazınıza indirip güncel bir WebGL 2 tarayıcısında açın. Kod, görseller, yazı tipleri ve lisanslar içine gömülüdür. Yerel HTML dosyalarını kısıtlayan kurumsal tarayıcılarda HTTP üzerinden sunulan sürümü kullanın.
+**Hazır HTML** · `npm run offline` ile üretilen `Mesopotamia-v1.1.0.html` dosyasını cihazınıza indirip güncel bir WebGL 2 tarayıcısında açın. Kod, görseller, yazı tipleri ve lisanslar içine gömülüdür. Yerel HTML dosyalarını kısıtlayan kurumsal tarayıcılarda HTTP üzerinden sunulan sürümü kullanın.
 
 **Statik paket** · `npm run build` ile üretilen `dist/` dizinindeki `index.html`, `assets/`, `licenses/` ile tüm görsel dosyalarını aynı dizin yapısıyla barındırma alanına kopyalayın. Dosyalar bir alan adının kökünde veya alt dizininde çalışır. HTTP(S) üzerinden `index.html` adresini açın. Sunucunun JS modülleri için doğru MIME türünü verdiğinden emin olun. Bir uygulama sunucusu, veritabanı, CDN veya API anahtarı gerekmez.
 
@@ -29,15 +29,34 @@ Terminaldeki yerel Vite adresini açın. Sürümü doğrulamak ve yayınlamak i�
 
 | Komut | Sonuç |
 |---|---|
-| `npm test` | Harita, ekonomi, savaş, diplomasi, kararlar, teknoloji, yasalar, zafer, yapay zekâ, kayıtlar, dokunmatik giriş ve ayrıntı düzeyleri için 75 otomatik test |
+| `npm test` | Harita, ekonomi, savaş, diplomasi, kararlar, teknoloji, yasalar, zafer, yapay zekâ, kayıtlar, dokunmatik giriş ve ayrıntı düzeyleri için 96 otomatik test |
 | `npm run build` | TypeScript denetimi ve `dist/` statik çıktısı |
 | `npm run preview` | Mevcut `dist/` dizinini yerel HTTP ile sunar |
-| `npm run offline` | Tüm çalışma zamanı bağımlılıkları gömülü `Mesopotamia-v1.0.0.html` üretir |
+| `npm run offline` | Tüm çalışma zamanı bağımlılıkları gömülü `Mesopotamia-v1.1.0.html` üretir |
 | `npm run format` | Prettier ile kaynak dosyaları biçimlendirir |
 
 Tekrarlanabilir kurulum için kilit dosyasıyla `npm ci` da kullanılabilir. Geliştirme Node.js 24 ve npm 11 üzerinde yapıldı.
 
+## Şehirlerinize yön verin
+
+Sol üstteki hükümdar portresine basın veya **M** tuşunu kullanın. **Saray → Şehirler** ekranında bir şehir seçin. **Haritada göster** seçili şehri kameranın merkezine getirir. Şehir kartındaki **Bölge kur** düğmesi de doğrudan inşaat seçeneklerini açar.
+
+Her şehirde bir kalıcı özel bölge kurabilirsiniz. Normal binalar için ayrıca **İnşa Et** seçeneği vardır. Örneğin Babil’de sulama kanalının tuz etkisini azaltmak için teras bahçeleri kurun. Uruk’ta arpa fazlasını çarşıyla gümüşe dönüştürün. Kuşatma beklediğiniz şehirde iç kaleyi, araştırmayı hızlandırmak istediğinizde kraliyet arşivini seçin. [Maliyetler ve süreler](docs/ECONOMY.md#özel-bölgeler) iki senaryoda da aynıdır.
+
+**Saray → Hazine** her şehrin net üretimini, ordu giderlerini, dış ilişkileri ve tahmini stokları gösterir. Bir şehir adına basarak o şehrin yönetimine dönebilirsiniz. Şehir el değiştirirse inşaat ve yerel mimari korunur.
+
+## Susa kuşatmasını oynayın
+
+![Son hücumun kayıpları ve fetih koşulları](docs/battle.webp)
+
+1. [Susa · Son hücum](docs/Kusatma.json) dosyasını indirin. **Kayıtlı Oyunlar → JSON içe aktar → Yükle** yolunu izleyin.
+2. Babil’in mızraklı piyadesi seçili gelir. **Susa** adına basın. Saldırıyı onaylamadan önce her iki tarafın kaybını ve fetih sonucunu görebilirsiniz.
+3. **Vazgeç** seçerseniz birlik yerinde kalır ve hareket hakkı korunur. **Şehri fethet** ile son 9 savunmayı da indirin. Şehir 50 savunma ve 65 sadakatle Babil’e katılır.
+4. Başka bir taktik denemek için kaydı tekrar yükleyin. Tam hareket hakkına sahip birliği **Mevzilen** emriyle savunmaya geçirin. O tur 8 ek savunma kazanır. Hayatta kalırsa tur sonunda en fazla 8 can yeniler.
+
 ## Deniz Kavimleri
+
+![Nil Deltası’na yaklaşan gemiler ve Memfis](docs/delta.webp)
 
 **Yeni Oyun → Deniz Kavimleri** yolunu izleyin. Beş devlet de tunç metalürjisi ve yazıcı okullarıyla başlar. Bir tur bir mevsimdir. Klasik seferin fetih ve itibar hedefleri yerine, 18 mevsimin sonunda hâlâ en az bir şehriniz olması ve en az iki zamanında sevkiyat yapmanız gerekir. Sonuç 19. turun başında gösterilir. İki kıyı yardımsız kaldığında veya son şehir düştüğünde daha erken kaybedersiniz.
 
@@ -136,7 +155,7 @@ Bu döngü 12 turda bir tekrar eder. 32 gümüş ödeyip hukuk stelini ilan etti
 
 ## Kaydetme ve devam etme
 
-Kayıt biçimi 4, önceki üç biçimi açar. v0.1.1 ve v0.2 seferlerinde yalnız fetihle kazanma kuralı korunur. Araştırmaya kaldığınız turda başlarsınız. v0.3 seferlerinde kültürel zafer ayarı, araştırmalar, itibar ve yasalar korunur. Eski kayıtlar önceki rakip davranışlarıyla devam eder. Yeni kayıtlar senaryoyu ve sevkiyatları da saklar. Eski sürüme geri dönecekseniz önce eski sürümden JSON yedeği alın.
+Kayıt biçimi 5, önceki dört biçimi açar. Özel bölgeler, kalan inşaat süreleri ve mevzi emirleri kaydedilir. 1–4 biçimlerinden yüklenen seferlerde oyuncu bölge kurabilir. Rakipler bu seferlerde yeni bölgelere yatırım yapmaz. v0.1.1 ve v0.2 seferlerinde yalnız fetihle kazanma kuralı korunur. Araştırmaya kaldığınız turda başlarsınız. v0.3 seferlerinde kültürel zafer ayarı, araştırmalar, itibar ve yasalar korunur. Eski kayıtlar önceki rakip davranışlarıyla devam eder. Yeni kayıtlar senaryoyu ve sevkiyatları da saklar. Eski sürüme geri dönecekseniz önce eski sürümden JSON yedeği alın.
 
 - **Devam Et** öncelikle en son oynadığınız, henüz sonuçlanmamış seferi açar. Oyun turu, birliklerin kalan hareket hakları, kaynaklar, şehirler, diplomasi, olay günlüğü, kamera, katman ve seçiminiz korunur.
 - **Otomatik kayıt** yeni sefer için ayrı bir yer açar. Başarılı emirler ve tur sonu hemen kaydedilir. Yeni bir oyun açtığınızda eski sefere **Kayıtlı Oyunlar** üzerinden dönebilirsiniz.
@@ -154,6 +173,7 @@ Kayıtlar aynı cihaz, tarayıcı profili ve site adresiyle erişilebilen yerel 
 | Kamera eğimi | Q / E, sağ düğmeyle sürükle veya Ayarlar |
 | Başkent ve seçim | Home veya küçük haritadaki pusula, hedef simgesi |
 | Deniz Kavimleri ve sevkiyatlar | Gemi simgesi veya V |
+| Saray, şehir yönetimi ve hazine | Hükümdar portresi veya M |
 | Bilgelik Evi, gök takvimi | R, F |
 | Diplomasi, şehirler, birlikler | T, C, B |
 | Günlük, katmanlar, yardım | G, L, H |
@@ -174,7 +194,7 @@ Three.js r180 ve WebGL 2 üzerinde ACES Filmic kullanılır. Aşağıdaki MIT li
 | `atmosphere_sky.glsl` | [Three.js Sky.js](https://github.com/mrdoob/three.js/blob/r180/examples/jsm/objects/Sky.js) · Three.js yazarları, Simon Wallner, [Preetham modeli](http://simonwallner.at/project/atmospheric-scattering/) | Rayleigh ve Mie saçılımı, güneş açısı ve ufuk rengi |
 | `fog_haze.glsl` | [Godot 4.4 ileri çizim shader’ı](https://github.com/godotengine/godot/blob/4.4/servers/rendering/renderer_rd/shaders/forward_clustered/scene_forward_clustered.glsl) · Godot Engine katkıcıları, Juan Linietsky, Ariel Manzur | Yükseklik düşümü, nehir sisi, mesafe ve sıcak hava pusu |
 
-Arazi yükseklikleri, bitkiler, şehirler, kervanlar, tekneler, askerler ve küçük harita oyun içinde üretilir. Şehir yönetimindeki Mezopotamya, Anadolu ve Nil manzaraları bu proje için oluşturulmuş durağan illüstrasyonlardır. Kaynak ve devlet simgeleri özel SVG’lerdir. Diğer simgeler Lucide, yerel yazı tipleri Cinzel, Alegreya ve Source Sans 3’tür. Antlaşmalardaki çivi yazısı işaretleri Noto Sans Cuneiform ile çizilir. Tablet başlığı konuya göre değişen simgesel bir düzenlemedir. Antlaşma metinleri Türkçedir. Bunların lisansları `public/licenses/` altındadır.
+Arazi yükseklikleri, bitkiler, şehirler, kervanlar, tekneler, askerler ve küçük harita oyun içinde üretilir. Şehir yönetimindeki Mezopotamya, Anadolu ve Nil manzaraları bu proje için oluşturulmuş durağan illüstrasyonlardır. İki dönemin on hükümdar portresi ile dört birlik ve dört bölge illüstrasyonu bu oyun için üretildi. Portreler sanatçı yorumudur. Kaynak ve devlet simgeleri özel SVG’lerdir. Diğer simgeler Lucide, yerel yazı tipleri Cinzel, Alegreya ve Source Sans 3’tür. Antlaşmalardaki çivi yazısı işaretleri Noto Sans Cuneiform ile çizilir. Tablet başlığı konuya göre değişen simgesel bir düzenlemedir. Antlaşma metinleri Türkçedir. Bunların lisansları `public/licenses/` altındadır.
 
 ## Teknik notlar
 
@@ -184,6 +204,7 @@ Arazi yükseklikleri, bitkiler, şehirler, kervanlar, tekneler, askerler ve kü�
 - [Antlaşma testleri](tests/treaties.test.ts) ve [karar testleri](tests/decisions.test.ts)
 - [Araştırma ve zafer testleri](tests/knowledge.test.ts) ile [üretim ve savaş etkileri](tests/impacts.test.ts)
 - [Çöküş senaryosu](tests/collapse.test.ts), [rakipler](tests/strategy.test.ts), [dokunmatik giriş](tests/inputs.test.ts) ve [ayrıntı düzeyi](tests/detail.test.ts) testleri
+- [Bölgeler ve bütçe](tests/districts.test.ts), [taktik emirler](tests/tactics.test.ts), [mimari](tests/architecture.test.ts) ve [muharebe efektleri](tests/effects.test.ts) testleri
 - [Senaryo testleri](tests/campaign.test.ts) ve [kayıt testleri](tests/session.test.ts)
 
 En iyi sonuç için donanım hızlandırmalı masaüstü tarayıcı kullanın. Yazılımsal WebGL’de sabit arazi önbelleğe alınır. Özellikle yaklaşırken, haritayı taşırken ve tur değişiminde kare hızı düşebilir. Dar ekranlarda küçük harita gizlenir.
@@ -195,4 +216,4 @@ En iyi sonuç için donanım hızlandırmalı masaüstü tarayıcı kullanın. Y
 - **v0.2.0 · Diplomasi ve günlük yaşam** — Çivi yazılı antlaşmalar, ittifaklar, haraç, vasallık ve hanedan evlilikleri. Taşkın, kuraklık, tüccar loncası ve hukuk steli kararları.
 - **v0.3.0 · Teknoloji, hukuk ve kültür** — Tunç metalürjisi, drenaj, 60 tabanlı takvim ve astronomi, kuşatma mühendisliği, demir çağına geçiş ve kültürel zafer.
 - **v1.0.0 · Tam sürüm ve senaryo paketi** — Deniz Kavimleri ve Geç Tunç Çağı Çöküşü senaryosu, farklı stratejik yapay zekâ kişilikleri, ayrıntı düzeyleri, örnekli çizim optimizasyonları, kapsamlı dokunmatik ve geniş ekran desteği.
-
+- **v1.1.0 · Saray ve taktik muharebe** — Şehir uzmanlıkları ve çok turlu inşaat, hazine defteri, iki dönem için hükümdar portreleri, yerel mimari, saldırı önizlemesi, savaş efektleri ve mevzilenme.

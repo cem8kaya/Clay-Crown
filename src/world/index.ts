@@ -4,6 +4,7 @@ import { createMaterials } from '../shaders'
 import { clamp, nearest, terrainLimit } from './geography'
 import { scenicCache } from './cache'
 import { makeGround } from './land'
+import { battleEffects } from './effects'
 import { seaFleet } from './fleet'
 import { country } from './scenery'
 import { clear, overview, type DetailGroup } from './models'
@@ -58,6 +59,7 @@ export function createWorld(
   background.add(towns)
   live.add(worldGrid, borders, selection, hovering)
   const sail = boats(live, map),
+    fx = battleEffects(live, map),
     armada = seaFleet(live, map),
     caravans = commerce(live, g),
     troops = armies(live)
@@ -184,11 +186,14 @@ export function createWorld(
   window.addEventListener('blur', () => keys.clear())
   const temp = new T.Vector3()
   const world: World = {
+    battle: fx.play,
     sync(s, sel, layer, showGrid, reachable, path) {
       state = s
       armada.sync(s)
       if (hexes) hexes.visible = showGrid
-      const ck = JSON.stringify(s.cities.map((c) => [c.owner, c.pop, c.buildings, c.irrigating]))
+      const ck = JSON.stringify(
+        s.cities.map((c) => [c.owner, c.pop, c.buildings, c.irrigating, c.district, c.project]),
+      )
       if (ck !== cityKey) {
         clear(towns)
         cityLevels = cities(towns, s, g)
@@ -258,6 +263,7 @@ export function createWorld(
       span = nextSpan = p.span
       tilt = nextTilt = p.tilt
       troops.reset()
+      fx.reset()
       armyKey = selectKey = borderKey = ''
       lastTurn = 0
       renderer.shadowMap.needsUpdate = true
@@ -336,6 +342,7 @@ export function createWorld(
     sail(time * 0.001)
     caravans.animate(time * 0.001)
     if (troops.animate(dt) && !cache) renderer.shadowMap.needsUpdate = true
+    fx.animate(dt)
     materials.update(time * 0.001, lights, origin)
     if (cache)
       cache.render(

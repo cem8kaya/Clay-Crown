@@ -18,6 +18,9 @@
   --ink: #392619;
   --gold: #ebca86;
   --paper: url('/paper.png');
+  --empire-scene: url('/empire.webp');
+  --hatti-scene: url('/hatti.webp');
+  --egypt-scene: url('/egypt.webp');
   --edge: clamp(12px, 1.6vw, 28px);
   --bar: 72px;
   --bottom: clamp(14px, 2.2vh, 24px);
@@ -442,11 +445,11 @@ select {
 }
 .region-c3,
 .region-c9 {
-  --cityart: url('/egypt.webp');
+  --cityart: var(--egypt-scene);
 }
 .region-c2,
 .region-c8 {
-  --cityart: url('/hatti.webp');
+  --cityart: var(--hatti-scene);
 }
 .city-title {
   position: absolute;
@@ -1184,14 +1187,20 @@ select {
     height: 38px;
   }
 }
-@media (max-height: 710px) {
+@media (max-height: 906px) and (min-width: 681px) {
   .shortcuts {
     flex-direction: row;
+    top: calc(var(--bar) + 86px);
+  }
+  .shortcuts button:hover:after {
+    left: 0;
+    top: calc(100% + 6px);
+    z-index: 2;
   }
   .popup.units,
   .popup.cities {
     left: var(--edge);
-    top: calc(var(--bar) + 134px);
+    top: calc(var(--bar) + 142px);
   }
 }
 @media (max-height: 610px) {

@@ -1,3 +1,5 @@
+import { scene, portrait } from './art'
+import { districts } from '../engine/districts'
 import { yearOf, rulerName } from '../engine/collapse'
 import { crisisButton } from './crisis'
 import type { City, Layer, Nation, Selection, State, Tile, Unit } from '../types'
@@ -7,7 +9,7 @@ import { current, science, turns } from '../engine/knowledge'
 import { topics, hasTech } from '../types/knowledge'
 import { completed } from '../session/archive'
 import { troops, attackPower, defensePower } from '../simulation'
-import { icon, type Icon, gem, seal, logo, typeIcon } from './icons'
+import { icon, type Icon, gem, logo } from './icons'
 
 export const layers: Record<Layer, [string, Icon]> = {
   normal: ['Normal', 'Map'],
@@ -46,6 +48,7 @@ function card(c: City, s: State) {
   const net = production(s, c),
     culture = influence(s, s.map.tiles[c.tile])[c.owner] ?? 0
   const garrison = s.units.find((u) => u.tile === c.tile)
+  const site = c.district ?? c.project?.kind
   const stat = (key: 'loyalty' | 'salt' | 'culture', name: string, n: number, help: string) =>
     `<div title="${help}"><span>${gem(key)}${name}</span><b>${key !== 'culture' ? '%' : ''}${n}</b></div>`
   return `<section class="card city" aria-label="${c.name} şehir yönetimi">
@@ -60,6 +63,14 @@ function card(c: City, s: State) {
    ${own ? `<div class="yield" aria-label="Tur başına net şehir üretimi">${goods.map((k) => `<span title="${resources[k]} · tur başına ${delta(net[k])}" class="${net[k] < 0 ? 'deficit' : ''}">${gem(k)}${delta(net[k])}</span>`).join('')}</div>` : ''}
    ${own && c.buildings.includes('canal') ? `<button class="canal" data-do="canal">${icon('Waves', 17)} Sulama ${c.irrigating ? 'açık' : 'kapalı'}<strong>${c.irrigating ? 'Kanalı kapat' : 'Kanalı aç'}</strong></button>` : ''}
    ${garrison ? `<button class="canal" data-do="unit-${garrison.id}">${icon('Shield', 17)} Garnizon <strong>${troops[garrison.kind].name} ›</strong></button>` : ''}
+   ${
+     own
+       ? `<button class="district-link" data-do="palace">${site ? scene(site) : icon('Landmark', 16)}
+     ${site ? districts[site].name : 'Özel bölge'}<small>${c.project ? c.project.remaining + ' tur kaldı' : c.district ? 'Saraya git' : 'Bölge kur'} ›</small></button>`
+       : site
+         ? `<div class="district-link">${scene(site)}${districts[site].name} ${c.project ? '· İnşaat sürüyor' : ''}</div>`
+         : ''
+   }
    <div class="commands">${own ? `<button data-do="build">${icon('Hammer')}İnşa Et</button><button data-do="train">${icon('Swords')}Birlik Eğit</button>` : `<button data-do="talk-${c.owner}">${icon('Handshake')}Diplomasi ve Ticaret</button>`}</div>
   </div></section>`
 }
@@ -69,13 +80,15 @@ function army(u: Unit, s: State) {
   const garrison = s.cities.find((c) => c.tile === u.tile)
   return `<section class="card unit">
   <div class="army-title" style="--flag:${u.owner === 'raider' ? '#5f4134' : profiles[u.owner].color}">
-   <div>${icon(typeIcon[u.kind], 30)}</div><h1>${t.name}<small>${u.owner === 'raider' ? (s.scenario === 'collapse' ? 'Deniz Kavimleri' : 'İstilacılar') : profiles[u.owner].name}</small></h1>${close}</div>
+   ${scene(u.kind)}<h1>${t.name}<small>${u.owner === 'raider' ? (s.scenario === 'collapse' ? 'Deniz Kavimleri' : 'İstilacılar') : profiles[u.owner].name}</small></h1>${close}</div>
   <div class="cardinside"><div class="census">${icon('Heart', 17)} Sağlık <b>${u.hp}</b><i></i>${icon('Footprints', 17)} Hareket <b>${u.moves} / ${t.moves}</b></div>
-   <div class="metrics"><div>Saldırı<b>${attackPower(s, u.owner, u.kind)}</b></div><div>Savunma<b>${defensePower(s, u.owner, u.kind)}</b></div><div>Menzil<b>${t.range}</b></div></div>
+   <div class="metrics"><div>Saldırı<b>${attackPower(s, u.owner, u.kind)}</b></div><div>Savunma<b>${defensePower(s, u.owner, u.kind) + (u.fortified ? 8 : 0)}</b></div><div>Menzil<b>${t.range}</b></div></div>
   ${hasTech(s, u.owner, 'siege') ? `<div class="mastery">${icon('Castle', 15)} Şehir saldırısı +12</div>` : ''}
-   <p>${own ? (u.moves > 0 ? 'İlerlemek için bir hücre, saldırmak için bir düşman seçin.' : 'Hareket hakkı tükendi. Sonraki turu bekleyin.') : t.desc}</p>
+   <p>${u.fortified ? 'Mevzilendi. Bu tur +8 savunma ve tur sonunda +8 can.' : own ? (u.moves > 0 ? 'İlerlemek için bir hücre, saldırmak için bir düşman seçin.' : 'Hareket hakkı tükendi. Sonraki turu bekleyin.') : t.desc}</p>
+   ${garrison && own ? `<button class="canal" data-do="fortify" ${u.moves !== t.moves ? 'disabled' : ''}>${icon('ShieldCheck', 16)}${u.fortified ? 'Mevzide' : 'Mevzilen · +8 savunma'}</button>` : ''}
    <div class="commands">
    ${garrison ? `<button data-do="city-${garrison.id}">${icon('Castle', 17)}${garrison.name}</button>` : ''}
+   ${own && !garrison ? `<button data-do="fortify" class="entrench" title="Tam hareket hakkını kullanarak bu tur +8 savunma ve tur sonunda +8 can kazanın." ${u.moves !== t.moves ? 'disabled' : ''}>${icon('ShieldCheck', 17)}${u.fortified ? 'Mevzide' : 'Mevzilen'}</button>` : ''}
    ${own ? `<button data-do="next">${icon('Flag', 17)}Sonraki Birlik</button>` : u.owner !== 'raider' ? `<button data-do="talk-${u.owner}">Diplomasi</button>` : ''}</div>
   </div></section>`
 }
@@ -136,9 +149,9 @@ export function draw(s: State, sel: Selection, layer: Layer, volume: number, unr
     .join('')}</div>
   <div class="utility">${button('audio', volume ? 'Volume2' : 'VolumeX', 'Çevre sesleri', 22)}${button('settings', 'Settings', 'Ayarlar', 22)}${button('menu', 'Menu', 'Oyun menüsü · Esc', 23)}</div>
  </header>
- <div class="realm-controls"><button class="empire dark" data-do="nations" title="Medeniyet seç veya yeni oyun başlat" style="--flag:${p.color}">
-  <div class="banner"><b>${seal(s.player)}</b></div>
-  <div>${p.name}<small>${rulerName(s.scenario, s.player, p.ruler)}</small></div>${icon('ChevronDown', 18)}
+ <div class="realm-controls"><button class="empire dark" data-do="palace" aria-label="Saray · Şehir yönetimi ve hazine" title="Saray · Şehir yönetimi ve hazine · M" style="--flag:${p.color}">
+  ${portrait(s.scenario, s.player)}
+  <div class="realm-ruler">${p.name}${icon('Crown', 17)}<small>${rulerName(s.scenario, s.player, p.ruler)}</small></div>${icon('ChevronDown', 18)}
  </button>
  <button class="scholars" data-do="academy" title="Bilgelik Evi · R" aria-label="Bilgelik Evi · ${topicName} · ${details}">
   ${icon('Library', 24)}<span><b>${topicName}</b><small>${details}</small></span>

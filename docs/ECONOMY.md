@@ -1,4 +1,4 @@
-# v1.0.0 · Ekonomi, Karum ve kültür
+# v1.1.0 · Ekonomi, Karum ve kültür
 
 Rakamlar oyun dengesi içindir. Nüfus birimi bir hane topluluğunu temsil eder. Hükümdarlar, kentlerin denetimi ve dönemler aynı senaryoda birleştirildiği için tarihsel bir nüfus sayımı veya eşzamanlı siyasi harita olarak değerlendirilmemelidir.
 
@@ -16,6 +16,21 @@ Normal zorlukta her ülke 120 arpa, 90 kil, 36 bakır, 18 kalay, 60 kereste ve 8
 | Gümüş | 1 | Her 3 nüfusa +1, pazar +3 |
 
 Şehir ve altı komşu hücresindeki her kaynak düğümü aynı kaynaktan 1 birim verir. Arpa ve kil düğümleri 2 birim verir. Ülke ayrıcalıkları ve anlık inşaat maliyetleri için tek kaynak `src/engine/index.ts` içindeki `profiles` ve `buildings` tablolarıdır. Üretimden şehir başına nüfus kadar arpa ve birlik başına 2 arpa düşülür. Şehir paneli yerel tüketimi, ülke çubuğu ordu ve kervanlar dahil net miktarı gösterir.
+
+## Özel bölgeler
+
+**M → Şehirler** ile seçtiğiniz projeye ait tüm maliyetler inşaat başında ödenir. Her şehir bir bölge alır. İnşaat tamamlanıncaya kadar iptal edilebilir. Her kaynağın yarısı aşağı yuvarlanarak iade edilir. Örneğin çarşı için harcanan 25 arpanın 12’si geri gelir. Fetih veya kültürel geçişte yeni yönetim bölgeyi ve devam eden projeyi devralır.
+
+| Bölge | Maliyet | Tur | Tamamlandıktan sonraki etkisi |
+|---|---|---:|---|
+| Teras bahçeleri | 24 kil, 18 kereste, 12 gümüş | 2 | Tur başına +7 arpa ve tuz değişimine −3 puan |
+| Büyük çarşı | 28 kil, 16 kereste, 25 arpa | 3 | Tur başına +5 gümüş ve −2 arpa |
+| İç kale | 35 kil, 10 bakır, 12 kereste | 2 | Şehir saldırısı başına −6 hasar ve tur başına −1 gümüş |
+| Kraliyet arşivi | 30 kil, 24 kereste, 22 gümüş | 4 | Tur başına +4 bilgi, +2 itibar ve −2 gümüş |
+
+İnşaat süresi o turun gelirleri ve tuz değişimi hesaplandıktan sonra bir azalır. İlk turda başlatılan teraslar 3. turda tamamlanmış görünür ve 3. turun üretimini artırır. Bilgi ve itibar şehir sahipliği kesinleştikten sonra hesaplandığı için kraliyet arşivi tamamlandığı geçişte puan kazandırır. Kültürel zafer için yine iki ayrı şehirde kil tablet arşivi gerekir.
+
+**M → Hazine** ekranında altı kaynak için net değişim ve mevcut koşullara göre beklenen stok yer alır. Tahmini stok sıfırın altına düşmez. Dış ilişkiler satırına Karum, hanedan ve vasallık ödemeleri girer. Rakiplerin tercihleri sonraki turlarda bu hesabı değiştirebilir.
 
 ## Kanal ve tuzlanma
 

@@ -1,0 +1,569 @@
+.court {
+  width: min(970px, 96vw);
+  max-height: 94dvh;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #dda658;
+  padding: 4px;
+  border-radius: 7px;
+  background: #261a11;
+  box-shadow:
+    0 9px 45px #190e0699,
+    inset 0 0 0 2px #392311,
+    inset 0 0 0 3px #ba8a4b;
+  --line: #81512660;
+  --navy: #152e40;
+  --art: var(--empire-scene);
+}
+.court-egypt {
+  --art: var(--egypt-scene);
+}
+.court-hatti {
+  --art: var(--hatti-scene);
+}
+.court :is(h2, h3, h4, p) {
+  margin: 0;
+}
+.court h2 {
+  font: 700 36px/1.1 var(--serif);
+  color: #fff2d4;
+}
+.court h3 {
+  font: 700 30px/1.15 var(--serif);
+}
+.court h4 {
+  font: 700 21px var(--serif);
+}
+.court header,
+.court nav,
+.court-summary,
+.court nav button,
+.court-town,
+.court-town > div,
+.court-yield,
+.court-caption,
+.court-effect,
+.court-order,
+.court-price,
+.court-work {
+  display: flex;
+  align-items: center;
+}
+.court header {
+  background:
+    linear-gradient(95deg, #0c1a28 3%, #0b1a29f0 25%, #18252c52 52%, #0b1d2cdd 69%, #0b1a27 98%),
+    var(--art) center 46% / cover;
+  padding: 16px 20px 16px 28px;
+  gap: 20px;
+  text-shadow: 0 1px 3px #170d05;
+  color: var(--gold);
+  border-bottom: 1px solid #be985f;
+}
+.court header small {
+  font: 600 16px var(--sans);
+  letter-spacing: 0.03em;
+}
+.court header .royal-face {
+  width: 72px;
+  height: 72px;
+}
+.court-summary {
+  margin-left: auto;
+  gap: 18px;
+  font-weight: 600;
+}
+.court-summary span,
+.court header small,
+.court-town span,
+.court-town button,
+.court-detail b,
+.court-yield span,
+.court-price span,
+.court aside b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.court-summary .gem {
+  width: 21px;
+}
+.court header button {
+  margin: 0;
+}
+.court nav {
+  padding: 0 18px;
+  background: var(--paper), linear-gradient(#233948, #102131);
+  color: #f1dfc0;
+  border-bottom: 2px solid #a87840;
+}
+.court nav button {
+  padding: 10px 26px;
+  gap: 9px;
+  justify-content: center;
+  font: 600 17px var(--sans);
+}
+.court nav button[aria-pressed='true'] {
+  color: #ffdb94;
+  box-shadow: inset 0 -3px #f0b753;
+  background: linear-gradient(transparent, #efc57426);
+}
+.court-body {
+  background: var(--paper), linear-gradient(118deg, #e6c795, #f7e4c0 65%, #ebcb98);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #967147 #dac094;
+}
+.court-layout {
+  display: grid;
+  grid-template-columns: 202px 1fr;
+  min-height: 425px;
+}
+.court aside {
+  border-right: 3px double var(--line);
+  background: #77390510;
+  padding: 14px 10px;
+  max-height: min(62dvh, 500px);
+  overflow: auto;
+}
+.court aside button {
+  position: relative;
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 11px 11px 13px;
+  border-bottom: 1px solid var(--line);
+}
+.court aside b {
+  font: 700 20px/1.1 var(--serif);
+}
+.court aside small,
+.court aside span {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.court aside small {
+  font-weight: 600;
+  color: #6c421c;
+}
+.court aside button[aria-current='true'] {
+  background: var(--paper), linear-gradient(110deg, #254961, #102437);
+  color: #ffedc8;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px #351d09,
+    inset 0 0 0 3px #c29c5c;
+}
+.court aside [aria-current='true'] :is(small, svg) {
+  color: #f4c780;
+}
+.court-detail {
+  min-width: 0;
+  padding: 17px 23px 20px;
+}
+.court-town {
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.court-town > div {
+  gap: 13px;
+  font-size: 15px;
+}
+.court-town button,
+.court-table button {
+  margin-left: auto;
+  font-weight: 600;
+  color: #18455d;
+  padding: 5px 0;
+}
+.court-town button:hover,
+.court-table button:hover {
+  text-decoration: underline;
+}
+.court-alert {
+  font-weight: 600;
+  color: #8e2f1e;
+  margin: 0 0 9px;
+}
+.court-yield {
+  background: #fff2d05e;
+  border-block: 1px solid var(--line);
+  justify-content: space-between;
+  padding: 7px 12px;
+  font-weight: 700;
+  font-size: 17px;
+}
+.court-yield small,
+.court-order small,
+.court-work small {
+  font-size: 14px;
+  color: #744521;
+  font-weight: 600;
+}
+.court .debt {
+  color: #94291b;
+}
+.court-caption {
+  gap: 14px;
+  margin: 15px 0 8px;
+}
+.court-caption span {
+  font-size: 15px;
+  color: #68411e;
+}
+.court-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.court-options button {
+  color: #3d2a19;
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  padding: 4px 4px 8px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px #986738;
+  background: #f9e2b78a;
+}
+.court-options button[aria-pressed='true'] {
+  background: var(--navy);
+  color: var(--light);
+  box-shadow:
+    0 0 0 2px #9e6326,
+    inset 0 0 0 1px #ffd68a,
+    0 4px 6px #461e0b40;
+}
+.court-options button > svg {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  color: #2e1b0c;
+  border-radius: 50%;
+  background: #ffdb92;
+  box-shadow: 0 0 0 2px #312518;
+}
+.court-options button > span + span {
+  font: 700 18px/1.17 var(--serif);
+  margin: 7px 0 3px;
+}
+.court-options small {
+  font-weight: 600;
+  color: #65411f;
+  font-size: 14px;
+}
+.court-options [aria-pressed='true'] small {
+  color: var(--gold);
+}
+.court-options .scene-art {
+  aspect-ratio: 1.55;
+}
+.court-effect {
+  gap: 14px;
+  margin-block: 11px;
+  min-height: 43px;
+}
+.court-effect b {
+  white-space: nowrap;
+  color: #784622;
+}
+.court-order {
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  justify-content: space-between;
+}
+.court-order > div {
+  margin-right: auto;
+}
+.court-price {
+  margin-top: 2px;
+  gap: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.court-order button {
+  min-height: 42px;
+}
+.court-work {
+  margin: 20px 0;
+  gap: 24px;
+}
+.court-work .scene-art {
+  max-width: 196px;
+  outline: 1px solid #8f5720;
+  outline-offset: 2px;
+  flex-shrink: 0;
+}
+.court-work p,
+.court-budget p {
+  margin: 9px 0 14px;
+}
+.court-work progress {
+  width: 100%;
+  height: 12px;
+  accent-color: #275371;
+}
+.court-work b {
+  margin-top: 10px;
+  color: #215340;
+}
+.court-budget,
+.court-empty {
+  padding: 20px 28px;
+}
+.court-table {
+  overflow-x: auto;
+}
+.court table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  font-size: 17px;
+}
+.court tr {
+  border-bottom: 1px solid var(--line);
+}
+.court :is(th, td) {
+  padding: 9px;
+  text-align: center;
+}
+.court th:first-child {
+  text-align: left;
+}
+.court thead {
+  color: var(--light);
+  background: var(--navy);
+  font-size: 16px;
+}
+.court thead .gem {
+  display: block;
+  margin: auto;
+}
+.court tr.net {
+  background: #95562621;
+  border-top: 3px double #8e6438;
+  font-weight: 700;
+}
+.court tr.projected {
+  background: #41695128;
+  font-weight: 700;
+  color: #124532;
+}
+.court button:focus-visible {
+  outline: 2px solid #b8762b;
+  outline-offset: 1px;
+}
+@media (max-width: 920px) {
+  .court-layout {
+    grid-template-columns: 165px 1fr;
+  }
+  .court-detail {
+    padding: 14px;
+  }
+  .court-options {
+    gap: 7px;
+  }
+  .court-options button > span + span {
+    font-size: 16px;
+  }
+  .court-options small {
+    font-size: 13px;
+  }
+  .court-town {
+    gap: 10px;
+  }
+  .court-price {
+    gap: 9px;
+    font-size: 15px;
+  }
+  .court-summary {
+    gap: 11px;
+  }
+  .court aside {
+    padding: 12px 6px;
+  }
+}
+@media (max-width: 780px), (max-height: 580px) {
+  .court header {
+    padding: 11px 16px;
+    gap: 13px;
+  }
+  .court h2 {
+    font-size: 27px;
+  }
+  .court header .royal-face {
+    width: 50px;
+    height: 50px;
+  }
+  .court header button {
+    margin-left: auto;
+  }
+  .court nav {
+    justify-content: center;
+  }
+  .court nav button {
+    padding: 9px 16px;
+    flex: 1;
+  }
+  .court-summary {
+    display: none;
+  }
+  .court-layout {
+    display: block;
+    min-height: 0;
+  }
+  .court aside {
+    padding: 7px;
+    display: flex;
+    gap: 6px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .court aside button {
+    flex: none;
+    width: auto;
+    min-width: 144px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+  }
+  .court aside b {
+    font-size: 17px;
+  }
+  .court aside small {
+    display: none;
+  }
+  .court aside span {
+    font-size: 13px;
+    margin-top: 1px;
+  }
+  .court-budget {
+    padding: 14px;
+  }
+  .court :is(th, td) {
+    padding: 6px 4px;
+  }
+  .court table,
+  .court thead {
+    font-size: 14px;
+  }
+}
+@media (max-width: 595px) {
+  .court header small {
+    font-size: 14px;
+  }
+  .court header {
+    padding: 10px 13px;
+  }
+  .court h2 {
+    font-size: 24px;
+  }
+  .court h3 {
+    font-size: 23px;
+  }
+  .court-town {
+    gap: 4px 12px;
+    margin-bottom: 7px;
+  }
+  .court-town > div {
+    order: 3;
+    width: 100%;
+    font-size: 14px;
+  }
+  .court-town .gem {
+    height: 17px;
+  }
+  .court-town button {
+    font-size: 14px;
+  }
+  .court-yield {
+    padding: 6px 3px;
+    font-size: 15px;
+  }
+  .court-yield span,
+  .court-price span {
+    gap: 2px;
+  }
+  .court-yield small {
+    display: none;
+  }
+  .court-detail {
+    padding: 8px 11px 12px;
+  }
+  .court-options {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .court-options button {
+    padding: 3px 3px 5px;
+  }
+  .court-options button > span + span {
+    font-size: 16px;
+    margin: 4px 0 1px;
+  }
+  .court-options .scene-art {
+    aspect-ratio: 2.35;
+  }
+  .court-price {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .court-caption {
+    margin-top: 8px;
+    gap: 10px;
+  }
+  .court-caption span {
+    font-size: 13px;
+    line-height: 1.1;
+  }
+  .court-caption h4 {
+    font-size: 18px;
+    white-space: nowrap;
+  }
+  .court-effect {
+    font-size: 14px;
+    min-height: 0;
+    gap: 8px;
+  }
+  .court-order {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 6px;
+  }
+  .court-order > div {
+    width: 100%;
+  }
+  .court-order button {
+    flex: 1;
+    font-size: 15px;
+  }
+  .court-work {
+    gap: 12px;
+    font-size: 14px;
+    margin: 12px 0;
+    align-items: start;
+  }
+  .court-work .scene-art {
+    max-width: 32%;
+  }
+  .court-work p {
+    margin: 6px 0;
+  }
+  .court-table th:first-child {
+    position: sticky;
+    left: 0;
+    background: #ebd1a2;
+    white-space: nowrap;
+  }
+  .court-table thead th:first-child {
+    background: var(--navy);
+  }
+  .court-table thead th {
+    font-size: 13px;
+  }
+  .court-budget p {
+    font-size: 14px;
+  }
+}

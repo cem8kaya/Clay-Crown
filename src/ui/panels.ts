@@ -1,4 +1,6 @@
 import type { Building, Cost, Resource, ShowPanel, Troop } from '../types'
+import { scene } from './art'
+import { showPalace } from './palace'
 import { showCrisis } from './crisis'
 import { showAcademy } from './academy'
 import { showLaws, showSky } from './laws'
@@ -7,7 +9,7 @@ import { showCouncil } from './council'
 import { showEmbassy } from './embassy'
 import { build, buildings, buildingDescription, canAfford, profiles, resources } from '../engine'
 import { recruit, troops, attackPower, defensePower } from '../simulation'
-import { gem, icon, typeIcon, type Icon } from './icons'
+import { gem, icon, type Icon } from './icons'
 import './panels.css'
 
 const buildingArt: Record<Building, Icon> = {
@@ -24,6 +26,7 @@ const goods = Object.keys(resources) as Resource[]
 const pill = (i: Icon, text: string) => `<span class="mp-pill">${icon(i, 15)} ${text}</span>`
 
 export const showPanel: ShowPanel = (root, p, s, sel, actions, target) => {
+  if (p === 'palace') return showPalace(root, s, sel.city, actions)
   if (p === 'crisis') return showCrisis(root, s, actions)
   if (p === 'academy' || p === 'standings')
     return showAcademy(root, s, actions, p === 'standings' ? 'culture' : 'tree')
@@ -98,7 +101,7 @@ export const showPanel: ShowPanel = (root, p, s, sel, actions, target) => {
         (Object.keys(troops) as Troop[])
           .map((k) => {
             const t = troops[k]
-            return `<div class="mp-row"><div class="mp-medal">${icon(typeIcon[k], 23)}</div>
+            return `<div class="mp-row">${scene(k)}
         <div class="mp-copy"><h3>${t.name}</h3>${t.desc}
         <div class="mp-stats">${pill('Sword', 'Saldırı ' + attackPower(s, me, k))}${pill('Shield', 'Savunma ' + defensePower(s, me, k))}
           ${pill('Crosshair', 'Menzil ' + t.range)}${pill('Footprints', 'Hareket ' + t.moves)}</div></div>
@@ -169,6 +172,16 @@ export const showPanel: ShowPanel = (root, p, s, sel, actions, target) => {
         'Map',
         'Haritada gezinin',
         'Haritayı sürükleyin veya WASD tuşlarını kullanın. Tekerlekle veya iki parmağınızı açıp kapatarak yakınlaştırın. Q ve E ile bakış açısını değiştirin. Home başkenti ortalar. L katmanları, T diplomasiyi, B birlikleri, C şehirleri, G günlüğü açar.',
+      ],
+      [
+        'Landmark',
+        'Saray ve özel bölgeler',
+        'Hükümdar portresine basın veya M tuşunu kullanın. Şehir başına bir kalıcı bölge kurabilirsiniz. İnşaatı bitmeden durdurursanız harcadığınız kaynakların yarısı geri gelir. Hazine sekmesi her şehrin gelirini ve giderlerini gösterir.',
+      ],
+      [
+        'ShieldCheck',
+        'Muharebe ve mevzi',
+        'Birliğinizi seçip düşmana dokunun. Bu tur saldırabiliyorsanız kayıpları inceleyin ve saldırıyı onaylayın. Hedef menzil dışındaysa birliğiniz ona yaklaşır. Tüm hareket hakkınız duruyorsa Mevzilen ile bir turluğuna 8 savunma kazanın ve tur sonunda 8 can yenileyin.',
       ],
       [
         'Library',

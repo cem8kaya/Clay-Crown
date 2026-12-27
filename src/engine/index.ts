@@ -1,3 +1,4 @@
+import { advanceProjects, districtYield } from './districts'
 import { emptySchools, hasTech } from '../types/knowledge'
 import type {
   Building,
@@ -143,6 +144,7 @@ export function newGame(
   const s: State = {
     scenario: rules.scenario ?? 'classic',
     aid: [null, null, null],
+    aiDistricts: collapse || rules.strategy !== 'legacy',
     strategy: collapse ? 'rulers' : (rules.strategy ?? 'rulers'),
     cultureVictory: !collapse && (rules.cultureVictory ?? true),
     difficulty: rules.difficulty,
@@ -257,6 +259,7 @@ export function production(s: State, c: City): Stock {
   if (law === 'granaries') out.barley += 4
   if (law === 'granaries' || law === 'courts') out.silver--
   if (law === 'tariffs') out.silver += 2
+  districtYield(c, out)
   return out
 }
 
@@ -291,13 +294,14 @@ export function cancelTrade(s: State, a: Nation, b: Nation): Result {
 
 // Use the same ledger for the HUD and settlement. A caravan carrying several
 // goods either pays both sides in full or waits, with no partial debit.
+export const armyRations = 2
 function ledger(s: State) {
   const net = table(() => ({ barley: 0, clay: 0, copper: 0, tin: 0, wood: 0, silver: 0 }))
   for (const c of s.cities) {
     const out = production(s, c)
     for (const k of goods) net[c.owner][k] += out[k]
   }
-  for (const u of s.units) if (u.owner !== 'raider') net[u.owner].barley -= 2
+  for (const u of s.units) if (u.owner !== 'raider') net[u.owner].barley -= armyRations
   const paid = new Set<Route>()
   for (const route of s.routes) {
     const { a, b, give, get } = route
@@ -395,7 +399,7 @@ export function economy(s: State): void {
     const irrigationSalt = hasTech(s, c.owner, 'drainage') ? 2 : 6
     const saltChange =
       (c.irrigating ? irrigationSalt : -8) + (s.weather === 'rain' ? -4 : s.weather === 'sand' ? 2 : 0)
-    c.salt = Math.max(0, Math.min(100, c.salt + saltChange))
+    c.salt = Math.max(0, Math.min(100, c.salt + saltChange - (c.district === 'gardens' ? 3 : 0)))
     if (c.owner === s.player && oldSalt < 50 && c.salt >= 50)
       log(s, c.name + ' tarlaları tuzlanıyor. Kanalı kapatarak toprağı dinlendirin.')
     if (starving.has(c.owner)) {
@@ -411,6 +415,7 @@ export function economy(s: State): void {
     }
   }
   shiftLoyalty(s)
+  advanceProjects(s)
   for (const route of [...s.routes]) {
     const { a, b } = route,
       from = port(s, a),

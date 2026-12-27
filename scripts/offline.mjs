@@ -19,6 +19,8 @@ const css = output.find((f) => f.fileName.endsWith('.css')).source
 const html = output.find((f) => f.fileName === 'index.html').source
 const data = (path, mime) => 'data:' + mime + ';base64,' + readFileSync('public/' + path, 'base64')
 const skin = css
+  .replaceAll('../rulers.webp', data('rulers.webp', 'image/webp'))
+  .replaceAll('../scenes.webp', data('scenes.webp', 'image/webp'))
   .replaceAll('../sea.webp', data('sea.webp', 'image/webp'))
   .replaceAll('../academy.webp', data('academy.webp', 'image/webp'))
   .replaceAll('../council.webp', data('council.webp', 'image/webp'))
@@ -44,5 +46,5 @@ const file = html
       code.replaceAll('</script', '<\\/script') +
       '</script>\n</body>',
   )
-writeFileSync('Mesopotamia-v1.0.0.html', file)
-console.log('Çevrimdışı sürüm hazır · Mesopotamia-v1.0.0.html')
+writeFileSync('Mesopotamia-v1.1.0.html', file)
+console.log('Çevrimdışı sürüm hazır · Mesopotamia-v1.1.0.html')

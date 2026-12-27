@@ -9,7 +9,7 @@
   z-index: 12;
   isolation: isolate;
   outline: 0;
-  background: #0f1724 url('/empire.webp') 62% center/cover no-repeat;
+  background: #0f1724 var(--empire-scene) 62% center/cover no-repeat;
   color: var(--cream);
   display: flex;
   align-items: safe center;
@@ -936,7 +936,7 @@
   border-radius: 4px;
   background:
     linear-gradient(90deg, #081424f5 0%, #081424aa 42%, #0814240a 89%),
-    url('/empire.webp') 64% 50% / cover;
+    var(--empire-scene) 64% 50% / cover;
   color: var(--cream);
   text-shadow: 1px 2px 5px #030710;
 }

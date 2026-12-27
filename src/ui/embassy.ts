@@ -1,3 +1,4 @@
+import { portrait } from './art'
 import { rulerName } from '../engine/collapse'
 import type { Nation, Proposal, Resource, Result, Route, State, Treaty, UIActions } from '../types'
 import { key, relation } from '../types/hex'
@@ -211,7 +212,7 @@ export function showEmbassy(root: HTMLElement, s: State, actions: UIActions, tar
         <nav class="mp-rivals" aria-label="Devletler">${rivals
           .map(
             (v) => `<button data-realm="${v}" aria-pressed="${n === v}">
-          ${crest(v)}<span>${profiles[v].name}<small>${status(v)}</small></span>
+          ${portrait(s.scenario, v)}<span>${profiles[v].name}<small>${status(v)}</small></span>
         </button>`,
           )
           .join('')}</nav>

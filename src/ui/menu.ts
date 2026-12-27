@@ -1,4 +1,5 @@
 import './menu.css'
+import { portrait, motes } from './art'
 import { yearOf, rulerName, deliveries } from '../engine/collapse'
 import { icon, type Icon, seal, star } from './icons'
 import { profiles } from '../engine'
@@ -291,7 +292,7 @@ export class GameMenu {
       saves.find((s) => s.kind === 'auto' && !completed(s.game)) ?? saves.find((s) => !completed(s.game))
     if (!available && !this.message) this.message = warning
     if (invalid && !this.message) this.message = 'Okunamayan kayıtlar atlandı.'
-    return `<div class="em-outline" aria-hidden="true">${corners}</div>
+    return `${motes()}<div class="em-outline" aria-hidden="true">${corners}</div>
   <section class="em-home"><div class="em-heading" lang="en">${emblem}<h1>Mesopotamia</h1><div class="em-sub">Cradle of Empires</div></div>
   <nav aria-label="Ana menü" class="em-actions">
    ${this.latest ? action('continue', 'Devam Et', 'Play', true, titleInfo(this.latest)) : ''}
@@ -301,7 +302,7 @@ export class GameMenu {
    ${action('help', 'Nasıl Oynanır?', 'BookOpen')}
    ${rule}
   </nav></section>
-  <footer><span>v1.0.0</span><button class="em-audio" data-menu="sound" title="${this.a.volume() ? 'Sessize al' : 'Sesi aç'}" aria-label="${this.a.volume() ? 'Sessize al' : 'Sesi aç'}">${icon(this.a.volume() ? 'Volume2' : 'VolumeX', 22)}</button></footer>`
+  <footer><span>v1.1.0</span><button class="em-audio" data-menu="sound" title="${this.a.volume() ? 'Sessize al' : 'Sesi aç'}" aria-label="${this.a.volume() ? 'Sessize al' : 'Sesi aç'}">${icon(this.a.volume() ? 'Volume2' : 'VolumeX', 22)}</button></footer>`
   }
   private page(title: string, content: string, cl = '') {
     return `<section class="em-page ${cl}">${corners}<header><button class="em-back" data-menu="back" aria-label="Geri">${icon('ArrowLeft', 21)}</button><h2>${title}</h2></header>${content}</section>`
@@ -345,7 +346,7 @@ export class GameMenu {
      <small>MÖ 1200 · Çöküş</small><strong>Deniz Kavimleri</strong>${crisis ? icon('Check', 19) : ''}</button>
   </div>
   <div class="em-choices"><h3>Medeniyet</h3>
-  <div class="em-civs">${all.map((v) => `<button type="button" aria-pressed="${n === v}" data-menu="nation" data-id="${v}">${crest(v)}<span>${profiles[v].name}<small>${rulerName(r.scenario, v, profiles[v].ruler)}</small></span>${n === v ? icon('Check', 18) : ''}</button>`).join('')}</div></div>
+  <div class="em-civs">${all.map((v) => `<button type="button" aria-pressed="${n === v}" data-menu="nation" data-id="${v}">${portrait(r.scenario, v)}<span>${profiles[v].name}<small>${rulerName(r.scenario, v, profiles[v].ruler)}</small></span>${n === v ? icon('Check', 18) : ''}</button>`).join('')}</div></div>
   <div class="em-options">
     <div class="em-landscape region-c${all.indexOf(n)}"><h3>${places[0][0]}</h3><span>${icon('Crown', 15)} Başkent · ${places.length} şehir</span></div>
     <p class="em-bonus">${icon('Sun', 18)}${p.bonus}</p>

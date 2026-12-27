@@ -41,7 +41,14 @@ export interface Profile {
   color: string
   bonus: string
 }
+export type District = 'gardens' | 'bazaar' | 'barracks' | 'library'
+export interface Project {
+  kind: District
+  remaining: number
+}
 export interface City {
+  district?: District
+  project?: Project
   id: string
   name: string
   owner: Nation
@@ -55,6 +62,7 @@ export interface City {
   irrigating: boolean
 }
 export interface Unit {
+  fortified?: boolean
   id: string
   owner: Side
   kind: Troop
@@ -157,6 +165,7 @@ export interface Topic {
 export interface State extends Rules {
   scenario: Scenario
   strategy: Strategy
+  aiDistricts: boolean
   aid: [Aid | null, Aid | null, Aid | null]
   cultureVictory: boolean
   schools: Record<Nation, School>
@@ -188,10 +197,25 @@ export interface Stats extends Info {
   range: number
   moves: number
 }
+export interface BattleEvent {
+  from: number
+  to: number
+  kind: Troop
+  attacker: Side
+  defender: Side
+  target: Troop | 'city'
+  hit: number
+  reply: number
+  attackerHP: number
+  defenderHP: number
+  outcome: 'hit' | 'capture' | 'rout' | 'plunder'
+  modifiers: string[]
+}
 export interface Result {
   ok: boolean
   msg: string
   sfx?: Sfx
+  battle?: BattleEvent
 }
 export interface Selection {
   city?: string
@@ -206,6 +230,7 @@ export interface CameraInfo {
   height: number
 } // zoom 0 far to 1 close, width/height world units
 export interface World {
+  battle(event: BattleEvent): void
   sync(
     s: State,
     selection: Selection,
@@ -244,6 +269,7 @@ export interface UIActions {
   close(): void
 }
 export type Panel =
+  | 'palace'
   | 'crisis'
   | 'build'
   | 'train'

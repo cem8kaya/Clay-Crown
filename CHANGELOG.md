@@ -1,5 +1,14 @@
 # Sürüm geçmişi
 
+## v1.1.0 · Saray ve taktik muharebe
+
+- **Saray** hükümdar portresiyle veya **M** ile açılır. Hazine defteri altı kaynak için şehir üretimi, asker iaşesi, dış ilişkiler ve gelecek stok tahminini gösterir.
+- Şehir başına bir kalıcı bölge. Teras bahçeleri, büyük çarşı, iç kale ve kraliyet arşivi 2–4 turda tamamlanır. Yarım kalan proje iptal edilirse harcanan her kaynağın yarısı aşağı yuvarlanarak geri verilir.
+- Devletlere özgü şehir siluetleri, inşaat iskeleleri, tamamlanan özel yapılar, iki döneme ait on portre ve birlik illüstrasyonları.
+- Muharebe önizlemesi, karşılık ve fetih bilgisi, mevzi emri, ok yaylımları, darbe efektleri ve harita üzerinde hasar sayıları. Hareketi azaltma tercihi desteklenir. [Kuşatma örneğini açın](docs/Kusatma.json).
+- Kayıt biçimi 5, önceki dört biçimi açar. Yeni seferlerde rakipler kıtlık, savunma ve gelir durumuna göre bölge kurar.
+- 96 otomatik test. Çevrimdışı sürüm tüm illüstrasyonları, yazı tiplerini ve oyun kodunu tek dosyada içerir.
+
 ## v1.0.0 · Deniz Kavimleri
 
 - Yeni Oyun ekranında iki senaryo. Klasik seferin yanında MÖ 1200’de başlayan, 18 mevsim süren Geç Tunç Çağı Çöküşü senaryosu.
@@ -55,4 +64,3 @@
 ### Doğrulama
 
 TypeScript ve Vite derlemesi, 11 otomatik senaryo testi, her medeniyetle 48 turluk simülasyon ve Chromium’da 13. tura ulaşan oynanış testi.
-
